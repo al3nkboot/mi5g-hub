@@ -9,7 +9,9 @@ import com.midroid.hub.worker.UpdateScheduler
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
 
-class HubController(private val context: Context) {
+class HubController(context: Context) {
+  private val context: Context = context.applicationContext
+
   private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
   private val repository = HubRepository(context)
   private val downloader = ApkDownloader(context)
@@ -46,7 +48,20 @@ class HubController(private val context: Context) {
     scope.launch {
       mutable.update { it.copy(refreshing = true) }
       val states = withContext(Dispatchers.IO) { repository.refresh() }
-      mutable.update { it.copy(apps = states, refreshing = false) }
+      mutable.update { cur ->
+        // Keep in-flight download state; a refresh (e.g. onResume after the install-permission
+        // screen) must not re-enable the Update button while a download is still running.
+        val merged =
+          states.map { fresh ->
+            val old = cur.apps.firstOrNull { it.entry.id == fresh.entry.id }
+            if (old != null && (old.busy || jobs[fresh.entry.id]?.isActive == true))
+              fresh.copy(busy = true, progress = old.progress, error = null)
+            else if (old?.error != null && fresh.error == null && old.error.isDownloadError())
+              fresh.copy(error = old.error)
+            else fresh
+          }
+        cur.copy(apps = merged, refreshing = false)
+      }
     }
   }
 
@@ -56,13 +71,15 @@ class HubController(private val context: Context) {
       val i =
         pm.getLeanbackLaunchIntentForPackage(entry.packageName)
           ?: pm.getLaunchIntentForPackage(entry.packageName)
-      i?.let(context::startActivity)
+      i?.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)?.let(context::startActivity)
       return
     }
     if (action == "cancel") {
       jobs.remove(entry.id)?.cancel()
       return
     }
+    // Ignore repeated taps while this app is already downloading/verifying.
+    if (jobs[entry.id]?.isActive == true) return
     val release = mutable.value.apps.firstOrNull { it.entry.id == entry.id }?.release ?: return
     val asset = AssetSelector.select(release.assets, Build.SUPPORTED_ABIS.toList()) ?: return
     jobs[entry.id] =
@@ -97,6 +114,14 @@ class HubController(private val context: Context) {
             )
           }
         } catch (e: CancellationException) {
+          mutable.update { s ->
+            s.copy(
+              apps =
+                s.apps.map {
+                  if (it.entry.id == entry.id) it.copy(busy = false, progress = null) else it
+                }
+            )
+          }
           throw e
         } catch (e: Exception) {
           mutable.update { s ->
@@ -104,7 +129,11 @@ class HubController(private val context: Context) {
               apps =
                 s.apps.map {
                   if (it.entry.id == entry.id)
-                    it.copy(busy = false, progress = null, error = e.message ?: "download_error")
+                    it.copy(
+                      busy = false,
+                      progress = null,
+                      error = (e as? DownloadException)?.code ?: e.message ?: "download_error",
+                    )
                   else it
                 }
             )
@@ -127,3 +156,15 @@ class HubController(private val context: Context) {
     mutable.update { it.copy(notificationBanner = false) }
   }
 }
+
+private fun String.isDownloadError() =
+  this in
+    setOf(
+      "digest_mismatch",
+      "incomplete_download",
+      "size_mismatch",
+      "encoded_body",
+      "download_error",
+      "package_mismatch",
+      "signature_mismatch",
+    ) || startsWith("http")

@@ -18,7 +18,7 @@ object Catalog {
         "com.midroid.mi5gtv",
         "c1f317965f154fe5e79fe7483abd5dd5dec7df57d87f3a645a5fd12f39a5480c",
         "Mi5G TV",
-        "مشغل تلفاز / IPTV · IPTV and TV player",
+        "إعداد وتنظيف والتحكم بأجهزة Android TV عبر ADB · Set up, clean and control Android TVs over ADB",
       ),
       AppEntry(
         "mi5g-dl",
@@ -26,7 +26,7 @@ object Catalog {
         "com.midroid.mi5gdl",
         "57bc19907eea12cd27df8e83a90fdb2179b877af6ae2f18b64a46acdb420144f",
         "Mi5G DL",
-        "تنزيل الملفات · File downloader",
+        "تنزيل الفيديوهات والملفات · Video and file downloader",
       ),
       AppEntry(
         "mi5g-check",
@@ -34,7 +34,7 @@ object Catalog {
         "com.midroid.mi5gcheck",
         "acbcb6660c503b4149fb549cca7c463ca0f0a8319270f9582b64c3def9c47ec6",
         "Mi5G Check",
-        "فحص الجهاز · Device checker",
+        "فحص معلومات عتاد الجهاز · Device hardware info checker",
       ),
       AppEntry(
         "masarifi",
@@ -42,7 +42,7 @@ object Catalog {
         "com.midroid.masarifi",
         "533a149fbb08e269502ecd87039360283681f0aa649c777ad5112cdde290ba93",
         "مصاريفي",
-        "إدارة المصروفات · Expense manager",
+        "تتبع المصروفات · Expense tracker",
       ),
       AppEntry(
         "mawaqiti",
@@ -50,7 +50,7 @@ object Catalog {
         "com.midroid.prayertimes",
         "d56f6c06cae83e3805e96534407de18412124fac4e21a7df6ee6798912b40a82",
         "مواقيتي",
-        "مواقيت الصلاة · Prayer times",
+        "مواقيت الصلاة بدون إنترنت · Offline prayer times",
       ),
     )
 }

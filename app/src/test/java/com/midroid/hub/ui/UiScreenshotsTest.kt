@@ -53,7 +53,54 @@ private fun fixture(): HubUiState =
 @androidx.compose.runtime.Composable
 private fun preview(state: HubUiState) {
   MaterialTheme(colorScheme = lightColorScheme(primary = Color(0xFF0F6E56))) {
-    HubScreen(state, {}, { _, _ -> }, {}, {}, {}, {}, {})
+    HubScreen(state, {}, { _, _ -> }, {}, {}, {}, {}, onInstallSettings = {})
+  }
+}
+
+@androidx.compose.runtime.Composable
+private fun previewDark(state: HubUiState) {
+  MaterialTheme(colorScheme = androidx.compose.material3.darkColorScheme(primary = Color(0xFF70D7B4))) {
+    androidx.compose.material3.Surface {
+      HubScreen(state, {}, { _, _ -> }, {}, {}, {}, {}, language = "ar", onInstallSettings = {})
+    }
+  }
+}
+
+private fun downloading(): HubUiState =
+  fixture().let { s ->
+    s.copy(
+      apps =
+        s.apps.mapIndexed { i, a ->
+          when (i) {
+            1 -> a.copy(busy = true, progress = 42)
+            2 -> a.copy(error = "incomplete_download")
+            else -> a
+          }
+        }
+    )
+  }
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [35], qualifiers = "ar-w411dp-h891dp-night-xxhdpi")
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+class ArabicDarkShots {
+  @Test
+  fun home() {
+    captureRoboImage("build/screens/ar_dark_home.png") { previewDark(downloading()) }
+  }
+
+  @Test
+  fun settings() {
+    captureRoboImage("build/screens/ar_dark_settings.png") {
+      previewDark(fixture().copy(screen = "settings"))
+    }
+  }
+
+  @Test
+  fun about() {
+    captureRoboImage("build/screens/ar_dark_about.png") {
+      previewDark(fixture().copy(screen = "about"))
+    }
   }
 }
 

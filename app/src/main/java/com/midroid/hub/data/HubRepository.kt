@@ -84,5 +84,5 @@ class HubRepository(private val context: Context, val store: HubStore = HubStore
   }
 
   private fun sha(bytes: ByteArray) =
-    MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
+    Hex.sha256(bytes)
 }

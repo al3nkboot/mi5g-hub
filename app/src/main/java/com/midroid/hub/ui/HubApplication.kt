@@ -7,6 +7,12 @@ import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.collect
 
 class HubApplication : Application() {
+  val controller: HubController by lazy { HubController(this) }
+
+  override fun attachBaseContext(base: android.content.Context) {
+    super.attachBaseContext(AppLanguage.wrap(base))
+  }
+
   override fun onCreate() {
     super.onCreate()
     CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {

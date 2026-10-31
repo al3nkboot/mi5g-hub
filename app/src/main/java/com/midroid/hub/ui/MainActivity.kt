@@ -38,9 +38,15 @@ import com.midroid.hub.data.*
 class MainActivity : ComponentActivity() {
   private lateinit var controller: HubController
 
+  override fun attachBaseContext(newBase: android.content.Context) {
+    super.attachBaseContext(AppLanguage.wrap(newBase))
+  }
+
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
-    controller = HubController(this)
+    // Application-scoped: survives activity recreation (rotation, language change) so a running
+    // download is never orphaned and restarted in parallel.
+    controller = (application as HubApplication).controller
     setContent {
       val state by controller.state.collectAsState()
       var permissionDialog by remember { mutableStateOf<AppEntry?>(null) }
@@ -84,6 +90,13 @@ class MainActivity : ComponentActivity() {
           controller::setWifi,
           controller::setInterval,
           controller::clearNotificationBanner,
+          language = AppLanguage.get(this@MainActivity),
+          onLanguage = { lang ->
+            if (lang != AppLanguage.get(this@MainActivity)) {
+              AppLanguage.set(this@MainActivity, lang)
+              recreate()
+            }
+          },
         ) { entry ->
           unknown.launch(
             Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:$packageName"))
@@ -134,6 +147,8 @@ fun HubScreen(
   onWifi: (Boolean) -> Unit,
   onInterval: (Int) -> Unit,
   onDismissBanner: () -> Unit,
+  language: String = AppLanguage.DEFAULT,
+  onLanguage: (String) -> Unit = {},
   onInstallSettings: (AppEntry) -> Unit,
 ) {
   val context = LocalContext.current
@@ -204,7 +219,7 @@ fun HubScreen(
         )
       }
       when (page) {
-        "settings" -> SettingsScreen(state, onAuto, onWifi, onInterval)
+        "settings" -> SettingsScreen(state, onAuto, onWifi, onInterval, language, onLanguage)
         "about" -> AboutScreen(onLicense = { showLicense = true })
         else -> HomeScreen(state, onRefresh, onAction, expanded, onExpand = { expanded = it })
       }
@@ -346,6 +361,11 @@ fun HomeScreen(
                 progress = { app.progress / 100f },
                 modifier = Modifier.fillMaxWidth(),
               )
+            Text(
+              if (app.progress == null || app.progress >= 100) stringResource(R.string.verifying)
+              else stringResource(R.string.downloading_pct, app.progress),
+              style = MaterialTheme.typography.bodySmall,
+            )
           }
           if (app.busy)
             TextButton(onClick = { onAction(app.entry, "cancel") }) {
@@ -407,6 +427,8 @@ private fun errorText(error: String?): String =
     error.contains("signature_mismatch") -> stringResource(R.string.verify_signature_failed)
     error.contains("package_mismatch") -> stringResource(R.string.verify_package_failed)
     error.contains("digest_mismatch") -> stringResource(R.string.verify_digest_failed)
+    error.contains("incomplete_download") -> stringResource(R.string.verify_incomplete)
+    error.contains("size_mismatch") -> stringResource(R.string.verify_size_failed)
     else -> stringResource(R.string.download_error)
   }
 
@@ -416,6 +438,8 @@ fun SettingsScreen(
   onAuto: (Boolean) -> Unit,
   onWifi: (Boolean) -> Unit,
   onInterval: (Int) -> Unit,
+  language: String = AppLanguage.DEFAULT,
+  onLanguage: (String) -> Unit = {},
 ) {
   Column(
     Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp),
@@ -440,6 +464,21 @@ fun SettingsScreen(
         )
       }
     }
+    Text(stringResource(R.string.language))
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+      listOf(
+          "ar" to R.string.language_ar,
+          "en" to R.string.language_en,
+          "system" to R.string.language_system,
+        )
+        .forEach { (code, label) ->
+          FilterChip(
+            selected = language == code,
+            onClick = { onLanguage(code) },
+            label = { Text(stringResource(label)) },
+          )
+        }
+    }
     Text(stringResource(R.string.settings_note))
   }
 }
@@ -452,7 +491,7 @@ fun AboutScreen(onLicense: () -> Unit = {}) {
     verticalArrangement = Arrangement.spacedBy(12.dp),
   ) {
     Text(stringResource(R.string.about), style = MaterialTheme.typography.headlineMedium)
-    Text(stringResource(R.string.about_version))
+    Text(stringResource(R.string.about_version_fmt, com.midroid.hub.BuildConfig.VERSION_NAME))
     Text(stringResource(R.string.privacy_note))
     TextButton(
       onClick = {

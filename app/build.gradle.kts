@@ -4,12 +4,12 @@ val signPath = System.getenv("MI5G_HUB_SIGNING") ?: "/workspace/apps/mi5g-hub-re
 val signingProps = file(signPath).takeIf { it.isFile }?.let { Properties().apply { it.inputStream().use(::load) } }
 android {
  namespace = "com.midroid.hub"; compileSdk = 35
- defaultConfig { applicationId = "com.midroid.hub"; minSdk = 26; targetSdk = 35; versionCode = 2; versionName = "1.1.0"; testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner" }
+ defaultConfig { applicationId = "com.midroid.hub"; minSdk = 26; targetSdk = 35; versionCode = 3; versionName = "1.1.1"; testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner" }
  signingConfigs { if (signingProps != null) create("release") { storeFile = file(signingProps.getProperty("storeFile")); storePassword = signingProps.getProperty("storePassword"); keyAlias = signingProps.getProperty("keyAlias"); keyPassword = signingProps.getProperty("keyPassword") } }
  buildTypes { release { isMinifyEnabled = true; isShrinkResources = true; isDebuggable = false; signingConfig = signingConfigs.findByName("release"); proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"),"proguard-rules.pro"); if (signingProps == null) logger.warn("Mi5G Hub: signing properties missing; release will be unsigned") } }
  compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
  buildFeatures { compose = true; buildConfig = true }
- testOptions { unitTests.isIncludeAndroidResources = true }
+ testOptions { unitTests.isIncludeAndroidResources = true; unitTests.all { it.environment("MI5G_NETWORK_TEST", System.getenv("MI5G_NETWORK_TEST") ?: "") } }
 }
 kotlin { jvmToolchain(17) }
 roborazzi { outputDir = file("../docs/screenshots") }
@@ -18,5 +18,5 @@ dependencies {
  implementation(platform(libs.compose.bom)); implementation(libs.compose.ui); implementation(libs.material3); implementation(libs.icons)
  implementation(libs.work); implementation(libs.datastore); implementation(libs.serialization); implementation(libs.okhttp)
  debugImplementation(libs.compose.tooling)
- testImplementation(libs.junit); testImplementation(libs.robolectric); testImplementation(libs.compose.test); testImplementation(libs.roborazzi.compose); testImplementation(libs.roborazzi.rule)
+ testImplementation(libs.junit); testImplementation(libs.robolectric); testImplementation(libs.compose.test); testImplementation(libs.roborazzi.compose); testImplementation(libs.roborazzi.rule); testImplementation(libs.mockwebserver)
 }
