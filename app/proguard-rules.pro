@@ -1,1 +1,4 @@
-# Release minify is off. Kept so the release build type has a rules file.
+-keepattributes Signature,*Annotation*
+-keep class okhttp3.** { *; }
+-keep class kotlinx.serialization.** { *; }
+-keep class androidx.work.** { *; }

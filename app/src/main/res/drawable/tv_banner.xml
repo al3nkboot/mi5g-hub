@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape>
+            <solid android:color="#0F6E56"/>
+        </shape>
+    </item>
+    <item android:drawable="@drawable/ic_launcher_foreground" android:width="108dp" android:height="108dp" android:gravity="center_vertical|left" android:left="22dp"/>
+    <item android:width="132dp" android:height="10dp" android:gravity="center_vertical|right" android:right="30dp" android:top="-18dp">
+        <shape>
+            <corners android:radius="5dp"/>
+            <solid android:color="#F4F1EA"/>
+        </shape>
+    </item>
+    <item android:width="102dp" android:height="8dp" android:gravity="center_vertical|right" android:right="60dp" android:top="10dp">
+        <shape>
+            <corners android:radius="4dp"/>
+            <solid android:color="#F4F1EA"/>
+        </shape>
+    </item>
+</layer-list>

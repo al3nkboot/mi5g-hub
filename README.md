@@ -1,21 +1,72 @@
 # مجمع Midroid
 
-تطبيق أندرويد (`com.midroid.hub`) يجمع تطبيقات Midroid المنشورة ويبحث عن إصدار أحدث على GitHub Releases.
+تطبيق **Mi5G Hub** يجمع تطبيقات Midroid ويفحص إصدارات GitHub Releases. الواجهة عربية افتراضياً وتدعم الإنجليزية، الهواتف وAndroid TV، والوضعين الفاتح والداكن.
 
-التطبيقات في القائمة: Mi5G TV، مواقيتي 2.0، فاحص الجوال، Mi5G Dl، مصاريفي.
+## لقطات الشاشة
 
-- الفحص التلقائي كل 12 ساعة للتطبيقات المثبتة فقط.
-- التنزيل التلقائي اختياري ومغلق افتراضياً.
-- التثبيت يمر بنافذة أندرويد. لا يوجد تثبيت صامت.
-- إذا اختلف توقيع ملف التحديث عن التطبيق المثبت، يُحذف الملف ولا يُستبدل التطبيق.
-- مواقيتي 1.x ليست تطبيقاً ثانياً: نفس الحزمة `com.midroid.prayertimes` وإصدار أقدم.
+![الرئيسية على الهاتف](docs/screenshots/home_phone.png)
 
-لم يُنشر إصدار GitHub لهذا المجمع بعد.
+![الإعدادات](docs/screenshots/settings_phone.png)
 
-نسخة التطوير 1.0.0 المرفقة في المستودع:
+![حول التطبيق](docs/screenshots/about_phone.png)
 
-- الملف: [Mi5G-Hub-1.0.0-debug.apk](Mi5G-Hub-1.0.0-debug.apk)
-- الحجم: 16061607 بايت
-- SHA-256: `114af62764d9d21fc90e12d0b83b138da84cd692c849c5bc9e458b041a313d31`
+![الرئيسية على Android TV](docs/screenshots/home_tv.png)
 
-هذه نسخة موقّعة بمفتاح التطوير. تثبَّت كتطبيق جديد، ولا تُحدّث تطبيقاً موقّعاً بمفتاح النشر.
+## الميزات
+
+- فحص إصدارات GitHub مع ETag والتعامل مع حدود الطلبات.
+- تنزيل APK بعد اختيار الإصدار، والتحقق من SHA-256 وتوقيع التطبيق قبل التثبيت.
+- فتح التطبيقات المثبتة، وعرض سجل التغييرات.
+- فحص تلقائي دوري عبر WorkManager وإشعارات اختيارية.
+- التطبيق لا يحدّث نفسه؛ مستودع المجمع خاص، لذا نزّل النسخ الجديدة يدوياً.
+
+## التطبيقات
+
+| التطبيق | الحزمة | المستودع |
+| --- | --- | --- |
+| Mi5G TV | `com.midroid.mi5gtv` | [mi5g-tv](https://github.com/al3nkboot/mi5g-tv) |
+| Mi5G DL | `com.midroid.mi5gdl` | [mi5g-dl](https://github.com/al3nkboot/mi5g-dl) |
+| Mi5G Check | `com.midroid.mi5gcheck` | [mi5g-check](https://github.com/al3nkboot/mi5g-check) |
+| مصاريفي | `com.midroid.masarifi` | [masarifi](https://github.com/al3nkboot/masarifi) |
+| مواقيتي | `com.midroid.prayertimes` | [Mi5G-prayer-2.0](https://github.com/al3nkboot/Mi5G-prayer-2.0) |
+
+## البناء
+
+يتطلب JDK 21 لتشغيل Gradle وAndroid SDK 35 (يُبنى الكود على Java 17). شغّل `./gradlew --no-daemon assembleRelease`.
+للتوقيع، عيّن `MI5G_HUB_SIGNING` إلى ملف خصائص خارجي يحوي `storeFile`, `storePassword`, `keyAlias`, `keyPassword`. المسار الافتراضي `/workspace/apps/mi5g-hub-release-keystore/signing.properties`. لا تضع ملف التوقيع أو المفتاح في المستودع. عند غيابه يُبنى APK غير موقّع.
+
+## الروابط والخصوصية
+
+- PayPal: https://paypal.me/Midroid5G
+- X: [@midroid5G](https://x.com/midroid5G)
+- [سياسة الخصوصية](docs/privacy-policy.md)
+
+---
+
+# Mi5G Hub
+
+A bilingual Android app for checking GitHub releases for Midroid apps.
+
+## Screenshots
+
+![Home on phone](docs/screenshots/home_phone.png)
+
+![Settings](docs/screenshots/settings_phone.png)
+
+![About](docs/screenshots/about_phone.png)
+
+![Home on Android TV](docs/screenshots/home_tv.png) It supports phones and Android TV, light and dark themes, release caching, APK downloads with SHA-256 and signing-certificate verification, periodic update checks, and optional notifications.
+
+The hub does not update itself because its repository is private. Download new hub versions manually.
+
+| App | Package | Repository |
+| --- | --- | --- |
+| Mi5G TV | `com.midroid.mi5gtv` | [mi5g-tv](https://github.com/al3nkboot/mi5g-tv) |
+| Mi5G DL | `com.midroid.mi5gdl` | [mi5g-dl](https://github.com/al3nkboot/mi5g-dl) |
+| Mi5G Check | `com.midroid.mi5gcheck` | [mi5g-check](https://github.com/al3nkboot/mi5g-check) |
+| مصاريفي | `com.midroid.masarifi` | [masarifi](https://github.com/al3nkboot/masarifi) |
+| مواقيتي | `com.midroid.prayertimes` | [Mi5G-prayer-2.0](https://github.com/al3nkboot/Mi5G-prayer-2.0) |
+
+Build with JDK 21 and Android SDK 35 using `./gradlew --no-daemon assembleRelease`. Set `MI5G_HUB_SIGNING` to an external properties file containing `storeFile`, `storePassword`, `keyAlias`, and `keyPassword`; default path: `/workspace/apps/mi5g-hub-release-keystore/signing.properties`. Never commit signing credentials. Missing signing properties produce an unsigned release APK.
+
+Support: [PayPal](https://paypal.me/Midroid5G) · [@midroid5G](https://x.com/midroid5G) · [Privacy policy](docs/privacy-policy.md).

@@ -1,0 +1,174 @@
+package com.midroid.hub.data
+
+data class AppEntry(
+  val id: String,
+  val repo: String,
+  val packageName: String,
+  val cert: String,
+  val name: String,
+  val description: String,
+)
+
+object Catalog {
+  val apps =
+    listOf(
+      AppEntry(
+        "mi5g-tv",
+        "al3nkboot/mi5g-tv",
+        "com.midroid.mi5gtv",
+        "c1f317965f154fe5e79fe7483abd5dd5dec7df57d87f3a645a5fd12f39a5480c",
+        "Mi5G TV",
+        "مشغل تلفاز / IPTV · IPTV and TV player",
+      ),
+      AppEntry(
+        "mi5g-dl",
+        "al3nkboot/mi5g-dl",
+        "com.midroid.mi5gdl",
+        "57bc19907eea12cd27df8e83a90fdb2179b877af6ae2f18b64a46acdb420144f",
+        "Mi5G DL",
+        "تنزيل الملفات · File downloader",
+      ),
+      AppEntry(
+        "mi5g-check",
+        "al3nkboot/mi5g-check",
+        "com.midroid.mi5gcheck",
+        "acbcb6660c503b4149fb549cca7c463ca0f0a8319270f9582b64c3def9c47ec6",
+        "Mi5G Check",
+        "فحص الجهاز · Device checker",
+      ),
+      AppEntry(
+        "masarifi",
+        "al3nkboot/masarifi",
+        "com.midroid.masarifi",
+        "533a149fbb08e269502ecd87039360283681f0aa649c777ad5112cdde290ba93",
+        "مصاريفي",
+        "إدارة المصروفات · Expense manager",
+      ),
+      AppEntry(
+        "mawaqiti",
+        "al3nkboot/Mi5G-prayer-2.0",
+        "com.midroid.prayertimes",
+        "d56f6c06cae83e3805e96534407de18412124fac4e21a7df6ee6798912b40a82",
+        "مواقيتي",
+        "مواقيت الصلاة · Prayer times",
+      ),
+    )
+}
+
+data class ReleaseAsset(
+  val name: String,
+  val url: String,
+  val size: Long = 0,
+  val contentType: String = "",
+  val digest: String? = null,
+)
+
+data class ReleaseInfo(
+  val tag: String,
+  val name: String,
+  val body: String,
+  val url: String,
+  val publishedAt: String,
+  val assets: List<ReleaseAsset>,
+)
+
+sealed interface ReleaseResult {
+  data class Success(val release: ReleaseInfo) : ReleaseResult
+
+  data class RateLimited(val resetEpochSec: Long?) : ReleaseResult
+
+  data object NoRelease : ReleaseResult
+
+  data object NoApkAsset : ReleaseResult
+
+  data object NoCompatibleAsset : ReleaseResult
+
+  data class Network(val message: String) : ReleaseResult
+
+  data class Http(val code: Int) : ReleaseResult
+}
+
+object VersionComparator {
+  private data class Parsed(val nums: List<Int>, val pre: String?)
+
+  private fun parse(s: String): Parsed {
+    val m =
+      Regex("^[vV]?([0-9]+(?:\\.[0-9]+)*)(?:[-+]([A-Za-z0-9.-]+))?").find(s.trim())
+        ?: return Parsed(listOf(0), s)
+    return Parsed(
+      m.groupValues[1].split('.').map { it.toIntOrNull() ?: 0 },
+      m.groupValues[2].ifEmpty { null },
+    )
+  }
+
+  fun compare(a: String, b: String): Int {
+    val x = parse(a)
+    val y = parse(b)
+    for (i in 0 until maxOf(x.nums.size, y.nums.size)) {
+      val c = (x.nums.getOrElse(i) { 0 }).compareTo(y.nums.getOrElse(i) { 0 })
+      if (c != 0) return c
+    }
+    return when {
+      x.pre == null && y.pre != null -> 1
+      x.pre != null && y.pre == null -> -1
+      x.pre == null -> 0
+      else -> x.pre.compareTo(y.pre!!, true)
+    }
+  }
+}
+
+enum class UpdateAction {
+  Install,
+  Update,
+  UpToDate,
+  SignatureMismatch,
+}
+
+object UpdateDecision {
+  fun decide(installed: String?, latest: String, signatureMatches: Boolean = true): UpdateAction =
+    when {
+      !signatureMatches -> UpdateAction.SignatureMismatch
+      installed == null -> UpdateAction.Install
+      VersionComparator.compare(installed, latest) < 0 -> UpdateAction.Update
+      else -> UpdateAction.UpToDate
+    }
+}
+
+object AssetSelector {
+  fun select(assets: List<ReleaseAsset>, abis: List<String>): ReleaseAsset? {
+    val apks = assets.filter { it.name.endsWith(".apk", true) }
+    if (apks.isEmpty()) return null
+    val stable = apks.filterNot { it.name.contains("-debug", true) }.ifEmpty { apks }
+    fun rank(a: ReleaseAsset): Int {
+      val n = a.name.lowercase()
+      for ((i, abi) in abis.withIndex()) {
+        val match =
+          when (abi.lowercase()) {
+            "arm64-v8a" -> listOf("arm64", "arm64-v8a", "aarch64").any(n::contains)
+            "armeabi-v7a" -> listOf("armeabi-v7a", "armv7", "arm32", "armeabi").any(n::contains)
+            "x86_64" -> listOf("x86_64", "x64").any(n::contains)
+            "x86" -> n.contains("x86") && !n.contains("x86_64")
+            else -> false
+          }
+        if (match) return i
+      }
+      return if (
+        listOf("arm64", "armv7", "arm32", "armeabi", "x86_64", "x64", "x86").none(n::contains)
+      )
+        abis.size
+      else Int.MAX_VALUE
+    }
+    return stable
+      .map { it to rank(it) }
+      .filter { it.second < Int.MAX_VALUE }
+      .minByOrNull { it.second }
+      ?.first
+  }
+}
+
+object CertCheck {
+  fun normalize(s: String) = s.replace(":", "").lowercase()
+
+  fun matches(pkg: String, expectedPackage: String, expected: String, actual: Set<String>) =
+    pkg == expectedPackage && actual.any { normalize(it) == normalize(expected) }
+}
