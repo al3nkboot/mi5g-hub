@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">مجمع Midroid</string>
+    <string name="channel_name">تحديثات التطبيقات</string>
+    <string name="channel_desc">يُنبّه عند توفر إصدار أحدث من تطبيقاتك</string>
+</resources>
