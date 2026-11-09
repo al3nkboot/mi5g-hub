@@ -1,7 +1,8 @@
 package com.midroid.hub.ui
 
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.lightColorScheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.darkColorScheme
 import androidx.compose.ui.graphics.Color
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.midroid.hub.data.*
@@ -11,95 +12,100 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
-private val latest =
-  listOf(
-    "v1.6.0" to "Mi5G-TV-v1.6.0.apk",
-    "v1.2.1" to "Mi5G-Dl-1.2.1-arm64.apk",
-    "v1.1.0" to "mi5g-check-1.1.0.apk",
-    "v2.0.0" to "masarifi-2.0.0-release.apk",
-    "v2.0.2" to "Mi5G-prayer-2.0.2.apk",
+private fun release(tag: String, apk: String, repo: String, published: String = "2026-11-01T12:00:00Z") =
+  ReleaseInfo(
+    tag,
+    tag,
+    "- تحسينات وإصلاحات\n- دعم أفضل للعربية",
+    "https://github.com/$repo/releases/tag/$tag",
+    published,
+    listOf(ReleaseAsset(apk, "https://github.com/$repo/releases/download/$tag/$apk")),
   )
 
-private fun fixture(): HubUiState =
-  HubUiState(
-    apps =
-      Catalog.apps.mapIndexed { i, e ->
-        val (tag, apk) = latest[i]
-        val rel =
-          ReleaseInfo(
-            tag,
-            tag,
-            "- تحسينات وإصلاحات\n- دعم أفضل للتلفاز",
-            "https://github.com/${e.repo}/releases/tag/$tag",
-            "2026-10-01",
-            listOf(ReleaseAsset(apk, "https://github.com/${e.repo}/releases/download/$tag/$apk")),
-          )
-        AppUi(
-          e,
-          installedVersion =
-            when (i) {
-              0 -> "1.5.0"
-              1 -> null
-              2 -> "1.1.0"
-              3 -> null
-              else -> "2.0.1"
-            },
-          release = if (i == 3) null else rel,
-          error = if (i == 3) "network" else null,
-        )
-      }
-  )
-
-@androidx.compose.runtime.Composable
-private fun preview(state: HubUiState) {
-  MaterialTheme(colorScheme = lightColorScheme(primary = Color(0xFF0F6E56))) {
-    HubScreen(state, {}, { _, _ -> }, {}, {}, {}, {}, onInstallSettings = {})
-  }
+/** Covers up-to-date, update-available, not-installed, signature-mismatch. */
+private fun fixture(): HubUiState {
+  val apps =
+    listOf(
+      AppUi(
+        Catalog.apps[0],
+        installedVersion = "2.1.0",
+        release = release("v2.2.0", "Mi5G-TV-v2.2.0.apk", Catalog.apps[0].repo, "2026-11-09"),
+        signatureMismatch = false,
+        favorite = true,
+      ),
+      AppUi(
+        Catalog.apps[1],
+        installedVersion = "1.2.1",
+        release = release("v1.2.1", "Mi5G-Dl-1.2.1-arm64.apk", Catalog.apps[1].repo),
+      ),
+      AppUi(
+        Catalog.apps[2],
+        installedVersion = null,
+        release = release("v1.1.0", "mi5g-check-1.1.0.apk", Catalog.apps[2].repo),
+      ),
+      AppUi(
+        Catalog.apps[3],
+        installedVersion = "dev-2.1.0",
+        release = release("v2.6.0", "masarifi-v2.6.0.apk", Catalog.apps[3].repo),
+        signatureMismatch = true,
+      ),
+      AppUi(
+        Catalog.apps[4],
+        installedVersion = "2.0.2",
+        release = release("v2.0.3", "Mi5G-prayer-2.0.3.apk", Catalog.apps[4].repo),
+        favorite = false,
+      ),
+    )
+  return HubUiState(apps = apps, favorites = setOf("mi5g-tv"))
 }
 
 @androidx.compose.runtime.Composable
-private fun previewDark(state: HubUiState) {
-  MaterialTheme(colorScheme = androidx.compose.material3.darkColorScheme(primary = Color(0xFF70D7B4))) {
-    androidx.compose.material3.Surface {
-      HubScreen(state, {}, { _, _ -> }, {}, {}, {}, {}, language = "ar", onInstallSettings = {})
+private fun preview(state: HubUiState) {
+  MaterialTheme(
+    colorScheme =
+      darkColorScheme(
+        primary = Color(0xFF70D7B4),
+        background = Color(0xFF121417),
+        surface = Color(0xFF1C1F24),
+      )
+  ) {
+    Surface(color = Color(0xFF121417)) {
+      HubScreen(
+        state,
+        onRefresh = {},
+        onAction = { _, _ -> },
+        onAuto = {},
+        onWifi = {},
+        onInterval = {},
+        onDismissBanner = {},
+        language = "ar",
+        onUpdateAll = {},
+        onInstallSettings = {},
+      )
     }
   }
 }
 
-private fun downloading(): HubUiState =
-  fixture().let { s ->
-    s.copy(
-      apps =
-        s.apps.mapIndexed { i, a ->
-          when (i) {
-            1 -> a.copy(busy = true, progress = 42)
-            2 -> a.copy(error = "incomplete_download")
-            else -> a
-          }
-        }
-    )
-  }
-
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], qualifiers = "ar-w411dp-h891dp-night-xxhdpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-class ArabicDarkShots {
+class ArabicManagerShots {
   @Test
   fun home() {
-    captureRoboImage("build/screens/ar_dark_home.png") { previewDark(downloading()) }
+    captureRoboImage("build/screens/ar_manager_home.png") { preview(fixture()) }
   }
 
   @Test
   fun settings() {
-    captureRoboImage("build/screens/ar_dark_settings.png") {
-      previewDark(fixture().copy(screen = "settings"))
+    captureRoboImage("build/screens/ar_manager_settings.png") {
+      preview(fixture().copy(screen = "settings"))
     }
   }
 
   @Test
   fun about() {
-    captureRoboImage("build/screens/ar_dark_about.png") {
-      previewDark(fixture().copy(screen = "about"))
+    captureRoboImage("build/screens/ar_manager_about.png") {
+      preview(fixture().copy(screen = "about"))
     }
   }
 }

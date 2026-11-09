@@ -1,6 +1,8 @@
 package com.midroid.hub.ui
 
 import android.content.Context
+import android.content.Intent
+import android.net.Uri
 import android.os.Build
 import com.midroid.hub.data.*
 import com.midroid.hub.install.InstallEvents
@@ -23,7 +25,13 @@ class HubController(context: Context) {
     scope.launch {
       repository.store.settings.collect { s ->
         mutable.update {
-          it.copy(automatic = s.automatic, wifiOnly = s.wifiOnly, intervalHours = s.intervalHours)
+          it.copy(
+            automatic = s.automatic,
+            wifiOnly = s.wifiOnly,
+            intervalHours = s.intervalHours,
+            favorites = s.favorites,
+            apps = it.apps.map { a -> a.copy(favorite = a.entry.id in s.favorites) },
+          )
         }
         UpdateScheduler.configure(context, s.automatic, s.wifiOnly, s.intervalHours)
       }
@@ -49,16 +57,16 @@ class HubController(context: Context) {
       mutable.update { it.copy(refreshing = true) }
       val states = withContext(Dispatchers.IO) { repository.refresh() }
       mutable.update { cur ->
-        // Keep in-flight download state; a refresh (e.g. onResume after the install-permission
-        // screen) must not re-enable the Update button while a download is still running.
+        val favs = cur.favorites
         val merged =
           states.map { fresh ->
             val old = cur.apps.firstOrNull { it.entry.id == fresh.entry.id }
+            val withFav = fresh.copy(favorite = fresh.entry.id in favs)
             if (old != null && (old.busy || jobs[fresh.entry.id]?.isActive == true))
-              fresh.copy(busy = true, progress = old.progress, error = null)
+              withFav.copy(busy = true, progress = old.progress, error = null)
             else if (old?.error != null && fresh.error == null && old.error.isDownloadError())
-              fresh.copy(error = old.error)
-            else fresh
+              withFav.copy(error = old.error)
+            else withFav
           }
         cur.copy(apps = merged, refreshing = false)
       }
@@ -66,17 +74,30 @@ class HubController(context: Context) {
   }
 
   fun action(entry: AppEntry, action: String) {
-    if (action == "open") {
-      val pm = context.packageManager
-      val i =
-        pm.getLeanbackLaunchIntentForPackage(entry.packageName)
-          ?: pm.getLaunchIntentForPackage(entry.packageName)
-      i?.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)?.let(context::startActivity)
-      return
-    }
-    if (action == "cancel") {
-      jobs.remove(entry.id)?.cancel()
-      return
+    when (action) {
+      "open" -> {
+        val pm = context.packageManager
+        val i =
+          pm.getLeanbackLaunchIntentForPackage(entry.packageName)
+            ?: pm.getLaunchIntentForPackage(entry.packageName)
+        i?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)?.let(context::startActivity)
+        return
+      }
+      "uninstall" -> {
+        val intent =
+          Intent(Intent.ACTION_DELETE, Uri.parse("package:${entry.packageName}"))
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        context.startActivity(intent)
+        return
+      }
+      "favorite" -> {
+        scope.launch { repository.store.toggleFavorite(entry.id) }
+        return
+      }
+      "cancel" -> {
+        jobs.remove(entry.id)?.cancel()
+        return
+      }
     }
     // Ignore repeated taps while this app is already downloading/verifying.
     if (jobs[entry.id]?.isActive == true) return
@@ -140,6 +161,22 @@ class HubController(context: Context) {
           }
         }
       }
+  }
+
+  fun updateAll() {
+    val targets =
+      mutable.value.apps.filter { app ->
+        !app.signatureMismatch &&
+          !app.busy &&
+          app.release != null &&
+          UpdateDecision.decide(app.installedVersion, app.release.tag, true) in
+            setOf(UpdateAction.Install, UpdateAction.Update)
+      }
+    targets.forEach { app ->
+      val kind =
+        if (app.installedVersion == null) "install" else "update"
+      action(app.entry, kind)
+    }
   }
 
   fun setAuto(value: Boolean) = scope.launch { repository.store.update(autoCheck = value) }

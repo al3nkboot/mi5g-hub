@@ -1,6 +1,6 @@
-# مجمع Midroid
+# Mi5G Manager
 
-تطبيق **Mi5G Hub** يجمع تطبيقات Midroid ويفحص إصدارات GitHub Releases. الواجهة عربية افتراضياً وتدعم الإنجليزية، الهواتف وAndroid TV، والوضعين الفاتح والداكن.
+تطبيق **Mi5G Manager** يجمع تطبيقات Midroid ويفحص إصدارات GitHub Releases. الواجهة عربية افتراضياً وتدعم الإنجليزية، الهواتف وAndroid TV، والوضعين الفاتح والداكن.
 
 ## لقطات الشاشة
 
@@ -18,7 +18,7 @@
 - تنزيل APK بعد اختيار الإصدار، والتحقق من SHA-256 وتوقيع التطبيق قبل التثبيت.
 - فتح التطبيقات المثبتة، وعرض سجل التغييرات.
 - فحص تلقائي دوري عبر WorkManager وإشعارات اختيارية.
-- التطبيق لا يحدّث نفسه؛ مستودع المجمع خاص، لذا نزّل النسخ الجديدة يدوياً.
+- التطبيق لا يحدّث نفسه؛ مستودع Mi5G Manager خاص، لذا نزّل النسخ الجديدة يدوياً.
 
 ## التطبيقات
 
@@ -43,7 +43,7 @@
 
 ---
 
-# Mi5G Hub
+# Mi5G Manager
 
 A bilingual Android app for checking GitHub releases for Midroid apps.
 
@@ -57,7 +57,7 @@ A bilingual Android app for checking GitHub releases for Midroid apps.
 
 ![Home on Android TV](docs/screenshots/home_tv.png) It supports phones and Android TV, light and dark themes, release caching, APK downloads with SHA-256 and signing-certificate verification, periodic update checks, and optional notifications.
 
-The hub does not update itself because its repository is private. Download new hub versions manually.
+Mi5G Manager does not update itself because its repository is private. Download new Manager versions manually.
 
 | App | Package | Repository |
 | --- | --- | --- |

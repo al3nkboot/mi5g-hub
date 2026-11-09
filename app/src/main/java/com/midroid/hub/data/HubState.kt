@@ -8,6 +8,7 @@ data class AppUi(
   val progress: Int? = null,
   val error: String? = null,
   val signatureMismatch: Boolean = false,
+  val favorite: Boolean = false,
 )
 
 data class HubUiState(
@@ -19,4 +20,5 @@ data class HubUiState(
   val notificationBanner: Boolean = false,
   val refreshing: Boolean = false,
   val installMessage: String? = null,
+  val favorites: Set<String> = emptySet(),
 )

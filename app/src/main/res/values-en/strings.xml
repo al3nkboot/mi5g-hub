@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Mi5G Hub</string>
+    <string name="app_name">Mi5G Manager</string>
     <string name="settings">Settings</string>
     <string name="about">About</string>
     <string name="refresh">Refresh</string>
@@ -21,7 +21,7 @@
     <string name="interval">Interval: every %1$d hours</string>
     <string name="on">On</string>
     <string name="off">Off</string>
-    <string name="settings_note">Checks look for updates to installed apps. The hub does not update itself.</string>
+    <string name="settings_note">Checks look for updates to installed apps. Mi5G Manager does not update itself.</string>
     <string name="privacy_note">Connects to api.github.com for releases and github.com/objects for downloads. It collects no personal data.</string>
     <string name="licenses">Open-source licenses: AndroidX, Jetpack Compose, Kotlin, Kotlin coroutines, WorkManager, DataStore, and OkHttp (Apache-2.0).</string>
     <string name="updates_channel">Updates</string>
@@ -29,7 +29,7 @@
     <string name="notifications_off">Notifications are off; updates will appear inside the app</string>
     <string name="open_notification_settings">Notification settings</string>
     <string name="install_permission_title">Allow installs</string>
-    <string name="install_permission_text">Allow Mi5G Hub to install apps you choose in Android settings.</string>
+    <string name="install_permission_text">Allow Mi5G Manager to install apps you choose in Android settings.</string>
     <string name="cancel">Cancel</string>
     <string name="continue_action">Continue</string>
     <string name="rate_limit">GitHub limit resets at %1$s</string>
@@ -57,7 +57,7 @@
     <string name="app_masarifi_desc">Expense tracker</string>
     <string name="app_mawaqiti_name">مواقيتي</string>
     <string name="app_mawaqiti_desc">Offline prayer times</string>
-    <string name="self_update_note">Self-update is not included because the hub repository is private; download new versions manually.</string>
+    <string name="self_update_note">Self-update is not included because its repository is private; download new versions manually.</string>
     <string name="license_link">View Apache-2.0 license text</string>
     <string name="install_aborted">Installation was cancelled</string>
     <string name="install_blocked">Android blocked the installation</string>
@@ -72,7 +72,7 @@
     <string name="verify_signature_failed">The downloaded file signature does not match the expected certificate; it will not be installed.</string>
     <string name="verify_package_failed">The downloaded file has an unexpected package name; it will not be installed.</string>
     <string name="verify_digest_failed">The file SHA-256 does not match the digest from GitHub; it will not be installed.</string>
-    <string name="about_version_fmt">Mi5G Hub · %1$s</string>
+    <string name="about_version_fmt">Mi5G Manager · %1$s</string>
     <string name="verify_incomplete">The download ended before it was complete; please try again.</string>
     <string name="verify_size_failed">The server file size does not match the size listed on GitHub.</string>
     <string name="downloading_pct">Downloading… %1$d%%</string>
@@ -81,4 +81,26 @@
     <string name="language_ar">العربية</string>
     <string name="language_en">English</string>
     <string name="language_system">System language</string>
+
+    <string name="app_subtitle">by Midroid5G</string>
+    <string name="search">Search</string>
+    <string name="search_hint">Search apps…</string>
+    <string name="filter">Filter</string>
+    <string name="sort">Sort</string>
+    <string name="filter_all">All</string>
+    <string name="filter_updates">Updates</string>
+    <string name="filter_installed">Installed</string>
+    <string name="filter_not_installed">Not installed</string>
+    <string name="filter_favorites">Favorites</string>
+    <string name="sort_name">Name</string>
+    <string name="sort_status">Status</string>
+    <string name="sort_date">Date</string>
+    <string name="updates_banner">%1$d updates available</string>
+    <string name="updates_banner_hint">Install or update available apps in one tap</string>
+    <string name="update_all">Update all</string>
+    <string name="version_line">Installed: %1$s · Latest: %2$s</string>
+    <string name="not_installed_short">—</string>
+    <string name="updated_on">Published: %1$s</string>
+    <string name="favorite">Favorite</string>
+    <string name="uninstall">Uninstall</string>
 </resources>
