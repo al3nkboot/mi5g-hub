@@ -47,29 +47,17 @@ class ApkDownloader(private val context: Context) {
             onCall = { active = it },
             onProgress = onProgress,
           )
+          val pm = context.packageManager
           val archive =
             if (Build.VERSION.SDK_INT >= 33)
-              context.packageManager.getPackageArchiveInfo(
+              pm.getPackageArchiveInfo(
                 temp.path,
-                PackageManager.PackageInfoFlags.of(PackageManager.GET_SIGNING_CERTIFICATES.toLong()),
+                PackageManager.PackageInfoFlags.of(SigningCerts.flags.toLong()),
               )
-            else
-              @Suppress("DEPRECATION")
-              context.packageManager.getPackageArchiveInfo(
-                temp.path,
-                if (Build.VERSION.SDK_INT >= 28) PackageManager.GET_SIGNING_CERTIFICATES
-                else PackageManager.GET_SIGNATURES,
-              )
+            else @Suppress("DEPRECATION") pm.getPackageArchiveInfo(temp.path, SigningCerts.flags)
           check(archive?.packageName == entry.packageName) { "package_mismatch" }
-          val certs =
-            if (Build.VERSION.SDK_INT >= 28)
-              archive!!.signingInfo?.apkContentsSigners?.map { Hex.sha256(it.toByteArray()) }
-                ?.toSet()
-                .orEmpty()
-            else
-              @Suppress("DEPRECATION")
-              archive!!.signatures?.map { Hex.sha256(it.toByteArray()) }?.toSet().orEmpty()
-          check(CertCheck.matches(entry.packageName, entry.packageName, entry.cert, certs)) {
+          val certs = SigningCerts.of(archive)
+          check(CertCheck.matches(entry.packageName, entry.packageName, entry.certs, certs)) {
             "signature_mismatch"
           }
           final.delete()

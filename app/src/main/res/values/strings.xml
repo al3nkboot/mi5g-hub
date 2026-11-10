@@ -103,4 +103,15 @@
     <string name="updated_on">نُشر: %1$s</string>
     <string name="favorite">المفضلة</string>
     <string name="uninstall">إزالة</string>
+    <string name="notifications">الإشعارات</string>
+    <string name="notifications_status_on">مفعّلة: سيصلك إشعار عند توفر تحديث</string>
+    <string name="notifications_status_off">متوقفة: لن يصلك إشعار بالتحديثات</string>
+    <string name="notifications_enable">تفعيل</string>
+    <string name="notifications_manage">إدارة</string>
+    <string name="test_notification">إرسال إشعار تجريبي</string>
+    <string name="test_notification_title">Mi5G Manager</string>
+    <string name="test_notification_text">الإشعارات تعمل ✓ اضغط لفتح التطبيق</string>
+    <string name="test_notification_sent">تم إرسال إشعار تجريبي</string>
+    <string name="uninstall_failed">تعذّر فتح نافذة الإزالة</string>
+    <string name="link_failed">تعذّر فتح الرابط</string>
 </resources>

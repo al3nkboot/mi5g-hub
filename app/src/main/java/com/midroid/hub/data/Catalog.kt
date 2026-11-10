@@ -4,7 +4,8 @@ data class AppEntry(
   val id: String,
   val repo: String,
   val packageName: String,
-  val cert: String,
+  /** SHA-256 digests of every signing certificate a published release may carry. */
+  val certs: List<String>,
   val name: String,
   val description: String,
 )
@@ -16,7 +17,7 @@ object Catalog {
         "mi5g-tv",
         "al3nkboot/mi5g-tv",
         "com.midroid.mi5gtv",
-        "c1f317965f154fe5e79fe7483abd5dd5dec7df57d87f3a645a5fd12f39a5480c",
+        listOf("c1f317965f154fe5e79fe7483abd5dd5dec7df57d87f3a645a5fd12f39a5480c"),
         "Mi5G TV",
         "إعداد وتنظيف والتحكم بأجهزة Android TV عبر ADB · Set up, clean and control Android TVs over ADB",
       ),
@@ -24,7 +25,7 @@ object Catalog {
         "mi5g-dl",
         "al3nkboot/mi5g-dl",
         "com.midroid.mi5gdl",
-        "57bc19907eea12cd27df8e83a90fdb2179b877af6ae2f18b64a46acdb420144f",
+        listOf("57bc19907eea12cd27df8e83a90fdb2179b877af6ae2f18b64a46acdb420144f"),
         "Mi5G DL",
         "تنزيل الفيديوهات والملفات · Video and file downloader",
       ),
@@ -32,7 +33,7 @@ object Catalog {
         "mi5g-check",
         "al3nkboot/mi5g-check",
         "com.midroid.mi5gcheck",
-        "acbcb6660c503b4149fb549cca7c463ca0f0a8319270f9582b64c3def9c47ec6",
+        listOf("acbcb6660c503b4149fb549cca7c463ca0f0a8319270f9582b64c3def9c47ec6"),
         "Mi5G Check",
         "فحص معلومات عتاد الجهاز · Device hardware info checker",
       ),
@@ -40,7 +41,8 @@ object Catalog {
         "masarifi",
         "al3nkboot/masarifi",
         "com.midroid.masarifi",
-        "533a149fbb08e269502ecd87039360283681f0aa649c777ad5112cdde290ba93",
+        // Every public masarifi release (v2.5.0 … v2.6.2) is signed with this certificate.
+        listOf("d7bcc065cc82c32c7e74752a04e8fa0e472be79a32c2a486fa39065d5e959031"),
         "مصاريفي",
         "تتبع المصروفات · Expense tracker",
       ),
@@ -48,7 +50,7 @@ object Catalog {
         "mawaqiti",
         "al3nkboot/Mi5G-prayer-2.0",
         "com.midroid.prayertimes",
-        "d56f6c06cae83e3805e96534407de18412124fac4e21a7df6ee6798912b40a82",
+        listOf("d56f6c06cae83e3805e96534407de18412124fac4e21a7df6ee6798912b40a82"),
         "مواقيتي",
         "مواقيت الصلاة بدون إنترنت · Offline prayer times",
       ),
@@ -139,6 +141,11 @@ object AssetSelector {
     val apks = assets.filter { it.name.endsWith(".apk", true) }
     if (apks.isEmpty()) return null
     val stable = apks.filterNot { it.name.contains("-debug", true) }.ifEmpty { apks }
+    // Among equally ranked assets prefer the main build over variants such as "-nosms".
+    fun variantPenalty(a: ReleaseAsset): Int {
+      val n = a.name.lowercase()
+      return listOf("nosms", "lite", "-debug", "unsigned").count(n::contains)
+    }
     fun rank(a: ReleaseAsset): Int {
       val n = a.name.lowercase()
       for ((i, abi) in abis.withIndex()) {
@@ -161,7 +168,7 @@ object AssetSelector {
     return stable
       .map { it to rank(it) }
       .filter { it.second < Int.MAX_VALUE }
-      .minByOrNull { it.second }
+      .minWithOrNull(compareBy({ it.second }, { variantPenalty(it.first) }))
       ?.first
   }
 }
@@ -170,5 +177,16 @@ object CertCheck {
   fun normalize(s: String) = s.replace(":", "").lowercase()
 
   fun matches(pkg: String, expectedPackage: String, expected: String, actual: Set<String>) =
-    pkg == expectedPackage && actual.any { normalize(it) == normalize(expected) }
+    matches(pkg, expectedPackage, listOf(expected), actual)
+
+  fun matches(
+    pkg: String,
+    expectedPackage: String,
+    expected: Collection<String>,
+    actual: Set<String>,
+  ): Boolean {
+    if (pkg != expectedPackage) return false
+    val accepted = expected.map(::normalize).toSet()
+    return actual.any { normalize(it) in accepted }
+  }
 }

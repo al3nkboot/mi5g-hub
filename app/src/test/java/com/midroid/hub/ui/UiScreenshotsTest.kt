@@ -130,6 +130,20 @@ class SettingsShot {
       preview(fixture().copy(screen = "settings"))
     }
   }
+
+  @Test
+  fun settingsNotificationsOff() {
+    captureRoboImage("build/screens/settings_notifications_off.png") {
+      preview(fixture().copy(screen = "settings", notificationsAllowed = false))
+    }
+  }
+
+  @Test
+  fun homeNotificationsBanner() {
+    captureRoboImage("build/screens/home_notifications_banner.png") {
+      preview(fixture().copy(notificationsAllowed = false, notificationBanner = true))
+    }
+  }
 }
 
 @RunWith(RobolectricTestRunner::class)

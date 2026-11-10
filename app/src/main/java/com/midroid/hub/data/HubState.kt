@@ -18,6 +18,8 @@ data class HubUiState(
   val wifiOnly: Boolean = false,
   val intervalHours: Int = 24,
   val notificationBanner: Boolean = false,
+  /** Whether the app can post notifications right now (permission + system settings). */
+  val notificationsAllowed: Boolean = true,
   val refreshing: Boolean = false,
   val installMessage: String? = null,
   val favorites: Set<String> = emptySet(),

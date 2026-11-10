@@ -1,15 +1,21 @@
 package com.midroid.hub.ui
 
 import android.Manifest
+import android.content.ActivityNotFoundException
+import android.content.BroadcastReceiver
+import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
+import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.graphics.drawable.Drawable
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
+import android.widget.Toast
+import androidx.activity.compose.BackHandler
 import androidx.activity.ComponentActivity
-import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.*
@@ -41,8 +47,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
 import androidx.core.graphics.drawable.toBitmap
 import com.midroid.hub.R
+import com.midroid.hub.worker.HubNotifier
 import com.midroid.hub.data.*
 
 private val ManagerBg = Color(0xFF121417)
@@ -78,6 +86,36 @@ private fun managerDarkScheme() =
 
 class MainActivity : ComponentActivity() {
   private lateinit var controller: HubController
+  private val prefs by lazy { getPreferences(0) }
+  private var pendingInstall: AppEntry? = null
+  private var pendingUpdateAll = false
+  private var permissionDialog by mutableStateOf<AppEntry?>(null)
+  private var packageReceiverRegistered = false
+
+  private val notificationPrompt =
+    registerForActivityResult(ActivityResultContracts.RequestPermission()) {
+      updateNotificationState()
+    }
+
+  private val unknownSources =
+    registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+      val entry = pendingInstall
+      val all = pendingUpdateAll
+      pendingInstall = null
+      pendingUpdateAll = false
+      permissionDialog = null
+      if (packageManager.canRequestPackageInstalls()) {
+        if (all) controller.updateAll() else entry?.let { controller.action(it, "install") }
+      }
+    }
+
+  /** Refreshes cards when any app is installed, replaced or removed (e.g. after «إزالة»). */
+  private val packageReceiver =
+    object : BroadcastReceiver() {
+      override fun onReceive(context: Context, intent: Intent) {
+        controller.refreshInstalled()
+      }
+    }
 
   override fun attachBaseContext(newBase: android.content.Context) {
     super.attachBaseContext(AppLanguage.wrap(newBase))
@@ -86,27 +124,12 @@ class MainActivity : ComponentActivity() {
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
     controller = (application as HubApplication).controller
+    if (Build.VERSION.SDK_INT >= 33 && !prefs.getBoolean(PROMPTED, false)) {
+      prefs.edit().putBoolean(PROMPTED, true).apply()
+      notificationPrompt.launch(Manifest.permission.POST_NOTIFICATIONS)
+    }
     setContent {
       val state by controller.state.collectAsState()
-      var permissionDialog by remember { mutableStateOf<AppEntry?>(null) }
-      val notificationPrompt =
-        rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-          if (!granted) controller.notificationRefused()
-        }
-      val unknown =
-        rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
-          if (packageManager.canRequestPackageInstalls())
-            permissionDialog?.let { controller.action(it, "install") }
-        }
-      LaunchedEffect(Unit) {
-        if (
-          Build.VERSION.SDK_INT >= 33 &&
-            !getPreferences(0).getBoolean("notification_prompted", false)
-        ) {
-          getPreferences(0).edit().putBoolean("notification_prompted", true).apply()
-          notificationPrompt.launch(Manifest.permission.POST_NOTIFICATIONS)
-        }
-      }
       MaterialTheme(colorScheme = managerDarkScheme()) {
         Surface(color = MaterialTheme.colorScheme.background) {
           HubScreen(
@@ -114,20 +137,27 @@ class MainActivity : ComponentActivity() {
             controller::refresh,
             { entry, action ->
               when (action) {
+                "uninstall" ->
+                  if (!uninstall(this@MainActivity, entry)) toast(R.string.uninstall_failed)
                 "open",
-                "uninstall",
                 "favorite",
                 "cancel" -> controller.action(entry, action)
                 else -> {
-                  if (!packageManager.canRequestPackageInstalls()) permissionDialog = entry
-                  else controller.action(entry, action)
+                  if (!packageManager.canRequestPackageInstalls()) {
+                    pendingInstall = entry
+                    pendingUpdateAll = false
+                    permissionDialog = entry
+                  } else controller.action(entry, action)
                 }
               }
             },
             controller::setAuto,
             controller::setWifi,
             controller::setInterval,
-            controller::clearNotificationBanner,
+            onDismissBanner = {
+              prefs.edit().putBoolean(BANNER_DISMISSED, true).apply()
+              updateNotificationState()
+            },
             language = AppLanguage.get(this@MainActivity),
             onLanguage = { lang ->
               if (lang != AppLanguage.get(this@MainActivity)) {
@@ -137,13 +167,23 @@ class MainActivity : ComponentActivity() {
             },
             onUpdateAll = {
               if (!packageManager.canRequestPackageInstalls()) {
-                permissionDialog = state.apps.firstOrNull { needsInstallOrUpdate(it) }?.entry
+                val first = state.apps.firstOrNull { needsInstallOrUpdate(it) }?.entry
+                if (first != null) {
+                  pendingInstall = first
+                  pendingUpdateAll = true
+                  permissionDialog = first
+                }
               } else controller.updateAll()
             },
+            onNotifications = ::onNotificationsTapped,
+            onTestNotification = {
+              if (HubNotifier(this@MainActivity).test()) toast(R.string.test_notification_sent)
+              else onNotificationsTapped()
+            },
+            onDismissMessage = controller::clearInstallMessage,
           ) { entry ->
-            unknown.launch(
-              Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:$packageName"))
-            )
+            pendingInstall = entry
+            openUnknownSources()
           }
         }
       }
@@ -153,21 +193,18 @@ class MainActivity : ComponentActivity() {
           title = { Text(stringResource(R.string.install_permission_title)) },
           text = { Text(stringResource(R.string.install_permission_text)) },
           confirmButton = {
-            TextButton(
-              onClick = {
-                unknown.launch(
-                  Intent(
-                    Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
-                    Uri.parse("package:$packageName"),
-                  )
-                )
-              }
-            ) {
+            TextButton(onClick = ::openUnknownSources) {
               Text(stringResource(R.string.continue_action))
             }
           },
           dismissButton = {
-            TextButton(onClick = { permissionDialog = null }) {
+            TextButton(
+              onClick = {
+                permissionDialog = null
+                pendingInstall = null
+                pendingUpdateAll = false
+              }
+            ) {
               Text(stringResource(R.string.cancel))
             }
           },
@@ -175,9 +212,108 @@ class MainActivity : ComponentActivity() {
     }
   }
 
+  private fun openUnknownSources() {
+    try {
+      unknownSources.launch(
+        Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:$packageName"))
+      )
+    } catch (_: ActivityNotFoundException) {
+      permissionDialog = null
+      toast(R.string.link_failed)
+    }
+  }
+
+  /** Settings row / banner: request the runtime permission or open the system page. */
+  private fun onNotificationsTapped() {
+    val granted =
+      Build.VERSION.SDK_INT < 33 ||
+        ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) ==
+          PackageManager.PERMISSION_GRANTED
+    if (
+      !granted &&
+        (!prefs.getBoolean(PROMPTED, false) ||
+          shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS))
+    ) {
+      prefs.edit().putBoolean(PROMPTED, true).apply()
+      notificationPrompt.launch(Manifest.permission.POST_NOTIFICATIONS)
+      return
+    }
+    openNotificationSettings()
+  }
+
+  private fun openNotificationSettings() {
+    val candidates =
+      listOf(
+        Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+          .putExtra(Settings.EXTRA_APP_PACKAGE, packageName)
+          .putExtra("app_package", packageName)
+          .putExtra("app_uid", applicationInfo.uid),
+        Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName")),
+      )
+    for (intent in candidates) {
+      try {
+        startActivity(intent)
+        return
+      } catch (_: ActivityNotFoundException) {
+      } catch (_: SecurityException) {
+      }
+    }
+    toast(R.string.link_failed)
+  }
+
+  private fun updateNotificationState() {
+    val allowed = HubNotifier.allowed(this)
+    if (allowed) prefs.edit().putBoolean(BANNER_DISMISSED, false).apply()
+    controller.setNotificationsAllowed(allowed, prefs.getBoolean(BANNER_DISMISSED, false))
+  }
+
+  private fun toast(res: Int) = Toast.makeText(this, res, Toast.LENGTH_SHORT).show()
+
+  override fun onStart() {
+    super.onStart()
+    if (!packageReceiverRegistered) {
+      val filter =
+        IntentFilter().apply {
+          addAction(Intent.ACTION_PACKAGE_ADDED)
+          addAction(Intent.ACTION_PACKAGE_REMOVED)
+          addAction(Intent.ACTION_PACKAGE_REPLACED)
+          addAction(Intent.ACTION_PACKAGE_FULLY_REMOVED)
+          addDataScheme("package")
+        }
+      ContextCompat.registerReceiver(this, packageReceiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED)
+      packageReceiverRegistered = true
+    }
+  }
+
+  override fun onStop() {
+    if (packageReceiverRegistered) {
+      runCatching { unregisterReceiver(packageReceiver) }
+      packageReceiverRegistered = false
+    }
+    super.onStop()
+  }
+
   override fun onResume() {
     super.onResume()
-    if (::controller.isInitialized) controller.refresh()
+    if (::controller.isInitialized) {
+      updateNotificationState()
+      controller.refreshInstalled()
+      controller.refresh()
+    }
+  }
+
+  private companion object {
+    const val PROMPTED = "notification_prompted"
+    const val BANNER_DISMISSED = "notification_banner_dismissed"
+  }
+}
+
+/** Opens a link in a browser without crashing when no browser is available. */
+internal fun openUrl(context: Context, url: String) {
+  try {
+    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+  } catch (_: ActivityNotFoundException) {
+    Toast.makeText(context, R.string.link_failed, Toast.LENGTH_SHORT).show()
   }
 }
 
@@ -214,6 +350,9 @@ fun HubScreen(
   language: String = AppLanguage.DEFAULT,
   onLanguage: (String) -> Unit = {},
   onUpdateAll: () -> Unit = {},
+  onNotifications: () -> Unit = {},
+  onTestNotification: () -> Unit = {},
+  onDismissMessage: () -> Unit = {},
   onInstallSettings: (AppEntry) -> Unit,
 ) {
   val context = LocalContext.current
@@ -225,6 +364,15 @@ fun HubScreen(
   var filter by remember { mutableStateOf(AppFilter.All) }
   var sort by remember { mutableStateOf(AppSort.Name) }
   var filterMenu by remember { mutableStateOf(false) }
+
+  // System Back returns to the home list (and closes search) instead of leaving the app.
+  BackHandler(enabled = page != "home" || searchOpen) {
+    if (page != "home") page = "home"
+    else {
+      searchOpen = false
+      query = ""
+    }
+  }
 
   Scaffold(
     containerColor = MaterialTheme.colorScheme.background,
@@ -352,14 +500,7 @@ fun HubScreen(
           verticalAlignment = Alignment.CenterVertically,
         ) {
           Text(stringResource(R.string.notifications_off), Modifier.weight(1f))
-          TextButton(
-            onClick = {
-              context.startActivity(
-                Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
-                  .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
-              )
-            }
-          ) {
+          TextButton(onClick = onNotifications) {
             Text(stringResource(R.string.open_notification_settings))
           }
           TextButton(onClick = onDismissBanner) { Text(stringResource(R.string.dismiss)) }
@@ -368,12 +509,23 @@ fun HubScreen(
         Text(
           installStatus(it),
           Modifier.fillMaxWidth()
+            .clickable(onClick = onDismissMessage)
             .background(MaterialTheme.colorScheme.secondaryContainer)
             .padding(10.dp),
         )
       }
       when (page) {
-        "settings" -> SettingsScreen(state, onAuto, onWifi, onInterval, language, onLanguage)
+        "settings" ->
+          SettingsScreen(
+            state,
+            onAuto,
+            onWifi,
+            onInterval,
+            language,
+            onLanguage,
+            onNotifications = onNotifications,
+            onTestNotification = onTestNotification,
+          )
         "about" -> AboutScreen(onLicense = { showLicense = true })
         else ->
           HomeScreen(
@@ -398,9 +550,7 @@ fun HubScreen(
           Text(stringResource(R.string.licenses_apache))
           TextButton(
             onClick = {
-              context.startActivity(
-                Intent(Intent.ACTION_VIEW, Uri.parse("https://www.apache.org/licenses/LICENSE-2.0"))
-              )
+              openUrl(context, "https://www.apache.org/licenses/LICENSE-2.0")
             }
           ) {
             Text(stringResource(R.string.license_link))
@@ -771,7 +921,7 @@ private fun ManagerAppCard(
         ) {
           TextButton(onClick = onExpand) { Text(stringResource(R.string.changes)) }
           TextButton(
-            onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(rel.url))) }
+            onClick = { openUrl(context, rel.url) }
           ) {
             Text(stringResource(R.string.github))
           }
@@ -834,6 +984,8 @@ fun SettingsScreen(
   onInterval: (Int) -> Unit,
   language: String = AppLanguage.DEFAULT,
   onLanguage: (String) -> Unit = {},
+  onNotifications: () -> Unit = {},
+  onTestNotification: () -> Unit = {},
 ) {
   Column(
     Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp),
@@ -847,6 +999,30 @@ fun SettingsScreen(
     Row(verticalAlignment = Alignment.CenterVertically) {
       Text(stringResource(R.string.wifi_only), Modifier.weight(1f))
       Switch(state.wifiOnly, onWifi)
+    }
+    Row(verticalAlignment = Alignment.CenterVertically) {
+      Column(Modifier.weight(1f)) {
+        Text(stringResource(R.string.notifications))
+        Text(
+          stringResource(
+            if (state.notificationsAllowed) R.string.notifications_status_on
+            else R.string.notifications_status_off
+          ),
+          style = MaterialTheme.typography.bodySmall,
+          color = if (state.notificationsAllowed) ManagerGreen else ManagerRed,
+        )
+      }
+      OutlinedButton(onClick = onNotifications) {
+        Text(
+          stringResource(
+            if (state.notificationsAllowed) R.string.notifications_manage
+            else R.string.notifications_enable
+          )
+        )
+      }
+    }
+    TextButton(onClick = onTestNotification, enabled = state.notificationsAllowed) {
+      Text(stringResource(R.string.test_notification))
     }
     Text(stringResource(R.string.interval, state.intervalHours))
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -889,14 +1065,14 @@ fun AboutScreen(onLicense: () -> Unit = {}) {
     Text(stringResource(R.string.privacy_note))
     TextButton(
       onClick = {
-        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://x.com/midroid5G")))
+        openUrl(context, "https://x.com/midroid5G")
       }
     ) {
       Text(stringResource(R.string.x_account))
     }
     TextButton(
       onClick = {
-        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://paypal.me/Midroid5G")))
+        openUrl(context, "https://paypal.me/Midroid5G")
       }
     ) {
       Text(stringResource(R.string.paypal_label))

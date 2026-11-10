@@ -3,7 +3,6 @@ package com.midroid.hub.data
 import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
-import java.security.MessageDigest
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -50,39 +49,33 @@ class HubRepository(private val context: Context, val store: HubStore = HubStore
 
   private fun ReleaseResult.releaseOrNull() = (this as? ReleaseResult.Success)?.release
 
+  /** Re-reads only the installed version/signature of every app; no network. */
+  fun withInstalled(apps: List<AppUi>): List<AppUi> =
+    apps.map { app ->
+      val installed = installed(app.entry)
+      app.copy(installedVersion = installed?.first, signatureMismatch = installed?.second == true)
+    }
+
+  /** Installed version name and whether its signature is known NOT to match the catalog. */
   fun installed(entry: AppEntry): Pair<String, Boolean>? {
     return try {
+      val pm = context.packageManager
       val info =
         if (Build.VERSION.SDK_INT >= 33)
-          context.packageManager.getPackageInfo(
+          pm.getPackageInfo(
             entry.packageName,
-            PackageManager.PackageInfoFlags.of(
-              (if (Build.VERSION.SDK_INT >= 28) PackageManager.GET_SIGNING_CERTIFICATES
-                else PackageManager.GET_SIGNATURES)
-                .toLong()
-            ),
+            PackageManager.PackageInfoFlags.of(SigningCerts.flags.toLong()),
           )
-        else
-          @Suppress("DEPRECATION")
-          context.packageManager.getPackageInfo(
-            entry.packageName,
-            if (Build.VERSION.SDK_INT >= 28) PackageManager.GET_SIGNING_CERTIFICATES
-            else PackageManager.GET_SIGNATURES,
-          )
-      val signatures =
-        if (Build.VERSION.SDK_INT >= 28)
-          info.signingInfo?.apkContentsSigners?.map { sha(it.toByteArray()) }?.toSet().orEmpty()
-        else
-          @Suppress("DEPRECATION") info.signatures?.map { sha(it.toByteArray()) }?.toSet().orEmpty()
-      val version =
-        if (Build.VERSION.SDK_INT >= 28) info.versionName.orEmpty()
-        else @Suppress("DEPRECATION") info.versionName.orEmpty()
-      version to !CertCheck.matches(entry.packageName, entry.packageName, entry.cert, signatures)
+        else @Suppress("DEPRECATION") pm.getPackageInfo(entry.packageName, SigningCerts.flags)
+      val signatures = SigningCerts.of(info)
+      val version = info.versionName.orEmpty()
+      // Only claim a mismatch when the signatures could actually be read.
+      val mismatch =
+        signatures.isNotEmpty() &&
+          !CertCheck.matches(entry.packageName, entry.packageName, entry.certs, signatures)
+      version to mismatch
     } catch (_: PackageManager.NameNotFoundException) {
       null
     }
   }
-
-  private fun sha(bytes: ByteArray) =
-    Hex.sha256(bytes)
 }

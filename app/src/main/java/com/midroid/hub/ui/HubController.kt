@@ -47,15 +47,35 @@ class HubController(context: Context) {
               else s.apps,
           )
         }
+        if (event == "success") refreshInstalled()
+        // Transient status line: clear it after a while so it doesn't stay forever.
+        if (event != "pending")
+          scope.launch {
+            delay(8_000)
+            mutable.update { if (it.installMessage == event) it.copy(installMessage = null) else it }
+          }
       }
     }
     refresh()
   }
 
+  private var refreshJob: Job? = null
+
   fun refresh() {
-    scope.launch {
+    // Collapse overlapping refreshes (onResume + manual taps) into one.
+    if (refreshJob?.isActive == true) return
+    refreshJob = scope.launch {
       mutable.update { it.copy(refreshing = true) }
-      val states = withContext(Dispatchers.IO) { repository.refresh() }
+      val states =
+        try {
+          withContext(Dispatchers.IO) { repository.refresh() }
+        } catch (e: CancellationException) {
+          mutable.update { it.copy(refreshing = false) }
+          throw e
+        } catch (_: Exception) {
+          mutable.update { it.copy(refreshing = false) }
+          return@launch
+        }
       mutable.update { cur ->
         val favs = cur.favorites
         val merged =
@@ -80,14 +100,11 @@ class HubController(context: Context) {
         val i =
           pm.getLeanbackLaunchIntentForPackage(entry.packageName)
             ?: pm.getLaunchIntentForPackage(entry.packageName)
-        i?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)?.let(context::startActivity)
+        if (i != null) runCatching { context.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
         return
       }
       "uninstall" -> {
-        val intent =
-          Intent(Intent.ACTION_DELETE, Uri.parse("package:${entry.packageName}"))
-            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        context.startActivity(intent)
+        uninstall(context, entry)
         return
       }
       "favorite" -> {
@@ -163,7 +180,11 @@ class HubController(context: Context) {
       }
   }
 
+  private var updateAllJob: Job? = null
+
+  /** Installs/updates every eligible app one after another (skips signature mismatches). */
   fun updateAll() {
+    if (updateAllJob?.isActive == true) return
     val targets =
       mutable.value.apps.filter { app ->
         !app.signatureMismatch &&
@@ -172,11 +193,39 @@ class HubController(context: Context) {
           UpdateDecision.decide(app.installedVersion, app.release.tag, true) in
             setOf(UpdateAction.Install, UpdateAction.Update)
       }
-    targets.forEach { app ->
-      val kind =
-        if (app.installedVersion == null) "install" else "update"
-      action(app.entry, kind)
+    if (targets.isEmpty()) return
+    updateAllJob =
+      scope.launch {
+        for (app in targets) {
+          action(app.entry, if (app.installedVersion == null) "install" else "update")
+          jobs[app.entry.id]?.join()
+        }
+      }
+  }
+
+  /** Re-reads installed versions/signatures (after install, uninstall, package broadcasts). */
+  fun refreshInstalled() {
+    scope.launch {
+      val current = mutable.value.apps
+      val fresh = withContext(Dispatchers.IO) { repository.withInstalled(current) }
+      mutable.update { s ->
+        s.copy(
+          apps =
+            s.apps.map { a ->
+              val f = fresh.firstOrNull { it.entry.id == a.entry.id } ?: return@map a
+              a.copy(installedVersion = f.installedVersion, signatureMismatch = f.signatureMismatch)
+            }
+        )
+      }
     }
+  }
+
+  fun setNotificationsAllowed(allowed: Boolean, bannerDismissed: Boolean) {
+    mutable.update { it.copy(notificationsAllowed = allowed, notificationBanner = !allowed && !bannerDismissed) }
+  }
+
+  fun clearInstallMessage() {
+    mutable.update { it.copy(installMessage = null) }
   }
 
   fun setAuto(value: Boolean) = scope.launch { repository.store.update(autoCheck = value) }
@@ -185,13 +234,28 @@ class HubController(context: Context) {
 
   fun setInterval(hours: Int) = scope.launch { repository.store.update(hours = hours) }
 
-  fun notificationRefused() {
-    mutable.update { it.copy(notificationBanner = true) }
-  }
-
   fun clearNotificationBanner() {
     mutable.update { it.copy(notificationBanner = false) }
   }
+}
+
+/** Opens the system uninstall dialog; falls back to the app's system settings page. */
+fun uninstall(context: Context, entry: AppEntry): Boolean {
+  val flags = if (context is android.app.Activity) 0 else Intent.FLAG_ACTIVITY_NEW_TASK
+  val delete =
+    Intent(Intent.ACTION_DELETE, Uri.parse("package:${entry.packageName}")).addFlags(flags)
+  val details =
+    Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${entry.packageName}"))
+      .addFlags(flags)
+  for (intent in listOf(delete, details)) {
+    try {
+      context.startActivity(intent)
+      return true
+    } catch (_: android.content.ActivityNotFoundException) {
+    } catch (_: SecurityException) {
+    }
+  }
+  return false
 }
 
 private fun String.isDownloadError() =

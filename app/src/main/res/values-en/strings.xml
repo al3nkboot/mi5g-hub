@@ -103,4 +103,15 @@
     <string name="updated_on">Published: %1$s</string>
     <string name="favorite">Favorite</string>
     <string name="uninstall">Uninstall</string>
+    <string name="notifications">Notifications</string>
+    <string name="notifications_status_on">On: you will be notified when updates are available</string>
+    <string name="notifications_status_off">Off: you will not be notified about updates</string>
+    <string name="notifications_enable">Enable</string>
+    <string name="notifications_manage">Manage</string>
+    <string name="test_notification">Send test notification</string>
+    <string name="test_notification_title">Mi5G Manager</string>
+    <string name="test_notification_text">Notifications work ✓ Tap to open the app</string>
+    <string name="test_notification_sent">Test notification sent</string>
+    <string name="uninstall_failed">Could not open the uninstall dialog</string>
+    <string name="link_failed">Could not open the link</string>
 </resources>

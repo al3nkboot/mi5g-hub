@@ -47,6 +47,61 @@ class CoreTest {
   }
 
   @Test
+  fun devBuildIsOlderThanRelease() {
+    assertTrue(VersionComparator.compare("dev-2.1.1", "v2.2.0") < 0)
+    assertEquals(UpdateAction.Update, UpdateDecision.decide("dev-2.1.1", "v2.2.0"))
+    assertEquals(UpdateAction.UpToDate, UpdateDecision.decide("2.6.2", "v2.6.2"))
+  }
+
+  @Test
+  fun prefersMainApkOverNoSmsVariant() {
+    val nosmsFirst =
+      listOf(
+        ReleaseAsset("masarifi-v2.6.2-nosms.apk", ""),
+        ReleaseAsset("masarifi-v2.6.2.apk", ""),
+      )
+    assertEquals(
+      "masarifi-v2.6.2.apk",
+      AssetSelector.select(nosmsFirst, listOf("arm64-v8a", "armeabi-v7a"))?.name,
+    )
+    assertEquals(
+      "masarifi-v2.6.2.apk",
+      AssetSelector.select(nosmsFirst.reversed(), listOf("arm64-v8a"))?.name,
+    )
+    // Only a variant is published: still installable.
+    assertEquals(
+      "masarifi-v2.6.2-nosms.apk",
+      AssetSelector.select(nosmsFirst.take(1), listOf("arm64-v8a"))?.name,
+    )
+  }
+
+  @Test
+  fun acceptedCertificateList() {
+    assertTrue(CertCheck.matches("p", "p", listOf("aa", "BB:CC"), setOf("bbcc")))
+    assertFalse(CertCheck.matches("p", "p", listOf("aa"), setOf("bbcc")))
+    assertFalse(CertCheck.matches("p", "p", emptyList(), setOf("aa")))
+  }
+
+  @Test
+  fun catalogCertificatesMatchPublishedReleases() {
+    val byId = Catalog.apps.associateBy { it.id }
+    // Verified with apksigner against each repo's latest GitHub release (2026-11-10).
+    val published =
+      mapOf(
+        "mi5g-tv" to "c1f317965f154fe5e79fe7483abd5dd5dec7df57d87f3a645a5fd12f39a5480c",
+        "mi5g-dl" to "57bc19907eea12cd27df8e83a90fdb2179b877af6ae2f18b64a46acdb420144f",
+        "mi5g-check" to "acbcb6660c503b4149fb549cca7c463ca0f0a8319270f9582b64c3def9c47ec6",
+        "masarifi" to "d7bcc065cc82c32c7e74752a04e8fa0e472be79a32c2a486fa39065d5e959031",
+        "mawaqiti" to "d56f6c06cae83e3805e96534407de18412124fac4e21a7df6ee6798912b40a82",
+      )
+    assertEquals(published.keys, byId.keys)
+    published.forEach { (id, cert) ->
+      val e = byId.getValue(id)
+      assertTrue(id, CertCheck.matches(e.packageName, e.packageName, e.certs, setOf(cert)))
+    }
+  }
+
+  @Test
   fun parseFixtureWithDigest() {
     val r =
       GitHubClient.parse(
