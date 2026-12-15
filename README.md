@@ -35,12 +35,6 @@
 | Mi5G Drive | `com.midroid.mi5gdrive` | [mi5g-drive](https://github.com/al3nkboot/mi5g-drive) |
 | AgentOne | `com.midroid.agentone` | [agentone-android](https://github.com/al3nkboot/agentone-android) |
 | BitChord Mi5G Lite | `com.music.bitchord.mi5g` | [BitChord-Mi5G](https://github.com/al3nkboot/BitChord-Mi5G) |
-| عالم الكتب | `com.midroid5g.booksworld` | [books-world](https://github.com/al3nkboot/books-world) |
-| Mi5G Debloat | `com.midroid.debloat` | [mi5g-debloat](https://github.com/al3nkboot/mi5g-debloat) |
-| مواقيتي TV | `com.midroid.mawaqititv` | [mawaqiti-tv](https://github.com/al3nkboot/mawaqiti-tv) |
-| Mi5G Drive | `com.midroid.mi5gdrive` | [mi5g-drive](https://github.com/al3nkboot/mi5g-drive) |
-| AgentOne | `com.midroid.agentone` | [agentone-android](https://github.com/al3nkboot/agentone-android) |
-| BitChord Mi5G Lite | `com.music.bitchord.mi5g` | [BitChord-Mi5G](https://github.com/al3nkboot/BitChord-Mi5G) |
 
 ## البناء
 
@@ -78,6 +72,12 @@ Mi5G Manager does not update itself because its repository is private. Download 
 | Mi5G Check | `com.midroid.mi5gcheck` | [mi5g-check](https://github.com/al3nkboot/mi5g-check) |
 | مصاريفي | `com.midroid.masarifi` | [masarifi](https://github.com/al3nkboot/masarifi) |
 | مواقيتي | `com.midroid.prayertimes` | [Mi5G-prayer-2.0](https://github.com/al3nkboot/Mi5G-prayer-2.0) |
+| عالم الكتب | `com.midroid5g.booksworld` | [books-world](https://github.com/al3nkboot/books-world) |
+| Mi5G Debloat | `com.midroid.debloat` | [mi5g-debloat](https://github.com/al3nkboot/mi5g-debloat) |
+| مواقيتي TV | `com.midroid.mawaqititv` | [mawaqiti-tv](https://github.com/al3nkboot/mawaqiti-tv) |
+| Mi5G Drive | `com.midroid.mi5gdrive` | [mi5g-drive](https://github.com/al3nkboot/mi5g-drive) |
+| AgentOne | `com.midroid.agentone` | [agentone-android](https://github.com/al3nkboot/agentone-android) |
+| BitChord Mi5G Lite | `com.music.bitchord.mi5g` | [BitChord-Mi5G](https://github.com/al3nkboot/BitChord-Mi5G) |
 
 Build with JDK 21 and Android SDK 35 using `./gradlew --no-daemon assembleRelease`. Set `MI5G_HUB_SIGNING` to an external properties file containing `storeFile`, `storePassword`, `keyAlias`, and `keyPassword`; default path: `/workspace/apps/mi5g-hub-release-keystore/signing.properties`. Never commit signing credentials. Missing signing properties produce an unsigned release APK.
 

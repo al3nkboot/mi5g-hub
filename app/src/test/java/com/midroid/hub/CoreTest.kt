@@ -117,6 +117,16 @@ class CoreTest {
   }
 
   @Test
+  fun catalogEntriesAreDistinct() {
+    // Regression: new catalog apps once all rendered as مواقيتي in the UI.
+    assertEquals(Catalog.apps.size, Catalog.apps.map { it.id }.toSet().size)
+    assertEquals(Catalog.apps.size, Catalog.apps.map { it.repo }.toSet().size)
+    assertEquals(Catalog.apps.size, Catalog.apps.map { it.packageName }.toSet().size)
+    assertEquals(Catalog.apps.size, Catalog.apps.map { it.name }.toSet().size)
+    assertEquals(Catalog.apps.size, Catalog.apps.map { it.description }.toSet().size)
+  }
+
+  @Test
   fun parseFixtureWithDigest() {
     val r =
       GitHubClient.parse(

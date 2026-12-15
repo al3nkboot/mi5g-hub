@@ -716,21 +716,37 @@ private fun ManagerAppCard(
   var focused by remember { mutableStateOf(false) }
   val action =
     UpdateDecision.decide(app.installedVersion, app.release?.tag.orEmpty(), !app.signatureMismatch)
-  val labelRes =
+  // Every catalog id needs its own branch here; the else fallbacks use the
+  // entry's own catalog data so a future app never shows as another app.
+  val label =
     when (app.entry.id) {
-      "mi5g-tv" -> R.string.app_tv_name
-      "mi5g-dl" -> R.string.app_dl_name
-      "mi5g-check" -> R.string.app_check_name
-      "masarifi" -> R.string.app_masarifi_name
-      else -> R.string.app_mawaqiti_name
+      "mi5g-tv" -> stringResource(R.string.app_tv_name)
+      "mi5g-dl" -> stringResource(R.string.app_dl_name)
+      "mi5g-check" -> stringResource(R.string.app_check_name)
+      "masarifi" -> stringResource(R.string.app_masarifi_name)
+      "mawaqiti" -> stringResource(R.string.app_mawaqiti_name)
+      "books-world" -> stringResource(R.string.app_books_name)
+      "mi5g-debloat" -> stringResource(R.string.app_debloat_name)
+      "mawaqiti-tv" -> stringResource(R.string.app_mawaqiti_tv_name)
+      "mi5g-drive" -> stringResource(R.string.app_drive_name)
+      "agentone" -> stringResource(R.string.app_agentone_name)
+      "bitchord-mi5g" -> stringResource(R.string.app_bitchord_name)
+      else -> app.entry.name
     }
-  val descRes =
+  val desc =
     when (app.entry.id) {
-      "mi5g-tv" -> R.string.app_tv_desc
-      "mi5g-dl" -> R.string.app_dl_desc
-      "mi5g-check" -> R.string.app_check_desc
-      "masarifi" -> R.string.app_masarifi_desc
-      else -> R.string.app_mawaqiti_desc
+      "mi5g-tv" -> stringResource(R.string.app_tv_desc)
+      "mi5g-dl" -> stringResource(R.string.app_dl_desc)
+      "mi5g-check" -> stringResource(R.string.app_check_desc)
+      "masarifi" -> stringResource(R.string.app_masarifi_desc)
+      "mawaqiti" -> stringResource(R.string.app_mawaqiti_desc)
+      "books-world" -> stringResource(R.string.app_books_desc)
+      "mi5g-debloat" -> stringResource(R.string.app_debloat_desc)
+      "mawaqiti-tv" -> stringResource(R.string.app_mawaqiti_tv_desc)
+      "mi5g-drive" -> stringResource(R.string.app_drive_desc)
+      "agentone" -> stringResource(R.string.app_agentone_desc)
+      "bitchord-mi5g" -> stringResource(R.string.app_bitchord_desc)
+      else -> app.entry.description.substringBefore(" · ")
     }
   val placeholder =
     when (app.entry.id) {
@@ -738,7 +754,14 @@ private fun ManagerAppCard(
       "mi5g-dl" -> R.drawable.ic_app_dl
       "mi5g-check" -> R.drawable.ic_app_check
       "masarifi" -> R.drawable.ic_app_masarifi
-      else -> R.drawable.ic_app_mawaqiti
+      "mawaqiti" -> R.drawable.ic_app_mawaqiti
+      "books-world" -> R.drawable.ic_app_books
+      "mi5g-debloat" -> R.drawable.ic_app_debloat
+      "mawaqiti-tv" -> R.drawable.ic_app_mawaqiti_tv
+      "mi5g-drive" -> R.drawable.ic_app_drive
+      "agentone" -> R.drawable.ic_app_agentone
+      "bitchord-mi5g" -> R.drawable.ic_app_bitchord
+      else -> R.drawable.ic_app_generic
     }
   val installedIcon =
     remember(app.entry.packageName, app.installedVersion) {
@@ -775,7 +798,7 @@ private fun ManagerAppCard(
         AppIcon(installedIcon, placeholder)
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
           Text(
-            stringResource(labelRes),
+            label,
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.Bold,
             maxLines = 1,
@@ -800,7 +823,7 @@ private fun ManagerAppCard(
             )
           }
           Text(
-            stringResource(descRes),
+            desc,
             style = MaterialTheme.typography.bodySmall,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
