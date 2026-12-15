@@ -217,7 +217,7 @@ object AssetSelector {
     // Among equally ranked assets prefer the main build over variants such as "-nosms".
     fun variantPenalty(a: ReleaseAsset): Int {
       val n = a.name.lowercase()
-      return listOf("nosms", "lite", "-debug", "unsigned").count(n::contains)
+      return listOf("nosms", "lite", "play", "-debug", "unsigned").count(n::contains)
     }
     fun rank(a: ReleaseAsset): Int {
       val n = a.name.lowercase()

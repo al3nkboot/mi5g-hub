@@ -85,6 +85,28 @@ class CoreTest {
   }
 
   @Test
+  fun prefersTvApkOverPlayVariant() {
+    val assets =
+      listOf(
+        ReleaseAsset("Mi5G-TV-v2.8.1-play.apk", ""),
+        ReleaseAsset("Mi5G-TV-v2.8.1.apk", ""),
+        ReleaseAsset("Mi5G-TV.apk", ""),
+      )
+    assertEquals(
+      "Mi5G-TV-v2.8.1.apk",
+      AssetSelector.select(assets, listOf("arm64-v8a"))?.name,
+    )
+    assertNotEquals(
+      "Mi5G-TV-v2.8.1-play.apk",
+      AssetSelector.select(assets.reversed(), listOf("arm64-v8a"))?.name,
+    )
+    assertEquals(
+      "Mi5G-TV-v2.8.1-play.apk",
+      AssetSelector.select(assets.take(1), listOf("arm64-v8a"))?.name,
+    )
+  }
+
+  @Test
   fun acceptedCertificateList() {
     assertTrue(CertCheck.matches("p", "p", listOf("aa", "BB:CC"), setOf("bbcc")))
     assertFalse(CertCheck.matches("p", "p", listOf("aa"), setOf("bbcc")))
@@ -130,7 +152,11 @@ class CoreTest {
   fun manifestQueriesCoverCatalogPackages() {
     // Regression: apps missing from <queries> are invisible on Android 11+,
     // so installed copies looked not installed.
-    val manifest = java.io.File("src/main/AndroidManifest.xml").readText()
+    val manifest =
+      listOf("src/main/AndroidManifest.xml", "app/src/main/AndroidManifest.xml")
+        .map { java.io.File(it) }
+        .first { it.isFile }
+        .readText()
     val queried =
       Regex("""<package android:name="([^"]+)"/>""").findAll(manifest).map { it.groupValues[1] }.toSet()
     assertEquals(Catalog.apps.map { it.packageName }.toSet(), queried)
