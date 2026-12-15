@@ -27,25 +27,30 @@ class InstallManager(private val context: Context) {
           setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED)
       }
     val id = installer.createSession(params)
-    installer.openSession(id).use { session ->
-      file.inputStream().use { input ->
-        session.openWrite("base.apk", 0, file.length()).use { out ->
-          input.copyTo(out)
-          session.fsync(out)
+    try {
+      installer.openSession(id).use { session ->
+        file.inputStream().use { input ->
+          session.openWrite("base.apk", 0, file.length()).use { out ->
+            input.copyTo(out)
+            session.fsync(out)
+          }
         }
+        val intent =
+          Intent(context, InstallStatusReceiver::class.java)
+            .setAction("${context.packageName}.INSTALL_STATUS")
+            .putExtra("apk_path", file.absolutePath)
+        val pending =
+          PendingIntent.getBroadcast(
+            context,
+            id,
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE,
+          )
+        session.commit(pending.intentSender)
       }
-      val intent =
-        Intent(context, InstallStatusReceiver::class.java)
-          .setAction("${context.packageName}.INSTALL_STATUS")
-          .putExtra("apk_path", file.absolutePath)
-      val pending =
-        PendingIntent.getBroadcast(
-          context,
-          id,
-          intent,
-          PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE,
-        )
-      session.commit(pending.intentSender)
+    } catch (t: Throwable) {
+      runCatching { installer.abandonSession(id) }
+      throw t
     }
   }
 }

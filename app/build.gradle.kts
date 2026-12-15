@@ -3,8 +3,8 @@ plugins { alias(libs.plugins.android); alias(libs.plugins.kotlin.android); alias
 val signPath = System.getenv("MI5G_HUB_SIGNING") ?: "/workspace/apps/mi5g-hub-release-keystore/signing.properties"
 val signingProps = file(signPath).takeIf { it.isFile }?.let { Properties().apply { it.inputStream().use(::load) } }
 android {
- namespace = "com.midroid.hub"; compileSdk = 35
- defaultConfig { applicationId = "com.midroid.hub"; minSdk = 26; targetSdk = 35; versionCode = 5; versionName = "1.2.1"; testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner" }
+ namespace = "com.midroid.hub"; compileSdk = 36
+ defaultConfig { applicationId = "com.midroid.hub"; minSdk = 26; targetSdk = 36; versionCode = 6; versionName = "1.2.2"; testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner" }
  signingConfigs { if (signingProps != null) create("release") { storeFile = file(signingProps.getProperty("storeFile")); storePassword = signingProps.getProperty("storePassword"); keyAlias = signingProps.getProperty("keyAlias"); keyPassword = signingProps.getProperty("keyPassword") } }
  buildTypes { release { isMinifyEnabled = true; isShrinkResources = true; isDebuggable = false; signingConfig = signingConfigs.findByName("release"); proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"),"proguard-rules.pro"); if (signingProps == null) logger.warn("Mi5G Hub: signing properties missing; release will be unsigned") } }
  compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }

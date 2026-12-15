@@ -81,8 +81,8 @@ object GitHubClient {
     }
 
   fun reset(headers: Headers, nowSec: Long = System.currentTimeMillis() / 1000): Long? =
-    headers["X-RateLimit-Reset"]?.toLongOrNull()
-      ?: headers["Retry-After"]?.toLongOrNull()?.let { nowSec + it }
+    headers["X-RateLimit-Reset"]?.toLongOrNull()?.takeIf { it > 0 }
+      ?: headers["Retry-After"]?.toLongOrNull()?.takeIf { it > 0 }?.let { nowSec + it }
 
   fun fetch(
     repo: String,
@@ -108,7 +108,7 @@ object GitHubClient {
           r.code == 304 ->
             cached.release?.let { ReleaseResult.Success(it) } ?: ReleaseResult.Http(304)
           r.code == 404 -> ReleaseResult.NoRelease
-          r.code == 429 || (r.code == 403 && r.header("X-RateLimit-Remaining") == "0") ->
+          r.code == 429 || r.code == 403 ->
             ReleaseResult.RateLimited(reset(r.headers))
           !r.isSuccessful -> ReleaseResult.Http(r.code)
           else -> {

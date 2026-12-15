@@ -19,6 +19,15 @@ class CoreTest {
   }
 
   @Test
+  fun semverPrereleaseAndBuild() {
+    assertEquals(0, VersionComparator.compare("1.2", "1.2.0"))
+    assertEquals(0, VersionComparator.compare("1.2.1+5", "1.2.1"))
+    assertTrue(VersionComparator.compare("1.2.1-2", "1.2.1-beta") < 0)
+    assertTrue(VersionComparator.compare("1.2.1-beta.2", "1.2.1-beta.10") < 0)
+    assertTrue(VersionComparator.compare("1.2.1-rc.1", "1.2.1") < 0)
+  }
+
+  @Test
   fun decisions() {
     assertEquals(UpdateAction.Install, UpdateDecision.decide(null, "1.0"))
     assertEquals(UpdateAction.Update, UpdateDecision.decide("1.0", "2.0"))

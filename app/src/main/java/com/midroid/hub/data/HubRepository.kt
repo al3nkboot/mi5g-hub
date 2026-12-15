@@ -18,15 +18,16 @@ class HubRepository(private val context: Context, val store: HubStore = HubStore
         val reset = store.long("reset_${entry.id}")
         val result =
           GitHubClient.fetch(entry.repo, GitHubClient.Cached(etag, cached), reset) { new ->
+            val release = new.release ?: return@fetch
             runCatching {
               kotlinx.coroutines.runBlocking {
-                store.write(key, GitHubClient.encode(new.release!!))
+                store.write(key, GitHubClient.encode(release))
                 new.etag?.let { store.write("etag_${entry.id}", it) }
               }
             }
           }
         if (result is ReleaseResult.RateLimited)
-          result.resetEpochSec?.let { store.writeLong("reset_${entry.id}", it) }
+          result.resetEpochSec?.takeIf { it > 0 }?.let { store.writeLong("reset_${entry.id}", it) }
         if (result is ReleaseResult.Success) store.writeLong("reset_${entry.id}", 0)
         AppUi(
           entry,
@@ -38,7 +39,8 @@ class HubRepository(private val context: Context, val store: HubStore = HubStore
               is ReleaseResult.NoRelease -> "no_release"
               ReleaseResult.NoApkAsset -> "no_apk"
               ReleaseResult.NoCompatibleAsset -> "no_compatible"
-              is ReleaseResult.RateLimited -> "rate_limit:${result.resetEpochSec?:0}"
+              is ReleaseResult.RateLimited ->
+                "rate_limit:" + (result.resetEpochSec?.takeIf { it > 0 }?.toString() ?: "")
               is ReleaseResult.Network -> "network"
               is ReleaseResult.Http -> "http:${result.code}"
               else -> null

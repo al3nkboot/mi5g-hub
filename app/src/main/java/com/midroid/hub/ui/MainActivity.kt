@@ -547,7 +547,7 @@ fun HubScreen(
       title = { Text(stringResource(R.string.license_dialog)) },
       text = {
         Column {
-          Text(stringResource(R.string.licenses_apache))
+          IsolatedText(R.string.licenses_apache)
           TextButton(
             onClick = {
               openUrl(context, "https://www.apache.org/licenses/LICENSE-2.0")
@@ -787,7 +787,7 @@ private fun ManagerAppCard(
               app.installedVersion ?: stringResource(R.string.not_installed_short),
               app.release?.tag ?: "—",
             ),
-            style = MaterialTheme.typography.bodySmall.copy(textDirection = TextDirection.Rtl),
+            style = MaterialTheme.typography.bodySmall,
             color = ManagerMuted,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -962,7 +962,7 @@ private fun errorText(error: String?): String =
     error.startsWith("rate_limit:") ->
       stringResource(
         R.string.rate_limit,
-        error.substringAfter(':').toLongOrNull()?.let {
+        error.substringAfter(':').toLongOrNull()?.takeIf { it > 0 }?.let {
           java.text.DateFormat.getDateTimeInstance().format(java.util.Date(it * 1000))
         } ?: "—",
       )
@@ -1062,23 +1062,55 @@ fun AboutScreen(onLicense: () -> Unit = {}) {
   ) {
     Text(stringResource(R.string.about), style = MaterialTheme.typography.headlineMedium)
     Text(stringResource(R.string.about_version_fmt, com.midroid.hub.BuildConfig.VERSION_NAME))
-    Text(stringResource(R.string.privacy_note))
+    IsolatedText(R.string.privacy_note)
     TextButton(
       onClick = {
         openUrl(context, "https://x.com/midroid5G")
       }
     ) {
-      Text(stringResource(R.string.x_account))
+      Text(
+        stringResource(R.string.x_account),
+        style = LocalTextStyle.current.copy(textDirection = TextDirection.Ltr),
+      )
     }
     TextButton(
       onClick = {
         openUrl(context, "https://paypal.me/Midroid5G")
       }
     ) {
-      Text(stringResource(R.string.paypal_label))
+      Text(
+        stringResource(R.string.paypal_label),
+        style = LocalTextStyle.current.copy(textDirection = TextDirection.Ltr),
+      )
     }
     Text(stringResource(R.string.self_update_note))
-    TextButton(onClick = onLicense) { Text(stringResource(R.string.licenses)) }
+    TextButton(
+      onClick = onLicense,
+      shape = RoundedCornerShape(12.dp),
+    ) {
+      IsolatedText(R.string.licenses)
+    }
+  }
+}
+
+/**
+ * Renders each line separately and gives Latin-only lines an explicit LTR direction, so mixed
+ * Arabic/RTL layouts never reorder URLs, package names or version numbers.
+ */
+@Composable
+private fun IsolatedText(resId: Int) {
+  Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+    stringResource(resId).lineSequence().filter { it.isNotEmpty() }.forEach { line ->
+      val hasArabic = line.any { it in '\u0600'..'\u06FF' }
+      val hasLatin = line.any { it in 'A'..'Z' || it in 'a'..'z' }
+      Text(
+        line,
+        style =
+          LocalTextStyle.current.copy(
+            textDirection = if (hasLatin && !hasArabic) TextDirection.Ltr else TextDirection.Rtl
+          ),
+      )
+    }
   }
 }
 
