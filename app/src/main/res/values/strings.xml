@@ -22,8 +22,8 @@
     <string name="on">مفعل</string>
     <string name="off">متوقف</string>
     <string name="settings_note">الفحص يبحث عن تحديثات التطبيقات المثبتة. لا يتضمن Mi5G Manager تحديث نفسه.</string>
-    <string name="privacy_note">يتصل التطبيق بـ api.github.com لتنبيهات الإصدارات وgithub.com/objects لتنزيل الملفات. لا يجمع بيانات شخصية.</string>
-    <string name="licenses">التراخيص المفتوحة: AndroidX وJetpack Compose وKotlin وKotlin coroutines وWorkManager وDataStore وOkHttp (Apache-2.0).</string>
+    <string name="privacy_note">يتصل التطبيق بالخدمات التالية لتنبيهات الإصدارات وتنزيل الملفات:\napi.github.com\ngithub.com/objects\nلا يجمع بيانات شخصية.</string>
+    <string name="licenses">التراخيص المفتوحة:\nAndroidX\nJetpack Compose\nKotlin\nKotlin coroutines\nWorkManager\nDataStore\nOkHttp (Apache-2.0)</string>
     <string name="updates_channel">التحديثات</string>
     <string name="updates_available">تحديثات متاحة</string>
     <string name="notifications_off">الإشعارات متوقفة؛ ستظهر التحديثات داخل التطبيق</string>
@@ -45,7 +45,7 @@
     <string name="install_pending">بانتظار تأكيد Android</string>
     <string name="install_failed">فشل التثبيت: %1$s</string>
     <string name="interval_choice">%1$d ساعة</string>
-    <string name="licenses_apache">تراخيص Apache-2.0: AndroidX وJetpack Compose وKotlin وKotlin coroutines وWorkManager وDataStore وOkHttp.</string>
+    <string name="licenses_apache">تراخيص Apache-2.0:\nAndroidX\nJetpack Compose\nKotlin\nKotlin coroutines\nWorkManager\nDataStore\nOkHttp</string>
     <string name="license_dialog">تراخيص مفتوحة المصدر · Apache-2.0</string>
     <string name="app_tv_name">Mi5G TV</string>
     <string name="app_tv_desc">إعداد أجهزة Android TV والتحكم بها من الهاتف عبر ADB: ريموت، تنظيف التطبيقات المثبتة مسبقًا، والواجهة والأدوات</string>
@@ -67,8 +67,8 @@
     <string name="install_storage">مساحة التخزين غير كافية</string>
     <string name="status_update_available">يتوفر تحديث</string>
     <string name="dismiss">إغلاق</string>
-    <string name="x_account">@midroid5G</string>
-    <string name="paypal_label">PayPal · Midroid5G</string>
+    <string name="x_account">\u200E@midroid5G\u200E</string>
+    <string name="paypal_label">\u200EPayPal · Midroid5G\u200E</string>
     <string name="verify_signature_failed">توقيع الملف المنزّل لا يطابق التوقيع المتوقع؛ لن يُثبَّت.</string>
     <string name="verify_package_failed">اسم الحزمة في الملف المنزّل غير متوقع؛ لن يُثبَّت.</string>
     <string name="verify_digest_failed">بصمة SHA-256 للملف لا تطابق GitHub؛ لن يُثبَّت.</string>

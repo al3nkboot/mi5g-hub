@@ -91,16 +91,38 @@ sealed interface ReleaseResult {
 }
 
 object VersionComparator {
-  private data class Parsed(val nums: List<Int>, val pre: String?)
+  private data class Parsed(val nums: List<Int>, val pre: List<String>?)
 
   private fun parse(s: String): Parsed {
     val m =
-      Regex("^[vV]?([0-9]+(?:\\.[0-9]+)*)(?:[-+]([A-Za-z0-9.-]+))?").find(s.trim())
-        ?: return Parsed(listOf(0), s)
+      Regex(
+          "^[vV]?([0-9]+(?:\\.[0-9]+)*)(?:-([A-Za-z0-9.-]+))?(?:\\+[A-Za-z0-9.-]+)?"
+        )
+        .find(s.trim()) ?: return Parsed(listOf(0), listOf(s.trim()))
+    val pre = m.groupValues[2].split('.').filter { it.isNotEmpty() }
     return Parsed(
       m.groupValues[1].split('.').map { it.toIntOrNull() ?: 0 },
-      m.groupValues[2].ifEmpty { null },
+      pre.ifEmpty { null },
     )
+  }
+
+  /** Semver prerelease precedence: numeric identifiers sort before alphanumeric ones. */
+  private fun comparePre(a: List<String>, b: List<String>): Int {
+    for (i in 0 until minOf(a.size, b.size)) {
+      val x = a[i]
+      val y = b[i]
+      val xn = x.toLongOrNull()
+      val yn = y.toLongOrNull()
+      val c =
+        when {
+          xn != null && yn != null -> xn.compareTo(yn)
+          xn != null -> -1
+          yn != null -> 1
+          else -> x.compareTo(y, true)
+        }
+      if (c != 0) return c
+    }
+    return a.size.compareTo(b.size)
   }
 
   fun compare(a: String, b: String): Int {
@@ -114,7 +136,7 @@ object VersionComparator {
       x.pre == null && y.pre != null -> 1
       x.pre != null && y.pre == null -> -1
       x.pre == null -> 0
-      else -> x.pre.compareTo(y.pre!!, true)
+      else -> comparePre(x.pre ?: emptyList(), y.pre ?: emptyList())
     }
   }
 }

@@ -22,8 +22,8 @@
     <string name="on">On</string>
     <string name="off">Off</string>
     <string name="settings_note">Checks look for updates to installed apps. Mi5G Manager does not update itself.</string>
-    <string name="privacy_note">Connects to api.github.com for releases and github.com/objects for downloads. It collects no personal data.</string>
-    <string name="licenses">Open-source licenses: AndroidX, Jetpack Compose, Kotlin, Kotlin coroutines, WorkManager, DataStore, and OkHttp (Apache-2.0).</string>
+    <string name="privacy_note">Connects to the following services for release alerts and file downloads:\napi.github.com\ngithub.com/objects\nIt collects no personal data.</string>
+    <string name="licenses">Open-source licenses (Apache-2.0):\nAndroidX\nJetpack Compose\nKotlin\nKotlin coroutines\nWorkManager\nDataStore\nOkHttp.</string>
     <string name="updates_channel">Updates</string>
     <string name="updates_available">Updates available</string>
     <string name="notifications_off">Notifications are off; updates will appear inside the app</string>
@@ -45,7 +45,7 @@
     <string name="install_pending">Waiting for Android confirmation</string>
     <string name="install_failed">Installation failed: %1$s</string>
     <string name="interval_choice">%1$d hours</string>
-    <string name="licenses_apache">Apache-2.0 licenses: AndroidX, Jetpack Compose, Kotlin, Kotlin coroutines, WorkManager, DataStore, and OkHttp.</string>
+    <string name="licenses_apache">Apache-2.0 licenses:\nAndroidX\nJetpack Compose\nKotlin\nKotlin coroutines\nWorkManager\nDataStore\nOkHttp.</string>
     <string name="license_dialog">Open-source licenses · Apache-2.0</string>
     <string name="app_tv_name">Mi5G TV</string>
     <string name="app_tv_desc">Set up, clean and control Android TVs from your phone over ADB: remote, debloat, launcher and tools</string>
