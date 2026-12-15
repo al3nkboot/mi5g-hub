@@ -41,8 +41,11 @@ object Catalog {
         "masarifi",
         "al3nkboot/masarifi",
         "com.midroid.masarifi",
-        // Every public masarifi release (v2.5.0 … v2.6.2) is signed with this certificate.
-        listOf("d7bcc065cc82c32c7e74752a04e8fa0e472be79a32c2a486fa39065d5e959031"),
+        // v2.5.0 … v2.6.2 used the first certificate; current releases use the second.
+        listOf(
+          "d7bcc065cc82c32c7e74752a04e8fa0e472be79a32c2a486fa39065d5e959031",
+          "533a149fbb08e269502ecd87039360283681f0aa649c777ad5112cdde290ba93",
+        ),
         "مصاريفي",
         "تتبع المصروفات · Expense tracker",
       ),
@@ -53,6 +56,54 @@ object Catalog {
         listOf("d56f6c06cae83e3805e96534407de18412124fac4e21a7df6ee6798912b40a82"),
         "مواقيتي",
         "مواقيت الصلاة بدون إنترنت · Offline prayer times",
+      ),
+      AppEntry(
+        "books-world",
+        "al3nkboot/books-world",
+        "com.midroid5g.booksworld",
+        listOf("97d2b5349752005d4ef1a07aec4ec156f83575df45bc7ee61e7a74d58b4c7047"),
+        "عالم الكتب",
+        "دفتر قراءة عربي محلي · Local Arabic reading journal",
+      ),
+      AppEntry(
+        "mi5g-debloat",
+        "al3nkboot/mi5g-debloat",
+        "com.midroid.debloat",
+        listOf("b79f16fdbaeffd5ca845de40f70592f76bd7ca1205d8e1654b070caed2eb90c8"),
+        "Mi5G Debloat",
+        "إزالة التطبيقات الزائدة بدون روت · Remove preinstalled apps, no root",
+      ),
+      AppEntry(
+        "mawaqiti-tv",
+        "al3nkboot/mawaqiti-tv",
+        "com.midroid.mawaqititv",
+        listOf("6047ec01290396ed802c26800cf8670c4031eb76453b30d3015fee5760da1ff1"),
+        "مواقيتي TV",
+        "مواقيت الصلاة لشاشات التلفاز والمساجد · Prayer times for TV and mosque screens",
+      ),
+      AppEntry(
+        "mi5g-drive",
+        "al3nkboot/mi5g-drive",
+        "com.midroid.mi5gdrive",
+        listOf("bac50f7a796aba87e975ac6487d94d31288cb3ad467609055358fd214307dba9"),
+        "Mi5G Drive",
+        "واجهة سيارة عربية لشاشات الأندرويد · Arabic car launcher for Android head units",
+      ),
+      AppEntry(
+        "agentone",
+        "al3nkboot/agentone-android",
+        "com.midroid.agentone",
+        listOf("9d2796e361d35012baece6f6ea5f0f8acb613c0a58556693c932b03b9aab6239"),
+        "AgentOne",
+        "عميل محادثة لواجهات متوافقة مع OpenAI · Chat client for OpenAI-compatible APIs",
+      ),
+      AppEntry(
+        "bitchord-mi5g",
+        "al3nkboot/BitChord-Mi5G",
+        "com.music.bitchord.mi5g",
+        listOf("e340dcc78849942d4e86fdc81bf68015752c381f1073f2183c663826f2602d9e"),
+        "BitChord Mi5G Lite",
+        "مشغّل موسيقى خفيف بالعربية · Lightweight Arabic music player",
       ),
     )
 }

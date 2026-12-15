@@ -94,14 +94,20 @@ class CoreTest {
   @Test
   fun catalogCertificatesMatchPublishedReleases() {
     val byId = Catalog.apps.associateBy { it.id }
-    // Verified with apksigner against each repo's latest GitHub release (2026-11-10).
+    // Verified with apksigner against each repo's latest GitHub release (2026-12-15).
     val published =
       mapOf(
         "mi5g-tv" to "c1f317965f154fe5e79fe7483abd5dd5dec7df57d87f3a645a5fd12f39a5480c",
         "mi5g-dl" to "57bc19907eea12cd27df8e83a90fdb2179b877af6ae2f18b64a46acdb420144f",
         "mi5g-check" to "acbcb6660c503b4149fb549cca7c463ca0f0a8319270f9582b64c3def9c47ec6",
-        "masarifi" to "d7bcc065cc82c32c7e74752a04e8fa0e472be79a32c2a486fa39065d5e959031",
+        "masarifi" to "533a149fbb08e269502ecd87039360283681f0aa649c777ad5112cdde290ba93",
         "mawaqiti" to "d56f6c06cae83e3805e96534407de18412124fac4e21a7df6ee6798912b40a82",
+        "books-world" to "97d2b5349752005d4ef1a07aec4ec156f83575df45bc7ee61e7a74d58b4c7047",
+        "mi5g-debloat" to "b79f16fdbaeffd5ca845de40f70592f76bd7ca1205d8e1654b070caed2eb90c8",
+        "mawaqiti-tv" to "6047ec01290396ed802c26800cf8670c4031eb76453b30d3015fee5760da1ff1",
+        "mi5g-drive" to "bac50f7a796aba87e975ac6487d94d31288cb3ad467609055358fd214307dba9",
+        "agentone" to "9d2796e361d35012baece6f6ea5f0f8acb613c0a58556693c932b03b9aab6239",
+        "bitchord-mi5g" to "e340dcc78849942d4e86fdc81bf68015752c381f1073f2183c663826f2602d9e",
       )
     assertEquals(published.keys, byId.keys)
     published.forEach { (id, cert) ->
