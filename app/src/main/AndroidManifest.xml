@@ -18,6 +18,12 @@
         <package android:name="com.midroid.mi5gcheck"/>
         <package android:name="com.midroid.masarifi"/>
         <package android:name="com.midroid.prayertimes"/>
+        <package android:name="com.midroid5g.booksworld"/>
+        <package android:name="com.midroid.debloat"/>
+        <package android:name="com.midroid.mawaqititv"/>
+        <package android:name="com.midroid.mi5gdrive"/>
+        <package android:name="com.midroid.agentone"/>
+        <package android:name="com.music.bitchord.mi5g"/>
     </queries>
     <application android:name=".ui.HubApplication" android:allowBackup="false" android:usesCleartextTraffic="false" android:label="@string/app_name" android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher_round" android:banner="@drawable/tv_banner" android:supportsRtl="true" android:theme="@style/Theme.Mi5GHub" android:localeConfig="@xml/locales_config">
         <activity android:name=".ui.MainActivity" android:exported="true" android:launchMode="singleTop">

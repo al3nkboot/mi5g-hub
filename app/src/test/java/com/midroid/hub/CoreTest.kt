@@ -127,6 +127,16 @@ class CoreTest {
   }
 
   @Test
+  fun manifestQueriesCoverCatalogPackages() {
+    // Regression: apps missing from <queries> are invisible on Android 11+,
+    // so installed copies looked not installed.
+    val manifest = java.io.File("src/main/AndroidManifest.xml").readText()
+    val queried =
+      Regex("""<package android:name="([^"]+)"/>""").findAll(manifest).map { it.groupValues[1] }.toSet()
+    assertEquals(Catalog.apps.map { it.packageName }.toSet(), queried)
+  }
+
+  @Test
   fun parseFixtureWithDigest() {
     val r =
       GitHubClient.parse(
