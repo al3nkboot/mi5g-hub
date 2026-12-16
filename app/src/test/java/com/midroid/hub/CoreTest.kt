@@ -85,6 +85,20 @@ class CoreTest {
   }
 
   @Test
+  fun playIsMatchedAsWholeWordOnly() {
+    // "display" contains "play" but is not a play variant: it must not be penalised,
+    // so it is preferred over the actual play variant even when listed second.
+    val assets =
+      listOf(
+        ReleaseAsset("Mi5G-1.0.0-play-arm64.apk", ""),
+        ReleaseAsset("Mi5G-Display-1.0.0-arm64.apk", ""),
+      )
+    assertEquals(
+      "Mi5G-Display-1.0.0-arm64.apk",
+      AssetSelector.select(assets, listOf("arm64-v8a"))?.name,
+    )
+  }
+
   fun prefersTvApkOverPlayVariant() {
     val assets =
       listOf(
