@@ -99,6 +99,7 @@ class CoreTest {
     )
   }
 
+  @Test
   fun prefersTvApkOverPlayVariant() {
     val assets =
       listOf(

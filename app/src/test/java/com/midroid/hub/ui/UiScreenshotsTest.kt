@@ -57,7 +57,7 @@ private fun fixture(): HubUiState {
 
 /** Roborazzi pins the window to 411x891dp unless a size option is given; the 11-app home needs more. */
 private fun tallOptions() = RoborazziComposeOptions.Builder()
-  .addOption(RoborazziComposeSizeOption(411, 2400))
+  .addOption(RoborazziComposeSizeOption(411, 3500))
   .build()
 
 @androidx.compose.runtime.Composable
@@ -88,12 +88,12 @@ private fun preview(state: HubUiState) {
 }
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [35], qualifiers = "ar-w411dp-h2500dp-night-xxhdpi")
+@Config(sdk = [35], qualifiers = "ar-w411dp-h3500dp-night-xxhdpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class ArabicManagerShots {
   @Test
   fun home() {
-    captureRoboImage("build/screens/ar_manager_home.png") { preview(fixture()) }
+    captureRoboImage("build/screens/ar_manager_home.png", roborazziComposeOptions = tallOptions()) { preview(fixture()) }
   }
 
   @Test
@@ -112,12 +112,12 @@ class ArabicManagerShots {
 }
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [35], qualifiers = "ar-w411dp-h2500dp-xxhdpi")
+@Config(sdk = [35], qualifiers = "ar-w411dp-h3500dp-xxhdpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class HomePhoneShot {
   @Test
   fun homePhone() {
-    captureRoboImage("build/screens/home_phone.png") { preview(fixture()) }
+    captureRoboImage("build/screens/home_phone.png", roborazziComposeOptions = tallOptions()) { preview(fixture()) }
   }
 }
 
