@@ -4,6 +4,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.ui.graphics.Color
+import com.github.takahirom.roborazzi.RoborazziComposeOptions
+import com.github.takahirom.roborazzi.RoborazziComposeSizeOption
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.midroid.hub.data.*
 import org.junit.Test
@@ -22,42 +24,41 @@ private fun release(tag: String, apk: String, repo: String, published: String = 
     listOf(ReleaseAsset(apk, "https://github.com/$repo/releases/download/$tag/$apk")),
   )
 
-/** Covers up-to-date, update-available, not-installed, signature-mismatch. */
+/** One row per catalog app; covers up-to-date, update-available, not-installed, signature-mismatch. */
 private fun fixture(): HubUiState {
-  val apps =
+  // Parallel to Catalog.apps: installed version, latest release tag, signature mismatch.
+  val scenarios =
     listOf(
-      AppUi(
-        Catalog.apps[0],
-        installedVersion = "2.1.0",
-        release = release("v2.2.0", "Mi5G-TV-v2.2.0.apk", Catalog.apps[0].repo, "2026-11-09"),
-        signatureMismatch = false,
-        favorite = true,
-      ),
-      AppUi(
-        Catalog.apps[1],
-        installedVersion = "1.2.1",
-        release = release("v1.2.1", "Mi5G-Dl-1.2.1-arm64.apk", Catalog.apps[1].repo),
-      ),
-      AppUi(
-        Catalog.apps[2],
-        installedVersion = null,
-        release = release("v1.1.0", "mi5g-check-1.1.0.apk", Catalog.apps[2].repo),
-      ),
-      AppUi(
-        Catalog.apps[3],
-        installedVersion = "dev-2.1.0",
-        release = release("v2.6.0", "masarifi-v2.6.0.apk", Catalog.apps[3].repo),
-        signatureMismatch = true,
-      ),
-      AppUi(
-        Catalog.apps[4],
-        installedVersion = "2.0.2",
-        release = release("v2.0.3", "Mi5G-prayer-2.0.3.apk", Catalog.apps[4].repo),
-        favorite = false,
-      ),
+      Triple("2.8.0", "v2.8.1", false), // update available
+      Triple("1.4.1", "v1.4.1", false), // up to date
+      Triple<String?, String, Boolean?>(null, "v1.1.1", null), // not installed
+      Triple("dev-2.1.0", "v3.2.2", true), // signature mismatch
+      Triple("2.0.2", "v2.0.3", false), // update available
+      Triple("1.2.1", "v1.2.1", false), // up to date
+      Triple<String?, String, Boolean?>(null, "v0.2.2", null), // not installed
+      Triple("1.0.2", "v1.1.0-beta1", false), // update available
+      Triple<String?, String, Boolean?>(null, "v1.0.0", null), // not installed
+      Triple("0.2.4", "v0.2.4", false), // up to date
+      Triple("0.2.1", "v0.2.2", false), // update available
     )
+  val apps =
+    Catalog.apps.mapIndexed { i, entry ->
+      val (installed, tag, mismatch) = scenarios[i % scenarios.size]
+      AppUi(
+        entry,
+        installedVersion = installed,
+        release = release(tag, "${entry.id}-$tag.apk", entry.repo),
+        signatureMismatch = mismatch == true,
+        favorite = entry.id == "mi5g-tv",
+      )
+    }
   return HubUiState(apps = apps, favorites = setOf("mi5g-tv"))
 }
+
+/** Roborazzi pins the window to 411x891dp unless a size option is given; the 11-app home needs more. */
+private fun tallOptions() = RoborazziComposeOptions.Builder()
+  .addOption(RoborazziComposeSizeOption(411, 3500))
+  .build()
 
 @androidx.compose.runtime.Composable
 private fun preview(state: HubUiState) {
@@ -87,12 +88,12 @@ private fun preview(state: HubUiState) {
 }
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [35], qualifiers = "ar-w411dp-h891dp-night-xxhdpi")
+@Config(sdk = [35], qualifiers = "ar-w411dp-h3500dp-night-xxhdpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class ArabicManagerShots {
   @Test
   fun home() {
-    captureRoboImage("build/screens/ar_manager_home.png") { preview(fixture()) }
+    captureRoboImage("build/screens/ar_manager_home.png", roborazziComposeOptions = tallOptions()) { preview(fixture()) }
   }
 
   @Test
@@ -111,12 +112,12 @@ class ArabicManagerShots {
 }
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [35], qualifiers = "ar-w411dp-h891dp-xxhdpi")
+@Config(sdk = [35], qualifiers = "ar-w411dp-h3500dp-xxhdpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class HomePhoneShot {
   @Test
   fun homePhone() {
-    captureRoboImage("build/screens/home_phone.png") { preview(fixture()) }
+    captureRoboImage("build/screens/home_phone.png", roborazziComposeOptions = tallOptions()) { preview(fixture()) }
   }
 }
 
