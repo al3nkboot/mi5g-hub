@@ -8,10 +8,21 @@ data class AppEntry(
   val certs: List<String>,
   val name: String,
   val description: String,
+  /** External open-source pick, shown in its own section; not a Midroid app. */
+  val featured: Boolean = false,
+  /** "entertainment" or "tools" for featured apps. */
+  val category: String = "",
+  val developer: String = "",
+  /** Regex an APK asset name must match (flavor/architecture pinning). */
+  val assetPattern: String? = null,
+  /** Official download page for apps with no GitHub releases (link-only card). */
+  val officialUrl: String? = null,
+  val guideAr: String = "",
+  val guideEn: String = "",
 )
 
 object Catalog {
-  val apps =
+  val ownApps =
     listOf(
       AppEntry(
         "mi5g-tv",
@@ -106,6 +117,10 @@ object Catalog {
         "مشغّل موسيقى خفيف بالعربية · Lightweight Arabic music player",
       ),
     )
+
+  val featuredApps: List<AppEntry> = FeaturedApps.apps
+
+  val apps: List<AppEntry> = ownApps + featuredApps
 }
 
 data class ReleaseAsset(
@@ -210,8 +225,15 @@ object UpdateDecision {
 }
 
 object AssetSelector {
-  fun select(assets: List<ReleaseAsset>, abis: List<String>): ReleaseAsset? {
-    val apks = assets.filter { it.name.endsWith(".apk", true) }
+  fun select(
+    assets: List<ReleaseAsset>,
+    abis: List<String>,
+    assetPattern: String? = null,
+  ): ReleaseAsset? {
+    val allApks = assets.filter { it.name.endsWith(".apk", true) }
+    val apks =
+      if (assetPattern == null) allApks
+      else allApks.filter { Regex(assetPattern, RegexOption.IGNORE_CASE).containsMatchIn(it.name) }
     if (apks.isEmpty()) return null
     val stable = apks.filterNot { it.name.contains("-debug", true) }.ifEmpty { apks }
     // Among equally ranked assets prefer the main build over variants such as "-nosms".
@@ -221,7 +243,8 @@ object AssetSelector {
       val word = listOf("nosms", "lite", "play", "unsigned").count { t ->
         Regex("\\b" + Regex.escape(t) + "\\b").containsMatchIn(n)
       }
-      return word + if (n.contains("-debug")) 1 else 0
+      val extra = listOf("freenet", "libre", "nouserlib").count(n::contains)
+      return word + extra + if (n.contains("-debug")) 1 else 0
     }
     fun rank(a: ReleaseAsset): Int {
       val n = a.name.lowercase()

@@ -40,9 +40,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
@@ -377,50 +379,13 @@ fun HubScreen(
   Scaffold(
     containerColor = MaterialTheme.colorScheme.background,
     topBar = {
-      TopAppBar(
-        colors =
-          TopAppBarDefaults.topAppBarColors(
-            containerColor = MaterialTheme.colorScheme.surface,
-            titleContentColor = MaterialTheme.colorScheme.onSurface,
-          ),
-        title = {
-          when {
-            page != "home" ->
-              Text(
-                when (page) {
-                  "settings" -> stringResource(R.string.settings)
-                  "about" -> stringResource(R.string.about)
-                  else -> stringResource(R.string.app_name)
-                }
-              )
-            searchOpen ->
-              TextField(
-                value = query,
-                onValueChange = { query = it },
-                singleLine = true,
-                placeholder = { Text(stringResource(R.string.search_hint)) },
-                colors =
-                  TextFieldDefaults.colors(
-                    focusedContainerColor = Color.Transparent,
-                    unfocusedContainerColor = Color.Transparent,
-                    disabledContainerColor = Color.Transparent,
-                    focusedIndicatorColor = Color.Transparent,
-                    unfocusedIndicatorColor = Color.Transparent,
-                  ),
-                modifier = Modifier.fillMaxWidth(),
-              )
-            else ->
-              Column {
-                Text(stringResource(R.string.app_name), fontWeight = FontWeight.Bold)
-                Text(
-                  stringResource(R.string.app_subtitle),
-                  style = MaterialTheme.typography.labelMedium,
-                  color = ManagerMuted,
-                )
-              }
-          }
-        },
-        navigationIcon = {
+      // Fixed opaque header sized to its content: the two-line title used to
+      // overflow the default TopAppBar height and clip over the list.
+      Surface(color = MaterialTheme.colorScheme.surface, shadowElevation = 4.dp) {
+        Row(
+          Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 4.dp, vertical = 6.dp),
+          verticalAlignment = Alignment.CenterVertically,
+        ) {
           if (page != "home")
             IconButton(onClick = { page = "home" }) {
               Icon(Icons.AutoMirrored.Filled.ArrowBack, null)
@@ -434,8 +399,53 @@ fun HubScreen(
             ) {
               Icon(Icons.Default.Close, stringResource(R.string.cancel))
             }
-        },
-        actions = {
+          Box(Modifier.weight(1f).padding(horizontal = 8.dp)) {
+            when {
+              page != "home" ->
+                Text(
+                  when (page) {
+                    "settings" -> stringResource(R.string.settings)
+                    "about" -> stringResource(R.string.about)
+                    else -> stringResource(R.string.app_name)
+                  },
+                  maxLines = 1,
+                  overflow = TextOverflow.Ellipsis,
+                  style = MaterialTheme.typography.titleLarge,
+                )
+              searchOpen ->
+                TextField(
+                  value = query,
+                  onValueChange = { query = it },
+                  singleLine = true,
+                  placeholder = { Text(stringResource(R.string.search_hint)) },
+                  colors =
+                    TextFieldDefaults.colors(
+                      focusedContainerColor = Color.Transparent,
+                      unfocusedContainerColor = Color.Transparent,
+                      disabledContainerColor = Color.Transparent,
+                      focusedIndicatorColor = Color.Transparent,
+                      unfocusedIndicatorColor = Color.Transparent,
+                    ),
+                  modifier = Modifier.fillMaxWidth(),
+                )
+              else ->
+                Column {
+                  Text(
+                    stringResource(R.string.app_name),
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    style = MaterialTheme.typography.titleLarge,
+                  )
+                  Text(
+                    stringResource(R.string.app_subtitle),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = ManagerMuted,
+                    maxLines = 1,
+                  )
+                }
+            }
+          }
           if (page == "home") {
             if (!searchOpen)
               IconButton(onClick = { searchOpen = true }) {
@@ -487,8 +497,8 @@ fun HubScreen(
               Icon(Icons.Default.Info, stringResource(R.string.about))
             }
           }
-        },
-      )
+        }
+      }
     },
   ) { pad ->
     Column(Modifier.padding(pad).fillMaxSize()) {
@@ -640,10 +650,29 @@ fun HomeScreen(
         )
     }
 
+  // Two tabs: own apps first (right in RTL), selected picks second.
+  // Searching looks across both tabs, with section headers on the results.
+  var tab by remember { mutableStateOf(0) }
+  Column(Modifier.fillMaxSize()) {
+    TabRow(
+      selectedTabIndex = tab,
+      containerColor = MaterialTheme.colorScheme.surface,
+    ) {
+      Tab(
+        selected = tab == 0,
+        onClick = { tab = 0 },
+        text = { Text(stringResource(R.string.tab_my_apps)) },
+      )
+      Tab(
+        selected = tab == 1,
+        onClick = { tab = 1 },
+        text = { Text(stringResource(R.string.tab_selected_apps)) },
+      )
+    }
   LazyVerticalGrid(
     columns = GridCells.Fixed(cols),
     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
-    modifier = Modifier.fillMaxSize(),
+    modifier = Modifier.weight(1f),
     horizontalArrangement = Arrangement.spacedBy(10.dp),
     verticalArrangement = Arrangement.spacedBy(10.dp),
   ) {
@@ -652,18 +681,130 @@ fun HomeScreen(
         UpdatesBanner(count = updateCount, onUpdateAll = onUpdateAll)
       }
     }
-    itemsIndexed(filtered, key = { _, it -> it.entry.id }) { index, app ->
-      val requester = remember { FocusRequester() }
-      LaunchedEffect(isTv, index) {
-        if (isTv && index == 0) runCatching { requester.requestFocus() }
+    val own = filtered.filter { !it.entry.featured }
+    val entertainment =
+      filtered.filter { it.entry.featured && it.entry.category == "entertainment" }
+    val tools = filtered.filter { it.entry.featured && it.entry.category == "tools" }
+    val sections: List<Pair<Int?, List<AppUi>>> =
+      when {
+        query.isNotBlank() ->
+          listOf(
+            R.string.section_own to own,
+            R.string.section_entertainment to entertainment,
+            R.string.section_tools to tools,
+          )
+        tab == 0 -> listOf(null to own)
+        else ->
+          listOf(
+            R.string.section_entertainment to entertainment,
+            R.string.section_tools to tools,
+          )
       }
-      ManagerAppCard(
-        app = app,
-        expanded = expanded == app.entry.id,
-        onExpand = { onExpand(if (expanded == app.entry.id) "" else app.entry.id) },
-        onAction = onAction,
-        focusRequester = requester,
-      )
+    var cardIndex = 0
+    sections.forEach { (titleRes, sectionApps) ->
+      if (sectionApps.isEmpty()) return@forEach
+      if (titleRes != null)
+        item(span = { GridItemSpan(cols) }, key = "section-$titleRes") {
+          Text(
+            stringResource(titleRes),
+          style = MaterialTheme.typography.titleMedium,
+          fontWeight = FontWeight.Bold,
+          color = ManagerTeal,
+            modifier = Modifier.padding(top = 6.dp),
+          )
+        }
+      itemsIndexed(sectionApps, key = { _, it -> it.entry.id }) { _, app ->
+        val index = cardIndex++
+        val requester = remember { FocusRequester() }
+        LaunchedEffect(isTv, index) {
+          if (isTv && index == 0) runCatching { requester.requestFocus() }
+        }
+        ManagerAppCard(
+          app = app,
+          expanded = expanded == app.entry.id,
+          guideExpanded = expanded == "guide:" + app.entry.id,
+          onExpand = { onExpand(if (expanded == app.entry.id) "" else app.entry.id) },
+          onGuideExpand = {
+            onExpand(if (expanded == "guide:" + app.entry.id) "" else "guide:" + app.entry.id)
+          },
+          onAction = onAction,
+          focusRequester = requester,
+        )
+      }
+    }
+    if (tab == 1 && query.isBlank()) {
+      item(span = { GridItemSpan(cols) }, key = "downloader-codes") { DownloaderCodes() }
+    }
+  }
+  }
+}
+
+private data class DownloaderCode(val name: String, val code: String, val noteAr: String, val noteEn: String)
+
+// Codes verified 2026-12-18: each resolves to the developer's official source.
+private val downloaderCodes =
+  listOf(
+    DownloaderCode("Stremio Origin TV", "2557412", "نسخة التلفاز من مشروع Stremio Origin", "TV build from the Stremio Origin project"),
+    DownloaderCode("Stream Goat TV", "4564305", "نسخة التلفاز من موقع المطوّر", "TV build from the developer's site"),
+    DownloaderCode("Stream Goat", "2193283", "النسخة الشاملة من المطوّر", "Universal build from the developer"),
+    DownloaderCode("Nuvio TV 32-bit", "2525208", "إصدارات NuvioMedia الرسمية على GitHub", "Official NuvioMedia releases on GitHub"),
+    DownloaderCode("Nuvio TV 64-bit", "5693044", "إصدارات NuvioMedia الرسمية على GitHub", "Official NuvioMedia releases on GitHub"),
+    DownloaderCode("SmartTube", "28544", "إصدار stable الرسمي على GitHub", "Official stable release on GitHub"),
+    DownloaderCode("Kodi", "35625", "صفحة التنزيل الرسمية kodi.tv", "Official kodi.tv download page"),
+    DownloaderCode("VLC", "837521", "نسخة ثابتة 3.5.4، قديمة نسبيًا", "Pinned 3.5.4 build, relatively old"),
+    DownloaderCode("Projectivy Launcher", "1198422", "نسخة ثابتة 4.71 من مستودع المطوّر", "Pinned 4.71 build from the developer's repo"),
+    DownloaderCode("TiviMate", "272483", "الملف الرسمي من tivimate.com", "Official file from tivimate.com"),
+  )
+
+@Composable
+private fun DownloaderCodes() {
+  val context = LocalContext.current
+  val clipboard = LocalClipboardManager.current
+  val arabic = LocalConfiguration.current.locales[0].language == "ar"
+  Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Text(
+      stringResource(R.string.downloader_codes),
+      style = MaterialTheme.typography.titleMedium,
+      fontWeight = FontWeight.Bold,
+      color = ManagerTeal,
+      modifier = Modifier.padding(top = 10.dp),
+    )
+    Text(
+      stringResource(R.string.downloader_instructions),
+      style = MaterialTheme.typography.bodySmall,
+      color = ManagerMuted,
+    )
+    downloaderCodes.forEach { item ->
+      Surface(
+        shape = RoundedCornerShape(14.dp),
+        color = ManagerCard,
+        modifier =
+          Modifier.fillMaxWidth().clickable {
+            clipboard.setText(AnnotatedString(item.code))
+            Toast.makeText(context, R.string.code_copied, Toast.LENGTH_SHORT).show()
+          },
+      ) {
+        Row(
+          Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+          verticalAlignment = Alignment.CenterVertically,
+          horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+          Column(Modifier.weight(1f)) {
+            Text(item.name, fontWeight = FontWeight.SemiBold)
+            Text(
+              if (arabic) item.noteAr else item.noteEn,
+              style = MaterialTheme.typography.bodySmall,
+              color = ManagerMuted,
+            )
+          }
+          Text(
+            item.code,
+            style = MaterialTheme.typography.headlineSmall,
+            fontWeight = FontWeight.Bold,
+            color = ManagerTeal,
+          )
+        }
+      }
     }
   }
 }
@@ -708,7 +849,9 @@ private fun UpdatesBanner(count: Int, onUpdateAll: () -> Unit) {
 private fun ManagerAppCard(
   app: AppUi,
   expanded: Boolean,
+  guideExpanded: Boolean = false,
   onExpand: () -> Unit,
+  onGuideExpand: () -> Unit = {},
   onAction: (AppEntry, String) -> Unit,
   focusRequester: FocusRequester,
 ) {
@@ -731,6 +874,20 @@ private fun ManagerAppCard(
       "mi5g-drive" -> stringResource(R.string.app_drive_name)
       "agentone" -> stringResource(R.string.app_agentone_name)
       "bitchord-mi5g" -> stringResource(R.string.app_bitchord_name)
+      "smarttube" -> stringResource(R.string.app_smarttube_name)
+      "nuvio-mobile" -> stringResource(R.string.app_nuvio_mobile_name)
+      "nuvio-tv" -> stringResource(R.string.app_nuvio_tv_name)
+      "stremio" -> stringResource(R.string.app_stremio_name)
+      "cloudstream" -> stringResource(R.string.app_cloudstream_name)
+      "stremio-origin" -> stringResource(R.string.app_stremio_origin_name)
+      "stream-goat" -> stringResource(R.string.app_stream_goat_name)
+      "localsend" -> stringResource(R.string.app_localsend_name)
+      "aegis" -> stringResource(R.string.app_aegis_name)
+      "keepassdx" -> stringResource(R.string.app_keepassdx_name)
+      "breezy-weather" -> stringResource(R.string.app_breezy_name)
+      "heliboard" -> stringResource(R.string.app_heliboard_name)
+      "hail" -> stringResource(R.string.app_hail_name)
+      "shizuku" -> stringResource(R.string.app_shizuku_name)
       else -> app.entry.name
     }
   val desc =
@@ -746,6 +903,20 @@ private fun ManagerAppCard(
       "mi5g-drive" -> stringResource(R.string.app_drive_desc)
       "agentone" -> stringResource(R.string.app_agentone_desc)
       "bitchord-mi5g" -> stringResource(R.string.app_bitchord_desc)
+      "smarttube" -> stringResource(R.string.app_smarttube_desc)
+      "nuvio-mobile" -> stringResource(R.string.app_nuvio_mobile_desc)
+      "nuvio-tv" -> stringResource(R.string.app_nuvio_tv_desc)
+      "stremio" -> stringResource(R.string.app_stremio_desc)
+      "cloudstream" -> stringResource(R.string.app_cloudstream_desc)
+      "stremio-origin" -> stringResource(R.string.app_stremio_origin_desc)
+      "stream-goat" -> stringResource(R.string.app_stream_goat_desc)
+      "localsend" -> stringResource(R.string.app_localsend_desc)
+      "aegis" -> stringResource(R.string.app_aegis_desc)
+      "keepassdx" -> stringResource(R.string.app_keepassdx_desc)
+      "breezy-weather" -> stringResource(R.string.app_breezy_desc)
+      "heliboard" -> stringResource(R.string.app_heliboard_desc)
+      "hail" -> stringResource(R.string.app_hail_desc)
+      "shizuku" -> stringResource(R.string.app_shizuku_desc)
       else -> app.entry.description.substringBefore(" · ")
     }
   val placeholder =
@@ -761,6 +932,20 @@ private fun ManagerAppCard(
       "mi5g-drive" -> R.drawable.ic_app_drive
       "agentone" -> R.drawable.ic_app_agentone
       "bitchord-mi5g" -> R.drawable.ic_app_bitchord
+      "smarttube" -> R.drawable.ic_app_smarttube
+      "nuvio-mobile" -> R.drawable.ic_app_nuvio_mobile
+      "nuvio-tv" -> R.drawable.ic_app_nuvio_tv
+      "stremio" -> R.drawable.ic_app_stremio
+      "cloudstream" -> R.drawable.ic_app_cloudstream
+      "stremio-origin" -> R.drawable.ic_app_stremio_origin
+      "stream-goat" -> R.drawable.ic_app_stream_goat
+      "localsend" -> R.drawable.ic_app_localsend
+      "aegis" -> R.drawable.ic_app_aegis
+      "keepassdx" -> R.drawable.ic_app_keepassdx
+      "breezy-weather" -> R.drawable.ic_app_breezy
+      "heliboard" -> R.drawable.ic_app_heliboard
+      "hail" -> R.drawable.ic_app_hail
+      "shizuku" -> R.drawable.ic_app_shizuku
       else -> R.drawable.ic_app_generic
     }
   val installedIcon =
@@ -829,6 +1014,12 @@ private fun ManagerAppCard(
             overflow = TextOverflow.Ellipsis,
             color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.85f),
           )
+          if (app.entry.featured)
+            Text(
+              stringResource(R.string.developer_line, app.entry.developer),
+              style = MaterialTheme.typography.labelSmall,
+              color = ManagerMuted,
+            )
         }
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
           IconButton(onClick = { onAction(app.entry, "favorite") }) {
@@ -883,7 +1074,24 @@ private fun ManagerAppCard(
       }
 
       val primaryEnabled = !app.busy && !app.signatureMismatch
-      when (action) {
+      if (app.entry.officialUrl != null && app.release == null) {
+        // No GitHub releases (e.g. Stremio): official download page + open if installed.
+        Button(
+          onClick = { openUrl(context, app.entry.officialUrl) },
+          modifier = Modifier.fillMaxWidth(),
+          colors =
+            ButtonDefaults.buttonColors(containerColor = ManagerBlue, contentColor = Color.White),
+        ) {
+          Text(stringResource(R.string.official_source))
+        }
+        if (app.installedVersion != null)
+          OutlinedButton(
+            onClick = { onAction(app.entry, "open") },
+            modifier = Modifier.fillMaxWidth(),
+          ) {
+            Text(stringResource(R.string.open))
+          }
+      } else when (action) {
         UpdateAction.UpToDate ->
           Button(
             onClick = { onAction(app.entry, "open") },
@@ -950,6 +1158,16 @@ private fun ManagerAppCard(
           }
         }
         if (expanded) Text(rel.body.take(1800), style = MaterialTheme.typography.bodySmall)
+      }
+
+      if (app.entry.featured) {
+        TextButton(onClick = onGuideExpand) { Text(stringResource(R.string.guide)) }
+        if (guideExpanded)
+          Text(
+            if (LocalConfiguration.current.locales[0].language == "en") app.entry.guideEn
+            else app.entry.guideAr,
+            style = MaterialTheme.typography.bodySmall,
+          )
       }
     }
   }
