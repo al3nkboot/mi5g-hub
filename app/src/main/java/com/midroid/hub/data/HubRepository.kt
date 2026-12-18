@@ -11,13 +11,16 @@ class HubRepository(private val context: Context, val store: HubStore = HubStore
     withContext(Dispatchers.IO) {
       Catalog.apps.map { entry ->
         val installed = installed(entry)
+        // Link-only featured apps (no GitHub releases): installed state only.
+        if (entry.repo.isEmpty())
+          return@map AppUi(entry, installed?.first, null, signatureMismatch = installed?.second == true)
         val key = "release_${entry.id}"
         val cachedRaw = store.read(key)
         val cached = runCatching { cachedRaw?.let { GitHubClient.decode(it) } }.getOrNull()
         val etag = store.read("etag_${entry.id}")
         val reset = store.long("reset_${entry.id}")
         val result =
-          GitHubClient.fetch(entry.repo, GitHubClient.Cached(etag, cached), reset) { new ->
+          GitHubClient.fetch(entry.repo, GitHubClient.Cached(etag, cached), reset, assetPattern = entry.assetPattern) { new ->
             val release = new.release ?: return@fetch
             runCatching {
               kotlinx.coroutines.runBlocking {

@@ -88,6 +88,7 @@ object GitHubClient {
     repo: String,
     cached: Cached,
     blockedUntil: Long?,
+    assetPattern: String? = null,
     save: (Cached) -> Unit,
   ): ReleaseResult {
     val now = System.currentTimeMillis() / 1000
@@ -115,7 +116,7 @@ object GitHubClient {
             val parsed = parse(r.body?.string().orEmpty())
             save(Cached(r.header("ETag"), parsed))
             if (
-              AssetSelector.select(parsed.assets, android.os.Build.SUPPORTED_ABIS.toList()) == null
+              AssetSelector.select(parsed.assets, android.os.Build.SUPPORTED_ABIS.toList(), assetPattern) == null
             )
               if (parsed.assets.none { it.name.endsWith(".apk", true) }) ReleaseResult.NoApkAsset
               else ReleaseResult.NoCompatibleAsset

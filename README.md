@@ -36,6 +36,13 @@
 | AgentOne | `com.midroid.agentone` | [agentone-android](https://github.com/al3nkboot/agentone-android) |
 | BitChord Mi5G Lite | `com.music.bitchord.mi5g` | [BitChord-Mi5G](https://github.com/al3nkboot/BitChord-Mi5G) |
 
+## تطبيقات مميزة
+
+قسم مستقل لتطبيقات خارجية مفتوحة المصدر من اختيار @midroid5G، مع تعليمات استخدام عربية وإنجليزية داخل التطبيق. التثبيت والتحديث من إصدارات مطوّريها الرسمية على GitHub مع التحقق من بصمة التوقيع، عدا Stremio فبطاقته رابط لصفحته الرسمية لعدم نشره إصدارات GitHub. هذه التطبيقات لا تقدّم محتوى؛ المستخدم مسؤول عن مصادره.
+
+- ترفيه وبث: SmartTube، Nuvio، Nuvio TV، Stremio، CloudStream، Stremio Origin، Stream Goat
+- أدوات وأمان: LocalSend، Aegis Authenticator، KeePassDX، Breezy Weather، HeliBoard، Hail، Shizuku
+
 ## البناء
 
 يتطلب JDK 21 لتشغيل Gradle وAndroid SDK 35 (يُبنى الكود على Java 17). شغّل `./gradlew --no-daemon assembleRelease`.
@@ -78,6 +85,13 @@ Mi5G Manager does not update itself because its repository is private. Download 
 | Mi5G Drive | `com.midroid.mi5gdrive` | [mi5g-drive](https://github.com/al3nkboot/mi5g-drive) |
 | AgentOne | `com.midroid.agentone` | [agentone-android](https://github.com/al3nkboot/agentone-android) |
 | BitChord Mi5G Lite | `com.music.bitchord.mi5g` | [BitChord-Mi5G](https://github.com/al3nkboot/BitChord-Mi5G) |
+
+## Featured apps
+
+A separate section of external open-source apps picked by @midroid5G, with Arabic and English how-to guides inside the app. Installs and updates come from their developers' official GitHub releases with signing-certificate verification, except Stremio, whose card links to its official page because it publishes no GitHub releases. These apps provide no content; users are responsible for their own sources.
+
+- Entertainment & streaming: SmartTube, Nuvio, Nuvio TV, Stremio, CloudStream, Stremio Origin, Stream Goat
+- Tools & security: LocalSend, Aegis Authenticator, KeePassDX, Breezy Weather, HeliBoard, Hail, Shizuku
 
 Build with JDK 21 and Android SDK 35 using `./gradlew --no-daemon assembleRelease`. Set `MI5G_HUB_SIGNING` to an external properties file containing `storeFile`, `storePassword`, `keyAlias`, and `keyPassword`; default path: `/workspace/apps/mi5g-hub-release-keystore/signing.properties`. Never commit signing credentials. Missing signing properties produce an unsigned release APK.
 

@@ -119,7 +119,7 @@ class HubController(context: Context) {
     // Ignore repeated taps while this app is already downloading/verifying.
     if (jobs[entry.id]?.isActive == true) return
     val release = mutable.value.apps.firstOrNull { it.entry.id == entry.id }?.release ?: return
-    val asset = AssetSelector.select(release.assets, Build.SUPPORTED_ABIS.toList()) ?: return
+    val asset = AssetSelector.select(release.assets, Build.SUPPORTED_ABIS.toList(), entry.assetPattern) ?: return
     jobs[entry.id] =
       scope.launch {
         mutable.update { s ->

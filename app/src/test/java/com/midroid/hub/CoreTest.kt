@@ -130,7 +130,7 @@ class CoreTest {
 
   @Test
   fun catalogCertificatesMatchPublishedReleases() {
-    val byId = Catalog.apps.associateBy { it.id }
+    val byId = Catalog.ownApps.associateBy { it.id }
     // Verified with apksigner against each repo's latest GitHub release (2026-12-15).
     val published =
       mapOf(
@@ -192,5 +192,132 @@ class CoreTest {
     assertEquals(1700000100L, GitHubClient.reset(headers))
     val retry = Headers.headersOf("Retry-After", "120")
     assertEquals(1700000120L, GitHubClient.reset(retry, 1700000000L))
+  }
+
+  @Test
+  fun featuredCertificatesMatchOfficialReleases() {
+    // Verified with apksigner against each official APK on 2026-12-18.
+    val published =
+      mapOf(
+        "smarttube" to "109735aa24fe85e2e1623ebb3b1ecc4bf4263f4c6374e4411d646bfa2eda482a",
+        "nuvio-mobile" to "1cba06fbdf978d0e3f9ad58de6ba3d69e24a948384adde3aed95451e830e5210",
+        "nuvio-tv" to "1cba06fbdf978d0e3f9ad58de6ba3d69e24a948384adde3aed95451e830e5210",
+        "stremio" to "7e6a979c968f771e3fbcf2c2e8718ce61e708d87caf91fc13e2d4c19a8022c6b",
+        "cloudstream" to "9b4f6c87eeb70b257c7f968e65b15616824bce33e9cc74a07ad3dd26632a1db7",
+        "stremio-origin" to "59f97d0bea67465f5e70ddc5b552d0ddb1bc9b8dc02ba53b774221e2bc50de85",
+        "stream-goat" to "4bd6323e90096e32d6d7cbd46a111e4e8afe2a45756b6feac2b8e1233d2c3024",
+        "localsend" to "3220c353a73cfbd0c2f3052471c445324cf452bcba26de1c473a52fe5c44e1d6",
+        "aegis" to "c6db80a8e14e5230c1de8415ef820d13dc901d8fe33cf3acb57b6862d858a823",
+        "keepassdx" to "7d55b8af210381aabf960f07e17cf7857b6d2a642ca2da6bf0bdf1b200362f04",
+        "breezy-weather" to "29d435f70aa9aec3c1faff7f7ffa6e15785088d87f06ecfcab9c3cc62dc269d8",
+        "heliboard" to "5ec0a5313aa43558ee75b20b58ccd8194cdbf066df94a43ba288d933d60b86ce",
+        "hail" to "17c2463c1e002b99cb502cdcda067e8352c630ffc4d7af3fd442926e54dd3e78",
+        "shizuku" to "268b5590e868fb08bae7e0ac413564cd1ff88f5ccff74af9dbd0dc918e30db30",
+      )
+    val byId = Catalog.featuredApps.associateBy { it.id }
+    assertEquals(published.keys, byId.keys)
+    published.forEach { (id, cert) ->
+      val e = byId.getValue(id)
+      assertTrue(id, e.featured)
+      assertTrue(id, e.developer.isNotBlank())
+      assertTrue(id, e.guideAr.isNotBlank() && e.guideEn.isNotBlank())
+      assertTrue(id, CertCheck.matches(e.packageName, e.packageName, e.certs, setOf(cert)))
+    }
+    assertEquals(7, Catalog.featuredApps.count { it.category == "entertainment" })
+    assertEquals(7, Catalog.featuredApps.count { it.category == "tools" })
+    // Stremio has no GitHub releases: link-only official card.
+    val stremio = byId.getValue("stremio")
+    assertTrue(stremio.repo.isEmpty())
+    assertEquals("https://www.stremio.com/downloads", stremio.officialUrl)
+    // Featured picks never mix into the own-apps list.
+    assertTrue(Catalog.ownApps.none { it.featured })
+    assertEquals(11, Catalog.ownApps.size)
+    assertEquals(14, Catalog.featuredApps.size)
+    assertEquals(Catalog.ownApps.size + Catalog.featuredApps.size, Catalog.apps.size)
+  }
+
+  @Test
+  fun featuredAssetPatternsPickTheRightFlavor() {
+    fun pick(id: String, names: List<String>, abis: List<String> = listOf("arm64-v8a", "armeabi-v7a")) =
+      AssetSelector.select(
+        names.map { ReleaseAsset(it, "") },
+        abis,
+        Catalog.featuredApps.first { it.id == id }.assetPattern,
+      )?.name
+    assertEquals(
+      "LocalSend-1.19.1-android-arm64v8.apk",
+      pick(
+        "localsend",
+        listOf(
+          "LocalSend-1.19.1-android-google-play.apk",
+          "LocalSend-1.19.1-android-arm32v7.apk",
+          "LocalSend-1.19.1-android-arm64v8.apk",
+        ),
+      ),
+    )
+    assertEquals(
+      "KeePassDX-4.6.2-free.apk",
+      pick("keepassdx", listOf("KeePassDX-4.6.2-libre.apk", "KeePassDX-4.6.2-free.apk")),
+    )
+    assertEquals(
+      "stremio-origin-phone-1.2.2-arm64-v8a.apk",
+      pick(
+        "stremio-origin",
+        listOf(
+          "stremio-origin-phone-1.2.2-armeabi-v7a.apk",
+          "stremio-origin-phone-1.2.2-arm64-v8a.apk",
+        ),
+      ),
+    )
+    assertEquals(
+      "streamgoat-android-arm64-v8a.apk",
+      pick(
+        "stream-goat",
+        listOf(
+          "streamgoat-android-universal.apk",
+          "streamgoat-android-x86_64.apk",
+          "streamgoat-android-arm64-v8a.apk",
+        ),
+      ),
+    )
+    assertEquals(
+      "breezy-weather-v6.2.3_standard.apk",
+      pick(
+        "breezy-weather",
+        listOf(
+          "breezy-weather-arm64-v8a-v6.2.3_standard.apk",
+          "breezy-weather-v6.2.3_freenet.apk",
+          "breezy-weather-v6.2.3_standard.apk",
+        ),
+      ),
+    )
+    assertEquals(
+      "HeliBoard_4.2-release.apk",
+      pick(
+        "heliboard",
+        listOf("HeliBoard_4.2-debug.apk", "HeliBoard_4.2-nouserlib.apk", "HeliBoard_4.2-release.apk"),
+      ),
+    )
+    assertEquals(
+      "SmartTube_stable_32.97_universal.apk",
+      pick(
+        "smarttube",
+        listOf("SmartTube_stable_32.97_arm64-v8a.apk", "SmartTube_stable_32.97_universal.apk"),
+      ),
+    )
+    assertEquals(
+      "androidApp-full-arm64-v8a-release.apk",
+      pick(
+        "nuvio-mobile",
+        listOf("androidApp-full-armeabi-v7a-release.apk", "androidApp-full-arm64-v8a-release.apk"),
+      ),
+    )
+    assertEquals(
+      "app-full-universal-release.apk",
+      pick(
+        "nuvio-tv",
+        listOf("app-full-arm64-v8a-release.apk", "app-full-universal-release.apk"),
+      ),
+    )
   }
 }

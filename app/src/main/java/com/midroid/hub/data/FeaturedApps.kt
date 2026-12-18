@@ -1,0 +1,418 @@
+package com.midroid.hub.data
+
+/**
+ * External open-source apps picked by @midroid5G. Every entry was verified
+ * against its official source on 2026-12-18: latest release, APK asset name,
+ * package name and signing-certificate SHA-256 (apksigner on the official APK).
+ * Guides are legitimate-use only: these apps ship no content, and the user is
+ * responsible for their own sources.
+ */
+object FeaturedApps {
+  val apps =
+    listOf(
+      // ---- Entertainment & streaming ----
+      AppEntry(
+        "smarttube",
+        "yuliskov/SmartTube",
+        "org.smarttube.stable",
+        listOf("109735aa24fe85e2e1623ebb3b1ecc4bf4263f4c6374e4411d646bfa2eda482a"),
+        "SmartTube",
+        "يوتيوب للتلفاز بواجهة ريموت · YouTube client for TV with a remote-first UI",
+        featured = true,
+        category = "entertainment",
+        developer = "yuliskov",
+        assetPattern = "universal\\.apk$",
+        guideAr =
+          """
+          ما هو: عميل يوتيوب مفتوح المصدر مصمم للتلفاز والريموت، بلا إعلانات داخل الواجهة، مع دعم 4K وتخطي المقاطع الدعائية داخل الفيديو عند توفر بياناتها.
+
+          أول إعداد:
+          1. ثبّته من هنا ثم افتحه، واختر اللغة والبلد من الإعدادات.
+          2. سجّل الدخول بحسابك من قسم الحساب إن أردت اشتراكاتك وسجل المشاهدة؛ يعمل أيضًا دون حساب.
+          3. من إعدادات المشغّل فعّل الجودة المفضلة والترجمة الافتراضية.
+
+          الاستخدام: تصفح الرئيسية والاشتراكات والبحث بالريموت، وزر القائمة أثناء التشغيل يفتح الجودة والسرعة والترجمة. المزامنة تكون عبر حسابك نفسه بين أجهزتك.
+
+          مشاكل شائعة: إن توقف التشغيل فحدّث التطبيق أولًا (يوتيوب يغيّر واجهاته كثيرًا)، وامسح بيانات التطبيق إن بقيت المشكلة. إن لم يظهر في واجهة التلفاز فابحث عنه في قائمة التطبيقات.
+
+          تنبيه: التطبيق لا يقدّم محتوى؛ يعرض ما هو متاح علنًا على يوتيوب، وأنت مسؤول عن استخدامك وحسابك.
+          """.trimIndent(),
+        guideEn =
+          """
+          What it is: an open-source YouTube client built for TV and remote control, with 4K support and in-video sponsor skipping where segment data exists.
+
+          First setup:
+          1. Install it here, open it, and pick language and country in Settings.
+          2. Sign in from the Account section for your subscriptions and history; it also works signed out.
+          3. In player settings, set your preferred quality and default subtitles.
+
+          Use: browse Home, Subscriptions and Search with the remote; the menu button during playback opens quality, speed and subtitles. Sync happens through your own account across devices.
+
+          Common problems: if playback breaks, update the app first (YouTube changes its interfaces often), then clear app data if it persists. If it is missing from the TV home screen, look in the full apps list.
+
+          Note: the app provides no content; it shows what is publicly available on YouTube, and you are responsible for your use and account.
+          """.trimIndent(),
+      ),
+      AppEntry(
+        "nuvio-mobile",
+        "NuvioMedia/NuvioMobile",
+        "com.nuvio.app",
+        listOf("1cba06fbdf978d0e3f9ad58de6ba3d69e24a948384adde3aed95451e830e5210"),
+        "Nuvio",
+        "مكتبة وسائط للجوال بمصادر يضيفها المستخدم · Mobile media library with user-added sources",
+        featured = true,
+        category = "entertainment",
+        developer = "NuvioMedia",
+        assetPattern = "full-.*-release\\.apk$",
+        guideAr =
+          """
+          ما هو: تطبيق وسائط مفتوح المصدر للجوال ينظم مكتبتك ويشغّل من مصادر تضيفها أنت بنفسك. النسخة هنا هي نسخة GitHub الكاملة.
+
+          أول إعداد:
+          1. افتح التطبيق وأنشئ حساب Nuvio أو سجّل الدخول إن أردت المزامنة بين أجهزتك، أو تابع دون حساب إن ظهر الخيار.
+          2. من الإعدادات اختر اللغة ولغة الترجمة المفضلة وجودة التشغيل.
+          3. أضف مصادرك المشروعة بنفسك من قسم المصادر/الإضافات داخل التطبيق، فقط ما يحق لك الوصول إليه (مثل خادمك الشخصي أو خدمة اشتراكك).
+
+          الاستخدام: ابحث في مكتبتك، تابع تقدم الحلقات، وبدّل مصدر التشغيل أو الترجمة من داخل المشغّل. المزامنة عبر حسابك تنقل المكتبة والتقدم إلى NuvioTV.
+
+          مشاكل شائعة: مصدر لا يعمل يعني غالبًا أن مصدرك نفسه متوقف أو يحتاج تسجيل دخولك؛ جرّب مصدرًا آخر من مصادرك. إن تعطل التشغيل جرّب مشغّلًا خارجيًا من الإعدادات.
+
+          تنبيه: التطبيق لا يقدّم أي محتوى ولا قنوات؛ كل ما يظهر يأتي من مصادر تضيفها أنت، وأنت المسؤول عن مشروعيتها.
+          """.trimIndent(),
+        guideEn =
+          """
+          What it is: an open-source mobile media app that organizes your library and plays from sources you add yourself. This is the full GitHub build.
+
+          First setup:
+          1. Open the app and create a Nuvio account or sign in for cross-device sync, or continue without one if offered.
+          2. In Settings, pick language, preferred subtitle language and playback quality.
+          3. Add your own legitimate sources from the sources/add-ons section inside the app, only what you have the right to access (such as your own server or your subscription service).
+
+          Use: search your library, track episode progress, and switch source or subtitles inside the player. Account sync carries your library and progress to NuvioTV.
+
+          Common problems: a dead source usually means your source itself is down or needs your sign-in; try another of your sources. If playback fails, try an external player in Settings.
+
+          Note: the app provides no content or channels; everything shown comes from sources you add, and you are responsible for their legality.
+          """.trimIndent(),
+      ),
+      AppEntry(
+        "nuvio-tv",
+        "NuvioMedia/NuvioTV",
+        "com.nuvio.tv",
+        listOf("1cba06fbdf978d0e3f9ad58de6ba3d69e24a948384adde3aed95451e830e5210"),
+        "Nuvio TV",
+        "مكتبة وسائط للتلفاز بمصادر يضيفها المستخدم · TV media library with user-added sources",
+        featured = true,
+        category = "entertainment",
+        developer = "NuvioMedia",
+        assetPattern = "full-universal-release\\.apk$",
+        guideAr =
+          """
+          ما هو: نسخة التلفاز من Nuvio بواجهة ريموت، مفتوحة المصدر، وتشغّل من مصادر تضيفها أنت بنفسك.
+
+          أول إعداد:
+          1. ثبّته على التلفاز وافتحه، وسجّل الدخول بحساب Nuvio نفسه المستخدم على الجوال لتأتيك مكتبتك ومصادرك بالمزامنة.
+          2. من الإعدادات اختر اللغة والترجمة المفضلة، وفعّل تمرير الصوت إن كان عندك نظام صوتي يدعمه.
+          3. إن لم تستخدم حسابًا، أضف مصادرك المشروعة من داخل التطبيق فقط ما يحق لك الوصول إليه.
+
+          الاستخدام: تنقل بالريموت بين الرئيسية والمكتبة والبحث، وأثناء التشغيل افتح القائمة لتبديل المصدر والترجمة والجودة.
+
+          مشاكل شائعة: إن لم تتزامن المكتبة تأكد أن الحساب نفسه على الجهازين وحدّث التطبيقين. تقطيع التشغيل غالبًا من المصدر أو الشبكة؛ جرّب جودة أقل أو مصدرًا آخر من مصادرك.
+
+          تنبيه: التطبيق لا يقدّم أي محتوى ولا قنوات؛ كل ما يظهر يأتي من مصادر تضيفها أنت، وأنت المسؤول عن مشروعيتها.
+          """.trimIndent(),
+        guideEn =
+          """
+          What it is: the TV version of Nuvio with a remote-first interface, open source, playing from sources you add yourself.
+
+          First setup:
+          1. Install it on the TV, open it, and sign in with the same Nuvio account as on your phone so your library and sources sync over.
+          2. In Settings, pick language and preferred subtitles, and enable audio passthrough if your sound system supports it.
+          3. Without an account, add your legitimate sources inside the app, only what you have the right to access.
+
+          Use: move with the remote between Home, Library and Search; during playback open the menu to switch source, subtitles and quality.
+
+          Common problems: if the library does not sync, check both devices use the same account and update both apps. Buffering usually comes from the source or network; try a lower quality or another of your sources.
+
+          Note: the app provides no content or channels; everything shown comes from sources you add, and you are responsible for their legality.
+          """.trimIndent(),
+      ),
+      AppEntry(
+        "stremio",
+        "",
+        "com.stremio.one",
+        listOf("7e6a979c968f771e3fbcf2c2e8718ce61e708d87caf91fc13e2d4c19a8022c6b"),
+        "Stremio",
+        "مركز وسائط بإضافات يختارها المستخدم · Media center with user-chosen add-ons",
+        featured = true,
+        category = "entertainment",
+        developer = "Stremio (Smart Code OOD)",
+        officialUrl = "https://www.stremio.com/downloads",
+        guideAr =
+          """
+          ما هو: مركز وسائط يجمع مكتبتك من خدمات وإضافات تختارها أنت، للجوال والتلفاز والحاسوب. لا ينشر إصدارات على GitHub، لذا بطاقته هنا رابط رسمي: نزّله من صفحة Stremio الرسمية أو متجر جهازك، وسيتعرف Mi5G Manager على نسختك المثبتة.
+
+          أول إعداد:
+          1. ثبّته من المصدر الرسمي وافتحه، وأنشئ حساب Stremio أو سجّل الدخول؛ الحساب يزامن مكتبتك وإضافاتك بين أجهزتك.
+          2. من قسم الإضافات داخل التطبيق فعّل فقط الإضافات الرسمية أو المشروعة التي يحق لك استخدامها (مثل كتالوجات وخدمات اشتراكك).
+          3. من الإعدادات اختر لغة الترجمة المفضلة وحجمها.
+
+          الاستخدام: ابحث عن عنوان، أضفه لمكتبتك، وشغّله من مصادرك المفعّلة. تقدم المشاهدة يتزامن عبر حسابك.
+
+          مشاكل شائعة: إضافة لا تظهر نتائجها يعني غالبًا أنها تحتاج تحديثًا أو تسجيل دخولك لخدمتها؛ حدّث الإضافة أو عطّلها. تجنب أي نسخ معدّلة من مواقع مجهولة.
+
+          تنبيه: التطبيق لا يقدّم محتوى؛ ما تشاهده يأتي من إضافات وخدمات تختارها أنت، وأنت المسؤول عن مشروعيتها.
+          """.trimIndent(),
+        guideEn =
+          """
+          What it is: a media center that gathers your library from services and add-ons you choose, for phone, TV and computer. It publishes no GitHub releases, so its card here is an official link: get it from Stremio's official page or your device store, and Mi5G Manager will recognize your installed copy.
+
+          First setup:
+          1. Install it from the official source, open it, and create a Stremio account or sign in; the account syncs your library and add-ons across devices.
+          2. In the add-ons section inside the app, enable only official or legitimate add-ons you have the right to use (such as catalogs and your subscription services).
+          3. In Settings, pick your preferred subtitle language and size.
+
+          Use: search for a title, add it to your library, and play it from your enabled sources. Watch progress syncs through your account.
+
+          Common problems: an add-on returning no results usually needs an update or your sign-in to its service; update or disable it. Avoid modified builds from unknown sites.
+
+          Note: the app provides no content; what you watch comes from add-ons and services you choose, and you are responsible for their legality.
+          """.trimIndent(),
+      ),
+      AppEntry(
+        "cloudstream",
+        "recloudstream/cloudstream",
+        "com.lagradost.cloudstream3",
+        listOf("9b4f6c87eeb70b257c7f968e65b15616824bce33e9cc74a07ad3dd26632a1db7"),
+        "CloudStream",
+        "مشغّل وسائط بإضافات يضيفها المستخدم · Media player with user-added extensions",
+        featured = true,
+        category = "entertainment",
+        developer = "recloudstream community",
+        guideAr =
+          """
+          ما هو: مشغّل وسائط مفتوح المصدر للجوال والتلفاز، يأتي فارغًا تمامًا: لا مصادر ولا محتوى مدمجًا، ويعمل بإضافات يضيفها المستخدم.
+
+          أول إعداد:
+          1. افتح التطبيق واختر اللغة من الإعدادات، وفعّل واجهة التلفاز إن كنت على شاشة كبيرة.
+          2. من الإعدادات ثم الإضافات، أضف فقط ما تثق به ويحق لك استخدامه من مصادر مشروعة؛ التطبيق لا يقترح عليك مصادر.
+          3. اختر لغة الترجمة المفضلة من إعدادات المشغّل، وفعّل النسخ الاحتياطي لإعداداتك.
+
+          الاستخدام: ابحث داخل إضافاتك المفعّلة، تابع مكتبتك وتقدم الحلقات، وبدّل المصدر أو الترجمة من المشغّل. لا حساب ولا مزامنة سحابية؛ احتفظ بنسخة احتياطية من الإعدادات عند تغيير الجهاز.
+
+          مشاكل شائعة: إضافة توقفت يعني غالبًا أنها تحتاج تحديثًا من مطوّرها؛ حدّث الإضافات من داخل التطبيق أو عطّل المعطلة. تجنب النسخ المعدّلة بأسماء مثل Pro أو Premium فليست رسمية. على التلفاز اكتب في Downloader العنوان github.com/recloudstream/cloudstream/releases/latest ونزّل ملف APK من قسم Assets.
+
+          تنبيه: التطبيق لا يقدّم أي محتوى؛ كل ما يظهر يأتي من إضافات تضيفها أنت، وأنت المسؤول عن مشروعيتها.
+          """.trimIndent(),
+        guideEn =
+          """
+          What it is: an open-source media player for phone and TV that ships completely empty: no built-in sources or content, working through extensions the user adds.
+
+          First setup:
+          1. Open the app, pick your language in Settings, and enable the TV interface on a big screen.
+          2. In Settings, then Extensions, add only what you trust and have the right to use from legitimate sources; the app suggests none.
+          3. Pick your preferred subtitle language in player settings, and back up your settings.
+
+          Use: search inside your enabled extensions, track your library and episode progress, and switch source or subtitles in the player. There is no account or cloud sync; keep a settings backup when changing devices.
+
+          Common problems: a broken extension usually needs an update from its developer; update extensions inside the app or disable the broken one. Avoid modified builds named Pro or Premium; they are not official. On TV, type github.com/recloudstream/cloudstream/releases/latest into Downloader and download the APK from Assets.
+
+          Note: the app provides no content; everything shown comes from extensions you add, and you are responsible for their legality.
+          """.trimIndent(),
+      ),
+      AppEntry(
+        "stremio-origin",
+        "stremio-origin/android-phone",
+        "app.stremioorigin.phone",
+        listOf("59f97d0bea67465f5e70ddc5b552d0ddb1bc9b8dc02ba53b774221e2bc50de85"),
+        "Stremio Origin",
+        "عميل Stremio غير رسمي للجوال · Unofficial Stremio client for phone",
+        featured = true,
+        category = "entertainment",
+        developer = "stremio-origin community (unofficial)",
+        assetPattern = "stremio-origin-phone-.*-(arm64-v8a|armeabi-v7a)\\.apk$",
+        guideAr =
+          """
+          ما هو: عميل مفتوح المصدر غير رسمي وغير تابع لـ Stremio، يعمل بحساب Stremio الخاص بك وإضافاتك المشروعة المفعّلة على حسابك، ويشحن فارغًا بلا أي محتوى. هذه بطاقة نسخة الجوال؛ للتلفاز توجد نسخة Stremio Origin TV من نفس المشروع، وكود Downloader الخاص بها 2557412 في قسم أكواد Downloader أسفل هذا التبويب.
+
+          أول إعداد:
+          1. افتح التطبيق وسجّل الدخول بحساب Stremio نفسه الذي تستخدمه على أجهزتك الأخرى؛ مكتبتك وإضافاتك المفعّلة على الحساب تظهر تلقائيًا.
+          2. من الإعدادات اختر لغة الواجهة ولغة الترجمة المفضلة وحجمها، وجودة التشغيل الافتراضية.
+          3. فعّل أو عطّل الإضافات من حسابك في Stremio نفسه؛ التطبيق يعرض فقط ما فعّلته أنت من إضافات مشروعة يحق لك استخدامها.
+
+          الاستخدام: ابحث عن عنوان، أضفه لمكتبتك، وشغّله من مصادرك المفعّلة، وبدّل المصدر أو الترجمة من داخل المشغّل. تقدم المشاهدة والمكتبة يتزامنان عبر حسابك مع بقية أجهزتك.
+
+          مشاكل شائعة: إن لم تظهر إضافتك فتأكد أنها مفعّلة على حسابك وحدّث التطبيق؛ وإن فشل مصدر فجرّب مصدرًا آخر من مصادرك. لأنه عميل غير رسمي قد تتأخر مواكبته لتغييرات Stremio أحيانًا.
+
+          تنبيه: التطبيق لا يقدّم محتوى ولا إضافات؛ كل ما تشاهده يأتي من حسابك وإضافات اخترتها أنت، وأنت المسؤول عن مشروعيتها.
+          """.trimIndent(),
+        guideEn =
+          """
+          What it is: an unofficial open-source client, not affiliated with Stremio, that works with your own Stremio account and the legitimate add-ons enabled on it, shipping empty with no content. This card is the phone build; for TV there is Stremio Origin TV from the same project, with Downloader code 2557412 in the Downloader codes section below in this tab.
+
+          First setup:
+          1. Open the app and sign in with the same Stremio account you use on your other devices; your library and account-enabled add-ons appear automatically.
+          2. In Settings, pick interface language, preferred subtitle language and size, and default playback quality.
+          3. Enable or disable add-ons on your Stremio account itself; the app only shows legitimate add-ons you enabled and have the right to use.
+
+          Use: search for a title, add it to your library, play it from your enabled sources, and switch source or subtitles inside the player. Watch progress and library sync through your account with your other devices.
+
+          Common problems: if an add-on is missing, check it is enabled on your account and update the app; if a source fails, try another of your sources. As an unofficial client it may occasionally lag behind Stremio changes.
+
+          Note: the app provides no content or add-ons; everything you watch comes from your account and add-ons you chose, and you are responsible for their legality.
+          """.trimIndent(),
+      ),
+      AppEntry(
+        "stream-goat",
+        "sherazi5110/stream-goat",
+        "io.github.sherazi5110.cloudstream",
+        listOf("4bd6323e90096e32d6d7cbd46a111e4e8afe2a45756b6feac2b8e1233d2c3024"),
+        "Stream Goat",
+        "مشغّل وسائط بإضافات CloudStream وStremio · Media player for CloudStream and Stremio add-ons",
+        featured = true,
+        category = "entertainment",
+        developer = "sherazi5110",
+        assetPattern = "streamgoat-android-(arm64-v8a|armeabi-v7a|universal)\\.apk$",
+        guideAr =
+          """
+          ما هو: مشغّل وسائط مفتوح المصدر للجوال والتلفاز يشغّل إضافات CloudStream وإضافات Stremio في تطبيق واحد، ويشحن بلا أي مصادر محتوى: فارغ حتى تضيف أنت ما يحق لك استخدامه. للتلفاز كودا Downloader ‏4564305 و2193283 في قسم أكواد Downloader أسفل هذا التبويب.
+
+          أول إعداد:
+          1. افتح التطبيق واختر اللغة من الإعدادات، وفعّل واجهة التلفاز إن كنت على شاشة كبيرة.
+          2. من قسم الإضافات أضف فقط ما تثق به ويحق لك استخدامه من إضافات CloudStream أو Stremio المشروعة؛ التطبيق لا يقترح عليك مصادر.
+          3. اختر لغة الترجمة المفضلة من إعدادات المشغّل، واحتفظ بنسخة احتياطية من إعداداتك إن أتاحها التطبيق.
+
+          الاستخدام: ابحث داخل إضافاتك المفعّلة، تابع مكتبتك وتقدم الحلقات، وبدّل المصدر أو الترجمة من داخل المشغّل.
+
+          مشاكل شائعة: إضافة توقفت يعني غالبًا أنها تحتاج تحديثًا من مطوّرها؛ حدّث الإضافات من داخل التطبيق أو عطّل المعطلة، وحدّث Stream Goat نفسه من هنا عند صدور إصدار جديد.
+
+          تنبيه: التطبيق لا يقدّم أي محتوى ولا قنوات؛ كل ما يظهر يأتي من إضافات تضيفها أنت، وأنت المسؤول عن مشروعيتها.
+          """.trimIndent(),
+        guideEn =
+          """
+          What it is: an open-source media player for phone and TV that runs both CloudStream extensions and Stremio add-ons in one app, shipping with no content sources at all: empty until you add what you have the right to use. For TV, Downloader codes 4564305 and 2193283 are in the Downloader codes section below in this tab.
+
+          First setup:
+          1. Open the app, pick your language in Settings, and enable the TV interface on a big screen.
+          2. In the add-ons section, add only trusted CloudStream or Stremio add-ons you have the right to use; the app suggests none.
+          3. Pick your preferred subtitle language in player settings, and back up your settings if the app offers it.
+
+          Use: search inside your enabled add-ons, track your library and episode progress, and switch source or subtitles inside the player.
+
+          Common problems: a broken add-on usually needs an update from its developer; update add-ons inside the app or disable the broken one, and update Stream Goat itself from here when a new release ships.
+
+          Note: the app provides no content or channels; everything shown comes from add-ons you add, and you are responsible for their legality.
+          """.trimIndent(),
+      ),
+      // ---- Tools & security ----
+      AppEntry(
+        "localsend",
+        "localsend/localsend",
+        "org.localsend.localsend_app",
+        listOf("3220c353a73cfbd0c2f3052471c445324cf452bcba26de1c473a52fe5c44e1d6"),
+        "LocalSend",
+        "إرسال ملفات بين الأجهزة محليًا · Send files between devices locally",
+        featured = true,
+        category = "tools",
+        developer = "LocalSend contributors",
+        assetPattern = "android-(arm64v8|arm32v7|x64)\\.apk$",
+        guideAr =
+          "ثبّته على الجهازين وافتحه فيهما على نفس شبكة الواي فاي، اختر الملفات من قسم الإرسال ثم اختر الجهاز المستقبِل ووافق على الاستلام فيه. لا حساب ولا سحابة؛ النقل محلي ومشفّر. إن لم يظهر الجهاز تأكد أن الشبكة نفسها وأن عزل العملاء غير مفعّل في الراوتر.",
+        guideEn =
+          "Install and open it on both devices on the same Wi-Fi, pick files in Send, choose the receiving device and accept there. No account or cloud; transfers are local and encrypted. If a device does not appear, check both are on the same network and client isolation is off on the router.",
+      ),
+      AppEntry(
+        "aegis",
+        "beemdevelopment/Aegis",
+        "com.beemdevelopment.aegis",
+        listOf("c6db80a8e14e5230c1de8415ef820d13dc901d8fe33cf3acb57b6862d858a823"),
+        "Aegis Authenticator",
+        "رموز تحقق بخطوتين مشفّرة محليًا · Locally encrypted two-factor codes",
+        featured = true,
+        category = "tools",
+        developer = "beemdevelopment",
+        guideAr =
+          "أنشئ خزنة بكلمة مرور قوية، ثم أضف حساباتك بمسح رمز QR من إعدادات الأمان في كل خدمة. فعّل النسخ الاحتياطي المشفّر من الإعدادات واحفظه مكانًا آمنًا؛ دون النسخة وكلمة المرور لا يمكن استرجاع الرموز عند فقدان الجهاز.",
+        guideEn =
+          "Create a vault with a strong password, then add accounts by scanning the QR code from each service's security settings. Enable encrypted backups in Settings and store them safely; without the backup and password, codes cannot be recovered if the device is lost.",
+      ),
+      AppEntry(
+        "keepassdx",
+        "Kunzisoft/KeePassDX",
+        "com.kunzisoft.keepass.free",
+        listOf("7d55b8af210381aabf960f07e17cf7857b6d2a642ca2da6bf0bdf1b200362f04"),
+        "KeePassDX",
+        "مدير كلمات مرور محلي · Local password manager",
+        featured = true,
+        category = "tools",
+        developer = "Kunzisoft",
+        assetPattern = "-free\\.apk$",
+        guideAr =
+          "أنشئ قاعدة بيانات جديدة بكلمة مرور رئيسية قوية أو افتح قاعدة KeePass موجودة، وأضف مدخلاتك في مجموعات. فعّل الملء التلقائي من إعدادات النظام إن أردته، واحتفظ بنسخة احتياطية من ملف القاعدة؛ نسيان كلمة المرور الرئيسية يعني فقدان الوصول.",
+        guideEn =
+          "Create a new database with a strong master password or open an existing KeePass database, and organize entries in groups. Enable autofill in system settings if you want it, and keep a backup of the database file; forgetting the master password means losing access.",
+      ),
+      AppEntry(
+        "breezy-weather",
+        "breezy-weather/breezy-weather",
+        "org.breezyweather",
+        listOf("29d435f70aa9aec3c1faff7f7ffa6e15785088d87f06ecfcab9c3cc62dc269d8"),
+        "Breezy Weather",
+        "طقس خفيف بتصميم جميل · Lightweight weather with a clean design",
+        featured = true,
+        category = "tools",
+        developer = "Breezy Weather contributors",
+        assetPattern = "weather-v[0-9.]+_standard\\.apk$",
+        guideAr =
+          "أضف مدينتك بالبحث أو الموقع، واختر مصدر الطقس والوحدات من الإعدادات، ثم فعّل الويدجت والإشعارات إن أردتها. إن اختلفت القراءة عن مصدرك المعتاد جرّب مصدر طقس آخر من داخل التطبيق.",
+        guideEn =
+          "Add your city by search or location, choose the weather source and units in Settings, then enable widgets and notifications if you want them. If readings differ from your usual source, try another weather source inside the app.",
+      ),
+      AppEntry(
+        "heliboard",
+        "Helium314/HeliBoard",
+        "helium314.keyboard",
+        listOf("5ec0a5313aa43558ee75b20b58ccd8194cdbf066df94a43ba288d933d60b86ce"),
+        "HeliBoard",
+        "كيبورد مفتوح المصدر دون تتبّع · Open-source keyboard with no tracking",
+        featured = true,
+        category = "tools",
+        developer = "Helium314",
+        assetPattern = "-release\\.apk$",
+        guideAr =
+          "فعّله من إعدادات النظام ثم اختره كيبوردًا افتراضيًا، وأضف العربية من إعدادات اللغات داخل التطبيق، وخصّص التخطيط والصف العلوي والاهتزاز. الكتابة بالسحب تحتاج مكتبة إضافية اختيارية من داخل الإعدادات.",
+        guideEn =
+          "Enable it in system settings, set it as the default keyboard, add Arabic in the app's language settings, and customize layout, number row and vibration. Glide typing needs an optional extra library from inside Settings.",
+      ),
+      AppEntry(
+        "hail",
+        "aistra0528/Hail",
+        "com.aistra.hail",
+        listOf("17c2463c1e002b99cb502cdcda067e8352c630ffc4d7af3fd442926e54dd3e78"),
+        "Hail",
+        "تجميد التطبيقات وإخفاؤها · Freeze and hide apps",
+        featured = true,
+        category = "tools",
+        developer = "aistra0528",
+        guideAr =
+          "اختر طريقة العمل المناسبة لجهازك (Shizuku أو مالك الجهاز أو الروت) من الإعدادات، ثم حدّد التطبيقات التي تريد تجميدها. التطبيق المجمّد لا يعمل ولا يستهلك موارد حتى تذيبه من Hail نفسه؛ لا تجمّد تطبيقات نظام لا تعرف وظيفتها.",
+        guideEn =
+          "Pick the working mode for your device (Shizuku, device owner, or root) in Settings, then select apps to freeze. A frozen app does not run or use resources until you unfreeze it in Hail; do not freeze system apps you do not recognize.",
+      ),
+      AppEntry(
+        "shizuku",
+        "RikkaApps/Shizuku",
+        "moe.shizuku.privileged.api",
+        listOf("268b5590e868fb08bae7e0ac413564cd1ff88f5ccff74af9dbd0dc918e30db30"),
+        "Shizuku",
+        "صلاحيات نظام متقدمة دون روت · Advanced system access without root",
+        featured = true,
+        category = "tools",
+        developer = "RikkaApps",
+        guideAr =
+          "فعّل خيارات المطوّر والتصحيح اللاسلكي، ثم شغّل Shizuku من داخل التطبيق بإقران رمز الاقتران، وبعدها امنح الصلاحية للتطبيقات التي تطلبها من قائمته. يحتاج إعادة تشغيل بعد كل إعادة إقلاع للجهاز ما لم يكن عندك روت.",
+        guideEn =
+          "Enable developer options and wireless debugging, start Shizuku inside the app using the pairing code, then grant access to apps that request it from its list. It must be restarted after each reboot unless you have root.",
+      ),
+    )
+}
