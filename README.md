@@ -24,6 +24,7 @@
 
 | التطبيق | الحزمة | المستودع |
 | --- | --- | --- |
+| Mi5G Manager | `com.midroid.hub` | [mi5g-hub](https://github.com/al3nkboot/mi5g-hub) |
 | Mi5G TV | `com.midroid.mi5gtv` | [mi5g-tv](https://github.com/al3nkboot/mi5g-tv) |
 | Mi5G DL | `com.midroid.mi5gdl` | [mi5g-dl](https://github.com/al3nkboot/mi5g-dl) |
 | Mi5G Check | `com.midroid.mi5gcheck` | [mi5g-check](https://github.com/al3nkboot/mi5g-check) |
@@ -70,7 +71,7 @@ A bilingual Android app for checking GitHub releases for Midroid apps.
 
 ![Home on Android TV](docs/screenshots/home_tv.png) It supports phones and Android TV, light and dark themes, release caching, APK downloads with SHA-256 and signing-certificate verification, periodic update checks, and optional notifications.
 
-Mi5G Manager does not update itself because its repository is private. Download new Manager versions manually.
+Mi5G Manager updates itself from its public GitHub releases: it appears in its own catalog, checks the latest release, verifies the signing certificate, and installs only when you tap Update.
 
 | App | Package | Repository |
 | --- | --- | --- |

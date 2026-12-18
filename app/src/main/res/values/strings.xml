@@ -69,7 +69,9 @@
     <string name="app_agentone_desc">عميل محادثة لواجهات متوافقة مع OpenAI</string>
     <string name="app_bitchord_name">BitChord Mi5G Lite</string>
     <string name="app_bitchord_desc">مشغّل موسيقى خفيف بالعربية</string>
-    <string name="self_update_note">لا يتضمن التطبيق تحديث نفسه لأن مستودعه خاص؛ نزّل النسخ الجديدة يدوياً.</string>
+    <string name="app_manager_name">Mi5G Manager</string>
+    <string name="app_manager_desc">مدير تطبيقات Mi5G وتحديثها</string>
+    <string name="self_update_note">يحدّث التطبيق نفسه من إصدارات GitHub الرسمية بعد التحقق من بصمة التوقيع، ولا يثبّت أي تحديث دون لمستك.</string>
     <string name="license_link">عرض نص ترخيص Apache-2.0</string>
     <string name="install_aborted">أُلغِي التثبيت</string>
     <string name="install_blocked">منع Android التثبيت</string>

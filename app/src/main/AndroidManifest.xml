@@ -13,6 +13,7 @@
     <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES"/>
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <queries>
+        <package android:name="com.midroid.hub"/>
         <package android:name="com.midroid.mi5gtv"/>
         <package android:name="com.midroid.mi5gdl"/>
         <package android:name="com.midroid.mi5gcheck"/>

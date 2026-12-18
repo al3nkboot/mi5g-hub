@@ -122,6 +122,35 @@ class CoreTest {
   }
 
   @Test
+  fun selfUpdateEntryUsesExistingMechanism() {
+    val self = Catalog.ownApps.first { it.id == "mi5g-manager" }
+    assertEquals("al3nkboot/mi5g-hub", self.repo)
+    assertEquals("com.midroid.hub", self.packageName)
+    assertEquals(UpdateAction.Update, UpdateDecision.decide("1.3.1", "v1.3.2"))
+    assertEquals(UpdateAction.UpToDate, UpdateDecision.decide("1.3.2", "v1.3.2"))
+    assertTrue(
+      CertCheck.matches(
+        self.packageName,
+        self.packageName,
+        self.certs,
+        setOf("3fa141d69d90d0354b35116566315ba6a748e438490d8e2b1fc5c4e9c215314e"),
+      )
+    )
+    assertFalse(CertCheck.matches(self.packageName, self.packageName, self.certs, setOf("00")))
+    assertEquals(
+      "Mi5G-Manager-v1.3.2.apk",
+      AssetSelector.select(
+        listOf(
+          ReleaseAsset("SHA256SUMS", ""),
+          ReleaseAsset("Mi5G-Manager-v1.3.2.apk", ""),
+        ),
+        listOf("arm64-v8a"),
+        self.assetPattern,
+      )?.name,
+    )
+  }
+
+  @Test
   fun acceptedCertificateList() {
     assertTrue(CertCheck.matches("p", "p", listOf("aa", "BB:CC"), setOf("bbcc")))
     assertFalse(CertCheck.matches("p", "p", listOf("aa"), setOf("bbcc")))
@@ -134,6 +163,7 @@ class CoreTest {
     // Verified with apksigner against each repo's latest GitHub release (2026-12-15).
     val published =
       mapOf(
+        "mi5g-manager" to "3fa141d69d90d0354b35116566315ba6a748e438490d8e2b1fc5c4e9c215314e",
         "mi5g-tv" to "c1f317965f154fe5e79fe7483abd5dd5dec7df57d87f3a645a5fd12f39a5480c",
         "mi5g-dl" to "57bc19907eea12cd27df8e83a90fdb2179b877af6ae2f18b64a46acdb420144f",
         "mi5g-check" to "acbcb6660c503b4149fb549cca7c463ca0f0a8319270f9582b64c3def9c47ec6",
@@ -231,7 +261,7 @@ class CoreTest {
     assertEquals("https://www.stremio.com/downloads", stremio.officialUrl)
     // Featured picks never mix into the own-apps list.
     assertTrue(Catalog.ownApps.none { it.featured })
-    assertEquals(11, Catalog.ownApps.size)
+    assertEquals(12, Catalog.ownApps.size)
     assertEquals(14, Catalog.featuredApps.size)
     assertEquals(Catalog.ownApps.size + Catalog.featuredApps.size, Catalog.apps.size)
   }
