@@ -151,6 +151,27 @@ class CoreTest {
   }
 
   @Test
+  fun mi5gTvAssetPatternSkipsBundledLauncher() {
+    val tv = Catalog.ownApps.first { it.id == "mi5g-tv" }
+    // Actual v2.9.0 asset list: the launcher APK comes first and has another package.
+    val assets =
+      listOf(
+        ReleaseAsset("cleanyourtv-launcher-2.16-mi5g.apk", ""),
+        ReleaseAsset("Mi5G-TV-2.9.0.aab", ""),
+        ReleaseAsset("Mi5G-TV-v2.9.0.apk", ""),
+        ReleaseAsset("Mi5G-TV.apk", ""),
+        ReleaseAsset("SHA256SUMS", ""),
+      )
+    val picked = AssetSelector.select(assets, listOf("arm64-v8a"), tv.assetPattern)?.name
+    assertTrue(picked == "Mi5G-TV.apk" || picked == "Mi5G-TV-v2.9.0.apk")
+    assertEquals(
+      "Mi5G-TV.apk",
+      AssetSelector.select(assets.take(1) + assets[3], listOf("arm64-v8a"), tv.assetPattern)?.name,
+    )
+    assertNull(AssetSelector.select(assets.take(1), listOf("arm64-v8a"), tv.assetPattern))
+  }
+
+  @Test
   fun acceptedCertificateList() {
     assertTrue(CertCheck.matches("p", "p", listOf("aa", "BB:CC"), setOf("bbcc")))
     assertFalse(CertCheck.matches("p", "p", listOf("aa"), setOf("bbcc")))

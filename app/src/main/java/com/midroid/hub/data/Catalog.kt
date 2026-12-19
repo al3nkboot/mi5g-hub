@@ -39,6 +39,8 @@ object Catalog {
         listOf("c1f317965f154fe5e79fe7483abd5dd5dec7df57d87f3a645a5fd12f39a5480c"),
         "Mi5G TV",
         "إعداد وتنظيف والتحكم بأجهزة Android TV عبر ADB · Set up, clean and control Android TVs over ADB",
+        // Releases also carry the bundled launcher APK (different package); pin the app asset.
+        assetPattern = "^Mi5G-TV(-v[0-9.]+)?\\.apk$",
       ),
       AppEntry(
         "mi5g-dl",
