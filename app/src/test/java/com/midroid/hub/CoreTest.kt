@@ -187,7 +187,11 @@ class CoreTest {
   fun catalogEntriesAreDistinct() {
     // Regression: new catalog apps once all rendered as مواقيتي in the UI.
     assertEquals(Catalog.apps.size, Catalog.apps.map { it.id }.toSet().size)
-    assertEquals(Catalog.apps.size, Catalog.apps.map { it.repo }.toSet().size)
+    // Link-only picks (no GitHub releases) legitimately share the empty repo.
+    assertEquals(
+      Catalog.apps.count { it.repo.isNotEmpty() },
+      Catalog.apps.map { it.repo }.filter { it.isNotEmpty() }.toSet().size,
+    )
     assertEquals(Catalog.apps.size, Catalog.apps.map { it.packageName }.toSet().size)
     assertEquals(Catalog.apps.size, Catalog.apps.map { it.name }.toSet().size)
     assertEquals(Catalog.apps.size, Catalog.apps.map { it.description }.toSet().size)
@@ -243,6 +247,10 @@ class CoreTest {
         "heliboard" to "5ec0a5313aa43558ee75b20b58ccd8194cdbf066df94a43ba288d933d60b86ce",
         "hail" to "17c2463c1e002b99cb502cdcda067e8352c630ffc4d7af3fd442926e54dd3e78",
         "shizuku" to "268b5590e868fb08bae7e0ac413564cd1ff88f5ccff74af9dbd0dc918e30db30",
+        // Verified with apksigner against official APKs on 2026-12-19.
+        "aurora-store" to "4c626157ad02bda3401a7263555f68a79663fc3e13a4d4369a12570941aa280f",
+        "orion-store" to "8b33662c973523c997703acbe403aaa35bb38e578b70b138eac5d8b3f325c0d5",
+        "morphe" to "0b6c9515afb195fac59601696ba0a7907a0b217ccf720b43148427ccf64343e7",
       )
     val byId = Catalog.featuredApps.associateBy { it.id }
     assertEquals(published.keys, byId.keys)
@@ -254,7 +262,7 @@ class CoreTest {
       assertTrue(id, CertCheck.matches(e.packageName, e.packageName, e.certs, setOf(cert)))
     }
     assertEquals(7, Catalog.featuredApps.count { it.category == "entertainment" })
-    assertEquals(7, Catalog.featuredApps.count { it.category == "tools" })
+    assertEquals(10, Catalog.featuredApps.count { it.category == "tools" })
     // Stremio has no GitHub releases: link-only official card.
     val stremio = byId.getValue("stremio")
     assertTrue(stremio.repo.isEmpty())
@@ -262,7 +270,7 @@ class CoreTest {
     // Featured picks never mix into the own-apps list.
     assertTrue(Catalog.ownApps.none { it.featured })
     assertEquals(12, Catalog.ownApps.size)
-    assertEquals(14, Catalog.featuredApps.size)
+    assertEquals(17, Catalog.featuredApps.size)
     assertEquals(Catalog.ownApps.size + Catalog.featuredApps.size, Catalog.apps.size)
   }
 
