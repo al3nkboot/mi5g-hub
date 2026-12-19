@@ -122,6 +122,56 @@ class CoreTest {
   }
 
   @Test
+  fun selfUpdateEntryUsesExistingMechanism() {
+    val self = Catalog.ownApps.first { it.id == "mi5g-manager" }
+    assertEquals("al3nkboot/mi5g-hub", self.repo)
+    assertEquals("com.midroid.hub", self.packageName)
+    assertEquals(UpdateAction.Update, UpdateDecision.decide("1.3.1", "v1.3.2"))
+    assertEquals(UpdateAction.UpToDate, UpdateDecision.decide("1.3.2", "v1.3.2"))
+    assertTrue(
+      CertCheck.matches(
+        self.packageName,
+        self.packageName,
+        self.certs,
+        setOf("3fa141d69d90d0354b35116566315ba6a748e438490d8e2b1fc5c4e9c215314e"),
+      )
+    )
+    assertFalse(CertCheck.matches(self.packageName, self.packageName, self.certs, setOf("00")))
+    assertEquals(
+      "Mi5G-Manager-v1.3.2.apk",
+      AssetSelector.select(
+        listOf(
+          ReleaseAsset("SHA256SUMS", ""),
+          ReleaseAsset("Mi5G-Manager-v1.3.2.apk", ""),
+        ),
+        listOf("arm64-v8a"),
+        self.assetPattern,
+      )?.name,
+    )
+  }
+
+  @Test
+  fun mi5gTvAssetPatternSkipsBundledLauncher() {
+    val tv = Catalog.ownApps.first { it.id == "mi5g-tv" }
+    // Actual v2.9.0 asset list: the launcher APK comes first and has another package.
+    val assets =
+      listOf(
+        ReleaseAsset("cleanyourtv-launcher-2.16-mi5g.apk", ""),
+        ReleaseAsset("Mi5G-TV-2.9.0.aab", ""),
+        ReleaseAsset("Mi5G-TV-v2.9.0.apk", ""),
+        ReleaseAsset("Mi5G-TV.apk", ""),
+        ReleaseAsset("SHA256SUMS", ""),
+      )
+    val picked = AssetSelector.select(assets, listOf("arm64-v8a"), tv.assetPattern)?.name
+    assertTrue(picked == "Mi5G-TV.apk" || picked == "Mi5G-TV-v2.9.0.apk")
+    assertEquals(
+      "Mi5G-TV.apk",
+      AssetSelector.select(assets.take(1) + assets[3], listOf("arm64-v8a"), tv.assetPattern)?.name,
+    )
+    assertNull(AssetSelector.select(assets.take(1), listOf("arm64-v8a"), tv.assetPattern))
+  }
+
+  @Test
   fun acceptedCertificateList() {
     assertTrue(CertCheck.matches("p", "p", listOf("aa", "BB:CC"), setOf("bbcc")))
     assertFalse(CertCheck.matches("p", "p", listOf("aa"), setOf("bbcc")))
@@ -134,6 +184,7 @@ class CoreTest {
     // Verified with apksigner against each repo's latest GitHub release (2026-12-15).
     val published =
       mapOf(
+        "mi5g-manager" to "3fa141d69d90d0354b35116566315ba6a748e438490d8e2b1fc5c4e9c215314e",
         "mi5g-tv" to "c1f317965f154fe5e79fe7483abd5dd5dec7df57d87f3a645a5fd12f39a5480c",
         "mi5g-dl" to "57bc19907eea12cd27df8e83a90fdb2179b877af6ae2f18b64a46acdb420144f",
         "mi5g-check" to "acbcb6660c503b4149fb549cca7c463ca0f0a8319270f9582b64c3def9c47ec6",
@@ -157,7 +208,11 @@ class CoreTest {
   fun catalogEntriesAreDistinct() {
     // Regression: new catalog apps once all rendered as مواقيتي in the UI.
     assertEquals(Catalog.apps.size, Catalog.apps.map { it.id }.toSet().size)
-    assertEquals(Catalog.apps.size, Catalog.apps.map { it.repo }.toSet().size)
+    // Link-only picks (no GitHub releases) legitimately share the empty repo.
+    assertEquals(
+      Catalog.apps.count { it.repo.isNotEmpty() },
+      Catalog.apps.map { it.repo }.filter { it.isNotEmpty() }.toSet().size,
+    )
     assertEquals(Catalog.apps.size, Catalog.apps.map { it.packageName }.toSet().size)
     assertEquals(Catalog.apps.size, Catalog.apps.map { it.name }.toSet().size)
     assertEquals(Catalog.apps.size, Catalog.apps.map { it.description }.toSet().size)
@@ -195,6 +250,23 @@ class CoreTest {
   }
 
   @Test
+  fun sharedRateLimitGateBlocksAllAndHidesErrorWithCache() {
+    // One shared reset (latest wins, legacy per-app keys included) for every app.
+    assertEquals(200L, RateLimitGate.sharedReset(100L, listOf(null, 200L, 50L)))
+    assertNull(RateLimitGate.sharedReset(null, listOf(null, 0L)))
+    // While blocked, fetch serves cache or reports the limit without a request.
+    val future = System.currentTimeMillis() / 1000 + 3600
+    val cached = ReleaseInfo("v1", "One", "", "", "", emptyList())
+    val served = GitHubClient.fetch("x/y", GitHubClient.Cached(release = cached), future) {}
+    assertEquals(cached, (served as ReleaseResult.Success).release)
+    val blocked = GitHubClient.fetch("x/y", GitHubClient.Cached(), future) {}
+    assertEquals(future, (blocked as ReleaseResult.RateLimited).resetEpochSec)
+    // Error banner only when there is no cached release to show.
+    assertNull(RateLimitGate.error(future, hasCachedRelease = true))
+    assertEquals("rate_limit:$future", RateLimitGate.error(future, hasCachedRelease = false))
+  }
+
+  @Test
   fun featuredCertificatesMatchOfficialReleases() {
     // Verified with apksigner against each official APK on 2026-12-18.
     val published =
@@ -213,6 +285,10 @@ class CoreTest {
         "heliboard" to "5ec0a5313aa43558ee75b20b58ccd8194cdbf066df94a43ba288d933d60b86ce",
         "hail" to "17c2463c1e002b99cb502cdcda067e8352c630ffc4d7af3fd442926e54dd3e78",
         "shizuku" to "268b5590e868fb08bae7e0ac413564cd1ff88f5ccff74af9dbd0dc918e30db30",
+        // Verified with apksigner against official APKs on 2026-12-19.
+        "aurora-store" to "4c626157ad02bda3401a7263555f68a79663fc3e13a4d4369a12570941aa280f",
+        "orion-store" to "8b33662c973523c997703acbe403aaa35bb38e578b70b138eac5d8b3f325c0d5",
+        "morphe" to "0b6c9515afb195fac59601696ba0a7907a0b217ccf720b43148427ccf64343e7",
       )
     val byId = Catalog.featuredApps.associateBy { it.id }
     assertEquals(published.keys, byId.keys)
@@ -224,15 +300,15 @@ class CoreTest {
       assertTrue(id, CertCheck.matches(e.packageName, e.packageName, e.certs, setOf(cert)))
     }
     assertEquals(7, Catalog.featuredApps.count { it.category == "entertainment" })
-    assertEquals(7, Catalog.featuredApps.count { it.category == "tools" })
+    assertEquals(10, Catalog.featuredApps.count { it.category == "tools" })
     // Stremio has no GitHub releases: link-only official card.
     val stremio = byId.getValue("stremio")
     assertTrue(stremio.repo.isEmpty())
     assertEquals("https://www.stremio.com/downloads", stremio.officialUrl)
     // Featured picks never mix into the own-apps list.
     assertTrue(Catalog.ownApps.none { it.featured })
-    assertEquals(11, Catalog.ownApps.size)
-    assertEquals(14, Catalog.featuredApps.size)
+    assertEquals(12, Catalog.ownApps.size)
+    assertEquals(17, Catalog.featuredApps.size)
     assertEquals(Catalog.ownApps.size + Catalog.featuredApps.size, Catalog.apps.size)
   }
 

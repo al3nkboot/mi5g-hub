@@ -69,7 +69,9 @@
     <string name="app_agentone_desc">Chat client for OpenAI-compatible APIs</string>
     <string name="app_bitchord_name">BitChord Mi5G Lite</string>
     <string name="app_bitchord_desc">Lightweight Arabic music player</string>
-    <string name="self_update_note">Self-update is not included because its repository is private; download new versions manually.</string>
+    <string name="app_manager_name">Mi5G Manager</string>
+    <string name="app_manager_desc">Manage and update Mi5G apps</string>
+    <string name="self_update_note">The app updates itself from official GitHub releases after verifying the signing certificate, and never installs an update without your tap.</string>
     <string name="license_link">View Apache-2.0 license text</string>
     <string name="install_aborted">Installation was cancelled</string>
     <string name="install_blocked">Android blocked the installation</string>

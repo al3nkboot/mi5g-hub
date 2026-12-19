@@ -863,6 +863,7 @@ private fun ManagerAppCard(
   // entry's own catalog data so a future app never shows as another app.
   val label =
     when (app.entry.id) {
+      "mi5g-manager" -> stringResource(R.string.app_manager_name)
       "mi5g-tv" -> stringResource(R.string.app_tv_name)
       "mi5g-dl" -> stringResource(R.string.app_dl_name)
       "mi5g-check" -> stringResource(R.string.app_check_name)
@@ -892,6 +893,7 @@ private fun ManagerAppCard(
     }
   val desc =
     when (app.entry.id) {
+      "mi5g-manager" -> stringResource(R.string.app_manager_desc)
       "mi5g-tv" -> stringResource(R.string.app_tv_desc)
       "mi5g-dl" -> stringResource(R.string.app_dl_desc)
       "mi5g-check" -> stringResource(R.string.app_check_desc)
@@ -921,6 +923,7 @@ private fun ManagerAppCard(
     }
   val placeholder =
     when (app.entry.id) {
+      "mi5g-manager" -> R.drawable.ic_app_generic
       "mi5g-tv" -> R.drawable.ic_app_tv
       "mi5g-dl" -> R.drawable.ic_app_dl
       "mi5g-check" -> R.drawable.ic_app_check
@@ -1029,7 +1032,7 @@ private fun ManagerAppCard(
               tint = if (app.favorite) ManagerAmber else ManagerMuted,
             )
           }
-          if (app.installedVersion != null)
+          if (app.installedVersion != null && app.entry.packageName != context.packageName)
             IconButton(onClick = { onAction(app.entry, "uninstall") }) {
               Icon(Icons.Default.Delete, stringResource(R.string.uninstall), tint = ManagerRed)
             }

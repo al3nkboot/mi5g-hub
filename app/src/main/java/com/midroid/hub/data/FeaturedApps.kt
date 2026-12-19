@@ -414,5 +414,128 @@ object FeaturedApps {
         guideEn =
           "Enable developer options and wireless debugging, start Shizuku inside the app using the pairing code, then grant access to apps that request it from its list. It must be restarted after each reboot unless you have root.",
       ),
+      // ---- App stores & patchers (verified 2026-12-19 from official sources) ----
+      AppEntry(
+        "aurora-store",
+        "",
+        "com.aurora.store",
+        listOf("4c626157ad02bda3401a7263555f68a79663fc3e13a4d4369a12570941aa280f"),
+        "Aurora Store",
+        "بديل متجر Play مفتوح المصدر دون حساب جوجل · Open-source Google Play client without a Google account",
+        featured = true,
+        category = "tools",
+        developer = "Aurora OSS",
+        officialUrl = "https://auroraoss.com/files/AuroraStore/Release",
+        guideAr =
+          """
+          ما هو: متجر مفتوح المصدر يبحث في كتالوج Play ويحمل التطبيقات عليه، بلا حساب جوجل وبلا خدمات جوجل، مع إمكانية الدخول بحسابك إن أردت تطبيقاتك المشتراة. لا يستضيف شيئًا؛ كل ما يظهر يأتي من Play مباشرة.
+
+          أول إعداد:
+          1. لا تصدر إصدارات على GitHub، لذا بطاقته رابط رسمي: نزّل AuroraStore-4.8.6.apk من صفحة AuroraOSS الرسمية وثبّته.
+          2. افتحه واختر "حساب مجهول" للدخول دون حساب، أو "حسابك" لتظهر تطبيقاتك واشتراكاتك.
+          3. من الإعدادات اختر الدفع لسوقك (المنطقة) وسياسة SPoA المشتركة إن أردت سرعة أكبر.
+
+          الاستخدام: ابحث وحمّل وحدّث تطبيقاتك من تبويب "تحديثات"، ويمكنك تنزيل ملف APK للنسخ القديمة من صفحة أي تطبيق. لا يعدّل التطبيقات ولا يقدّمها؛ هو واجهة فقط.
+
+          مشاكل شائعة: رسائل "أجهزة غير متوافقة" أو تعذر الدخول تكون غالبًا مؤقتة من حسابات الطرف الثالث؛ أعد المحاولة أو استخدم حسابًا مجهولًا. إن فشل التثبيت تأكد من "سماح من مصادر غير معروفة" للسماح لـAurora نفسه.
+
+          تنبيه: التطبيق مجاني ومفتوح المصدر وبلا إعلانات وتتبّع، وأنت مسؤول عن محتوى تحمّله بحسابك.
+          """.trimIndent(),
+        guideEn =
+          """
+          What it is: an open-source store that searches the Play catalog and downloads apps from it, with no Google account and no Google services, or with your own account for your purchased apps. It hosts nothing; everything comes straight from Play.
+
+          First setup:
+          1. It publishes no GitHub releases, so its card here is an official link: download AuroraStore-4.8.6.apk from the official AuroraOSS page and install it.
+          2. Open it and pick Anonymous account to sign in without an account, or Your account to see your apps and purchases.
+          3. In Settings choose your market region and the shared SPoA policy if you want faster sessions.
+
+          Use: search, install and update from the Updates tab; older APK versions are available on each app's page. Aurora only serves the catalog; it never modifies apps.
+
+          Common problems: "device not compatible" or sign-in errors are usually temporary third-party account issues; retry or use an anonymous session. If installs fail, allow Aurora to install from unknown sources.
+
+          Note: the app is free, open-source, ad-free and tracker-free, and you are responsible for what you download with your account.
+          """.trimIndent(),
+      ),
+      AppEntry(
+        "orion-store",
+        "RookieEnough/Orion-Store",
+        "com.orion.store",
+        listOf("8b33662c973523c997703acbe403aaa35bb38e578b70b138eac5d8b3f325c0d5"),
+        "Orion Store",
+        "متجر تطبيقات مفتوحة ومجموعة مختارة · Store for open-source and cleaned apps",
+        featured = true,
+        category = "tools",
+        developer = "RookieEnough",
+        assetPattern = "app-release\\.apk$",
+        guideAr =
+          """
+          ما هو: متجر يختار له تطبيقات مفتوحة المصدر ونسخًا "منظّفة" من تطبيقات معروفة، بواجهة حديثة وبحث سهل، مع دعم Shizuku للتثبيت الصامت.
+
+          أول إعداد:
+          1. ثبّته من هنا ثم افتحه واختر لغتك (العربية مدعومة).
+          2. إن كان عندك Shizuku فعّله من الإعدادات للتثبيت دون نقرات إضافية؛ وإن لم يكن، فعّل "سماح من مصادر غير معروفة" لـOrion نفسه.
+
+          الاستخدام: تصفح الأقسام أو ابحث، وحمّل مباشرة. التطبيقات فيه تُجلب من صفحات مشاريعها الرسمية.
+
+          تنبيه مهم: أحدث فحص لمتتبعات إعلان اكتشف في الحزمة متعقبَين: Unity3d Ads وironSource. التطبيق يبقى مفتوح المصدر، لكنه ليس خاليًا من التتبع — إن كان التتبع لديك حساسًا فاستخدم متجرًا آخر مثل ShizuStore أو F-Droid لهذا الغرض.
+
+          مشاكل شائعة: فشل تحميل يعني غالبًا أن مصدر التطبيق المختار يغيّر روابطه؛ انتظر تحديث المتجر. لا تثق ببطاقة تطبيق لا يعرف مصدرها.
+          """.trimIndent(),
+        guideEn =
+          """
+          What it is: a store that curates open-source apps and "cleaned" builds of popular ones, with a modern interface and easy search, plus silent installs through Shizuku.
+
+          First setup:
+          1. Install it here, open it, and pick your language (Arabic included).
+          2. If you run Shizuku, enable it in Settings for one-tap installs; otherwise allow Orion itself to install from unknown sources.
+
+          Use: browse categories or search and download directly. Listed apps are fetched from their official project pages.
+
+          Important note: a recent tracker scan found two ad trackers in the package: Unity3d Ads and ironSource. The app stays open-source, but it is not tracker-free — if tracking matters to you, use another store such as ShizuStore or F-Droid for this purpose.
+
+          Common problems: a failed download usually means the upstream source changed its links; wait for a store update. Do not trust a card for an app whose source you cannot identify.
+          """.trimIndent(),
+      ),
+      AppEntry(
+        "morphe",
+        "MorpheApp/morphe-manager",
+        "app.morphe.manager",
+        listOf("0b6c9515afb195fac59601696ba0a7907a0b217ccf720b43148427ccf64343e7"),
+        "Morphe",
+        "أداة ترقيع مبنية على ReVanced Manager · User-friendly patcher based on Universal-ReVanced-Manager",
+        featured = true,
+        category = "tools",
+        developer = "MorpheApp",
+        assetPattern = "morphe-manager-[0-9.]+\\.apk$",
+        guideAr =
+          """
+          ما هو: أداة مفتوحة المصدر ترقّع تطبيقًا لديك مسبقًا وتثبّت نسخة معدّلة منه، مبنية على Universal-ReVanced-Manager بواجهة أبسط.
+
+          أول إعداد:
+          1. ثبّته من هنا وافتحه، وامنحه صلاحية التثبيت عند أول ترقيع.
+          2. اختر التطبيق المراد ترقيعه من القائمة (يحصل على الحزمة الأصلية الرسمية بنفسه) وحدّد الرقع من قائمة الرقع.
+
+          الاستخدام: اضغط ترقيع وانتظر، ثم ثبّت الناتج؛ بعد التحديث الذاتي للتطبيق يُعاد فتحه تلقائيًا. يعمل مع Shizuku للتثبيت الصامت.
+
+          مشاكل شائعة: إن فشل الترقيع غالبًا تغيّر التطبيق الأصلي؛ حدّث الرقع من داخله أو انتظر إصلاحًا. الترقيع يُلغي شهادة النسخة الأصلية، فلا تثبّت النسخة المعدّلة فوق الأصلية مباشرة — ألغِ تثبيت الأصلية أولًا، وبعض التطبيقات (مثل حساباتك) تحتاج تسجيل دخول من جديد.
+
+          تنبيه: التطبيق بحد ذاته لا يحمل ولا يقدّم محتوى؛ أنت من يختار الرقع والتطبيق، وأنت مسؤول عن استخدامك وحقوق الخدمات التي تعتمد عليها.
+          """.trimIndent(),
+        guideEn =
+          """
+          What it is: an open-source tool that patches an app already on your device and installs a modified build of it, based on Universal-ReVanced-Manager with a simpler interface.
+
+          First setup:
+          1. Install it here, open it, and grant install permission at the first patch.
+          2. Pick the app to patch from the list (it downloads the original official APK itself) and select the patches you want.
+
+          Use: press patch, wait, then install the output; after the manager self-updates it reopens automatically. Works with Shizuku for silent installs.
+
+          Common problems: a failed patch usually means the original app changed; update patches from inside the app or wait for a fix. Patching invalidates the original signature, so uninstall the original before installing the patched build, and accounts may need signing in again.
+
+          Note: the app itself hosts and provides no content; you choose the app and patches, and you are responsible for your use and the terms of the services you rely on.
+          """.trimIndent(),
+      ),
     )
 }

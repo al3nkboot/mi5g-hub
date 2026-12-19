@@ -25,12 +25,22 @@ object Catalog {
   val ownApps =
     listOf(
       AppEntry(
+        "mi5g-manager",
+        "al3nkboot/mi5g-hub",
+        "com.midroid.hub",
+        listOf("3fa141d69d90d0354b35116566315ba6a748e438490d8e2b1fc5c4e9c215314e"),
+        "Mi5G Manager",
+        "مدير تطبيقات Mi5G وتحديثها · Manage and update Mi5G apps",
+      ),
+      AppEntry(
         "mi5g-tv",
         "al3nkboot/mi5g-tv",
         "com.midroid.mi5gtv",
         listOf("c1f317965f154fe5e79fe7483abd5dd5dec7df57d87f3a645a5fd12f39a5480c"),
         "Mi5G TV",
         "إعداد وتنظيف والتحكم بأجهزة Android TV عبر ADB · Set up, clean and control Android TVs over ADB",
+        // Releases also carry the bundled launcher APK (different package); pin the app asset.
+        assetPattern = "^Mi5G-TV(-v[0-9.]+)?\\.apk$",
       ),
       AppEntry(
         "mi5g-dl",
