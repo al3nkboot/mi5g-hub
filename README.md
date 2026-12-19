@@ -18,7 +18,7 @@
 - تنزيل APK بعد اختيار الإصدار، والتحقق من SHA-256 وتوقيع التطبيق قبل التثبيت.
 - فتح التطبيقات المثبتة، وعرض سجل التغييرات.
 - فحص تلقائي دوري عبر WorkManager وإشعارات اختيارية.
-- التطبيق لا يحدّث نفسه؛ مستودع Mi5G Manager خاص، لذا نزّل النسخ الجديدة يدوياً.
+- التطبيق لا يحدّث نفسه؛ نزّل النسخ الجديدة من صفحة الإصدارات في المستودع.
 
 ## التطبيقات
 
@@ -70,7 +70,7 @@ A bilingual Android app for checking GitHub releases for Midroid apps.
 
 ![Home on Android TV](docs/screenshots/home_tv.png) It supports phones and Android TV, light and dark themes, release caching, APK downloads with SHA-256 and signing-certificate verification, periodic update checks, and optional notifications.
 
-Mi5G Manager does not update itself because its repository is private. Download new Manager versions manually.
+Mi5G Manager does not update itself. Download new Manager versions from the repository releases page.
 
 | App | Package | Repository |
 | --- | --- | --- |
