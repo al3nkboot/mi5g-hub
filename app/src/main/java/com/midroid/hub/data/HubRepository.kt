@@ -6,9 +6,26 @@ import android.os.Build
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
+/** Shared GitHub rate-limit gate: one reset time blocks every request, not one app. */
+object RateLimitGate {
+  /** Latest stored reset wins, including legacy per-app keys from before the shared gate. */
+  fun sharedReset(stored: Long?, legacy: Collection<Long?>): Long? =
+    (listOf(stored) + legacy).filterNotNull().maxOrNull()?.takeIf { it > 0 }
+
+  /** The limit error is shown only when there is no cached release to display instead. */
+  fun error(resetEpochSec: Long?, hasCachedRelease: Boolean): String? =
+    if (hasCachedRelease) null
+    else "rate_limit:" + (resetEpochSec?.takeIf { it > 0 }?.toString() ?: "")
+}
+
 class HubRepository(private val context: Context, val store: HubStore = HubStore(context)) {
   suspend fun refresh(): List<AppUi> =
     withContext(Dispatchers.IO) {
+      var sharedReset =
+        RateLimitGate.sharedReset(
+          store.long("reset_github"),
+          Catalog.apps.map { store.long("reset_${it.id}") },
+        )
       Catalog.apps.map { entry ->
         val installed = installed(entry)
         // Link-only featured apps (no GitHub releases): installed state only.
@@ -18,9 +35,8 @@ class HubRepository(private val context: Context, val store: HubStore = HubStore
         val cachedRaw = store.read(key)
         val cached = runCatching { cachedRaw?.let { GitHubClient.decode(it) } }.getOrNull()
         val etag = store.read("etag_${entry.id}")
-        val reset = store.long("reset_${entry.id}")
         val result =
-          GitHubClient.fetch(entry.repo, GitHubClient.Cached(etag, cached), reset, assetPattern = entry.assetPattern) { new ->
+          GitHubClient.fetch(entry.repo, GitHubClient.Cached(etag, cached), sharedReset, assetPattern = entry.assetPattern) { new ->
             val release = new.release ?: return@fetch
             runCatching {
               kotlinx.coroutines.runBlocking {
@@ -30,8 +46,19 @@ class HubRepository(private val context: Context, val store: HubStore = HubStore
             }
           }
         if (result is ReleaseResult.RateLimited)
-          result.resetEpochSec?.takeIf { it > 0 }?.let { store.writeLong("reset_${entry.id}", it) }
-        if (result is ReleaseResult.Success) store.writeLong("reset_${entry.id}", 0)
+          result.resetEpochSec?.takeIf { it > 0 }?.let {
+            sharedReset = maxOf(sharedReset ?: 0, it)
+            store.writeLong("reset_github", sharedReset!!)
+          }
+        // Clear only after a real network success past the reset time; a cached
+        // success served during the block must keep the gate closed for the rest.
+        if (
+          result is ReleaseResult.Success &&
+            (sharedReset == null || System.currentTimeMillis() / 1000 >= sharedReset!!)
+        ) {
+          sharedReset = null
+          store.writeLong("reset_github", 0)
+        }
         AppUi(
           entry,
           installed?.first,
@@ -43,7 +70,7 @@ class HubRepository(private val context: Context, val store: HubStore = HubStore
               ReleaseResult.NoApkAsset -> "no_apk"
               ReleaseResult.NoCompatibleAsset -> "no_compatible"
               is ReleaseResult.RateLimited ->
-                "rate_limit:" + (result.resetEpochSec?.takeIf { it > 0 }?.toString() ?: "")
+                RateLimitGate.error(result.resetEpochSec, cached != null)
               is ReleaseResult.Network -> "network"
               is ReleaseResult.Http -> "http:${result.code}"
               else -> null

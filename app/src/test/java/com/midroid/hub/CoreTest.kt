@@ -250,6 +250,23 @@ class CoreTest {
   }
 
   @Test
+  fun sharedRateLimitGateBlocksAllAndHidesErrorWithCache() {
+    // One shared reset (latest wins, legacy per-app keys included) for every app.
+    assertEquals(200L, RateLimitGate.sharedReset(100L, listOf(null, 200L, 50L)))
+    assertNull(RateLimitGate.sharedReset(null, listOf(null, 0L)))
+    // While blocked, fetch serves cache or reports the limit without a request.
+    val future = System.currentTimeMillis() / 1000 + 3600
+    val cached = ReleaseInfo("v1", "One", "", "", "", emptyList())
+    val served = GitHubClient.fetch("x/y", GitHubClient.Cached(release = cached), future) {}
+    assertEquals(cached, (served as ReleaseResult.Success).release)
+    val blocked = GitHubClient.fetch("x/y", GitHubClient.Cached(), future) {}
+    assertEquals(future, (blocked as ReleaseResult.RateLimited).resetEpochSec)
+    // Error banner only when there is no cached release to show.
+    assertNull(RateLimitGate.error(future, hasCachedRelease = true))
+    assertEquals("rate_limit:$future", RateLimitGate.error(future, hasCachedRelease = false))
+  }
+
+  @Test
   fun featuredCertificatesMatchOfficialReleases() {
     // Verified with apksigner against each official APK on 2026-12-18.
     val published =
