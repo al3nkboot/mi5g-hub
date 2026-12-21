@@ -1,99 +1,128 @@
+<div align="center">
+
 # Mi5G Manager
 
-تطبيق **Mi5G Manager** يجمع تطبيقات Midroid ويفحص إصدارات GitHub Releases. الواجهة عربية افتراضياً وتدعم الإنجليزية، الهواتف وAndroid TV، والوضعين الفاتح والداكن.
+**كل تطبيقات @midroid5G في مكان واحد — تثبيت وتحديث آمن من المصدر الرسمي**
 
-## لقطات الشاشة
+[![Latest release](https://img.shields.io/github/v/release/al3nkboot/mi5g-hub?label=release&color=2ea44f)](https://github.com/al3nkboot/mi5g-hub/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/al3nkboot/mi5g-hub/total?label=downloads&color=blue)](https://github.com/al3nkboot/mi5g-hub/releases)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+[![Platform](https://img.shields.io/badge/Android-8.0%2B%20%7C%20Android%20TV-brightgreen.svg)](#التحميل)
+[![X](https://img.shields.io/badge/X-%40midroid5G-black.svg)](https://x.com/midroid5G)
 
-![الرئيسية على الهاتف](docs/screenshots/home_phone.png)
+[التحميل](#التحميل) · [الميزات](#الميزات) · [لقطات الشاشة](#لقطات-الشاشة) · [التطبيقات](#تطبيقات-midroid5g) · [تطبيقات مختارة](#تطبيقات-مختارة) · [البناء](#البناء-من-المصدر) · [الدعم](#الدعم) · [English](#english)
 
-![الإعدادات](docs/screenshots/settings_phone.png)
+</div>
 
-![حول التطبيق](docs/screenshots/about_phone.png)
+<div dir="rtl">
 
-![الرئيسية على Android TV](docs/screenshots/home_tv.png)
+## ما هو Mi5G Manager؟
+
+تطبيق أندرويد عربي أولًا يجمع تطبيقات @midroid5G وتطبيقات مفتوحة المصدر مختارة في واجهة واحدة، ويفحص إصداراتها الرسمية على GitHub، وينزّل التحديثات بعد التحقق من بصمة الملف وتوقيع التطبيق قبل التثبيت. يعمل على الهواتف وأجهزة Android TV، بالعربية والإنجليزية، وبالوضعين الفاتح والداكن، ويحدّث نفسه من إصداراته الرسمية.
+
+## التحميل
+
+- أحدث إصدار رسمي: [صفحة الإصدارات](https://github.com/al3nkboot/mi5g-hub/releases/latest) — نزّل ملف APK من قسم Assets وثبّته، وبعدها يتولى التطبيق فحص تحديثاته بنفسه.
+- يتطلب Android 8.0 أو أحدث، ويدعم الهاتف والتلفاز بواجهة ريموت.
+- التطبيق مجاني ومفتوح المصدر، بلا إعلانات وبلا تتبّع وبلا حساب.
 
 ## الميزات
 
-- فحص إصدارات GitHub مع ETag والتعامل مع حدود الطلبات.
-- تنزيل APK بعد اختيار الإصدار، والتحقق من SHA-256 وتوقيع التطبيق قبل التثبيت.
-- فتح التطبيقات المثبتة، وعرض سجل التغييرات.
-- فحص تلقائي دوري عبر WorkManager وإشعارات اختيارية.
-- التطبيق لا يحدّث نفسه؛ مستودع Mi5G Manager خاص، لذا نزّل النسخ الجديدة يدوياً.
+- **فحص إصدارات ذكي:** متابعة إصدارات GitHub الرسمية لكل تطبيق مع التخزين المؤقت واحترام حدود الطلبات، فلا تتوقف الواجهة عند بلوغ الحد.
+- **تثبيت آمن:** التحقق من بصمة SHA-256 ومن شهادة توقيع التطبيق قبل التثبيت، ورفض أي ملف لا يطابق التوقيع المعروف.
+- **تحديث ذاتي:** يظهر Mi5G Manager في كتالوجه نفسه، ويفحص إصداره الأحدث ويتحقق من توقيعه، ولا يثبّت إلا بضغطك زر التحديث.
+- **تعرف على المثبت:** يكتشف النسخ المثبتة على جهازك ويعرض حالتها: محدّثة أو يتوفر لها تحديث.
+- **فحص دوري وإشعارات اختيارية:** تنبيه عند صدور تحديث، ويمكن إيقافه من الإعدادات.
+- **سجل التغييرات:** عرض ملاحظات كل إصدار قبل التحديث.
+- **عربي وإنجليزي:** واجهة عربية افتراضيًا باتجاه RTL كامل، مع إمكانية التبديل للإنجليزية.
+- **هاتف وتلفاز:** تخطيط يتكيف مع الشاشة وتركيز ريموت واضح على Android TV.
 
-## التطبيقات
+## لقطات الشاشة
 
-| التطبيق | الحزمة | المستودع |
+| الرئيسية | الإعدادات | حول التطبيق |
 | --- | --- | --- |
-| Mi5G Manager | `com.midroid.hub` | [mi5g-hub](https://github.com/al3nkboot/mi5g-hub) |
-| Mi5G TV | `com.midroid.mi5gtv` | [mi5g-tv](https://github.com/al3nkboot/mi5g-tv) |
-| Mi5G DL | `com.midroid.mi5gdl` | [mi5g-dl](https://github.com/al3nkboot/mi5g-dl) |
-| Mi5G Check | `com.midroid.mi5gcheck` | [mi5g-check](https://github.com/al3nkboot/mi5g-check) |
-| مصاريفي | `com.midroid.masarifi` | [masarifi](https://github.com/al3nkboot/masarifi) |
-| مواقيتي | `com.midroid.prayertimes` | [Mi5G-prayer-2.0](https://github.com/al3nkboot/Mi5G-prayer-2.0) |
-| عالم الكتب | `com.midroid5g.booksworld` | [books-world](https://github.com/al3nkboot/books-world) |
-| Mi5G Debloat | `com.midroid.debloat` | [mi5g-debloat](https://github.com/al3nkboot/mi5g-debloat) |
-| مواقيتي TV | `com.midroid.mawaqititv` | [mawaqiti-tv](https://github.com/al3nkboot/mawaqiti-tv) |
-| Mi5G Drive | `com.midroid.mi5gdrive` | [mi5g-drive](https://github.com/al3nkboot/mi5g-drive) |
-| AgentOne | `com.midroid.agentone` | [agentone-android](https://github.com/al3nkboot/agentone-android) |
-| BitChord Mi5G Lite | `com.music.bitchord.mi5g` | [BitChord-Mi5G](https://github.com/al3nkboot/BitChord-Mi5G) |
+| ![الرئيسية على الهاتف](docs/screenshots/home_phone.png) | ![الإعدادات](docs/screenshots/settings_phone.png) | ![حول التطبيق](docs/screenshots/about_phone.png) |
 
-## تطبيقات مميزة
+![الرئيسية على Android TV](docs/screenshots/home_tv.png)
 
-قسم مستقل لتطبيقات خارجية مفتوحة المصدر من اختيار @midroid5G، مع تعليمات استخدام عربية وإنجليزية داخل التطبيق. التثبيت والتحديث من إصدارات مطوّريها الرسمية على GitHub مع التحقق من بصمة التوقيع، عدا Stremio فبطاقته رابط لصفحته الرسمية لعدم نشره إصدارات GitHub. هذه التطبيقات لا تقدّم محتوى؛ المستخدم مسؤول عن مصادره.
+## تطبيقات @midroid5G
 
-- ترفيه وبث: SmartTube، Nuvio، Nuvio TV، Stremio، CloudStream، Stremio Origin، Stream Goat
-- أدوات وأمان: LocalSend، Aegis Authenticator، KeePassDX، Breezy Weather، HeliBoard، Hail، Shizuku
+| التطبيق | الوصف | المستودع |
+| --- | --- | --- |
+| Mi5G Manager | مدير التطبيقات والتحديثات هذا | [mi5g-hub](https://github.com/al3nkboot/mi5g-hub) |
+| Mi5G TV | إعداد وتنظيف والتحكم بأجهزة Android TV عبر ADB | [mi5g-tv](https://github.com/al3nkboot/mi5g-tv) |
+| Mi5G DL | تنزيل الفيديوهات والملفات | [mi5g-dl](https://github.com/al3nkboot/mi5g-dl) |
+| Mi5G Check | فحص معلومات عتاد الجهاز | [mi5g-check](https://github.com/al3nkboot/mi5g-check) |
+| مصاريفي | تتبع المصروفات | [masarifi](https://github.com/al3nkboot/masarifi) |
+| مواقيتي | مواقيت الصلاة بدون إنترنت | [Mi5G-prayer-2.0](https://github.com/al3nkboot/Mi5G-prayer-2.0) |
+| عالم الكتب | دفتر قراءة عربي محلي | [books-world](https://github.com/al3nkboot/books-world) |
+| Mi5G Debloat | إزالة التطبيقات الزائدة بدون روت | [mi5g-debloat](https://github.com/al3nkboot/mi5g-debloat) |
+| مواقيتي TV | مواقيت الصلاة لشاشات التلفاز والمساجد | [mawaqiti-tv](https://github.com/al3nkboot/mawaqiti-tv) |
+| Mi5G Drive | واجهة سيارة عربية لشاشات الأندرويد | [mi5g-drive](https://github.com/al3nkboot/mi5g-drive) |
+| AgentOne | عميل محادثة لواجهات متوافقة مع OpenAI | [agentone-android](https://github.com/al3nkboot/agentone-android) |
+| BitChord Mi5G Lite | مشغّل موسيقى خفيف بالعربية | [BitChord-Mi5G](https://github.com/al3nkboot/BitChord-Mi5G) |
 
-## البناء
+## تطبيقات مختارة
 
-يتطلب JDK 21 لتشغيل Gradle وAndroid SDK 35 (يُبنى الكود على Java 17). شغّل `./gradlew --no-daemon assembleRelease`.
-للتوقيع، عيّن `MI5G_HUB_SIGNING` إلى ملف خصائص خارجي يحوي `storeFile`, `storePassword`, `keyAlias`, `keyPassword`. المسار الافتراضي `/workspace/apps/mi5g-hub-release-keystore/signing.properties`. لا تضع ملف التوقيع أو المفتاح في المستودع. عند غيابه يُبنى APK غير موقّع.
+قسم مستقل داخل التطبيق لتطبيقات خارجية مفتوحة المصدر من اختيار @midroid5G، مع دليل استخدام عربي وإنجليزي لكل تطبيق. التثبيت والتحديث من إصدارات مطوّريها الرسمية مع التحقق من بصمة التوقيع، عدا التطبيقات التي لا تنشر إصدارات GitHub فبطاقتها رابط لصفحتها الرسمية. هذه التطبيقات لا تقدّم محتوى؛ المستخدم مسؤول عن مصادره المشروعة.
 
-## الروابط والخصوصية
+- **ترفيه وبث:** SmartTube، Nuvio، Nuvio TV، Stremio، CloudStream، Stremio Origin، Stream Goat
+- **أدوات وأمان:** LocalSend، Aegis Authenticator، KeePassDX، Breezy Weather، HeliBoard، Hail، Shizuku، Aurora Store، Orion Store، Morphe
 
-- PayPal: https://paypal.me/Midroid5G
-- X: [@midroid5G](https://x.com/midroid5G)
-- [سياسة الخصوصية](docs/privacy-policy.md)
+ملحوظة شفافية: فحص المتتبعات وجد في Orion Store متعقبَي إعلان، وهو مذكور صراحة في دليله داخل التطبيق.
+
+## الخصوصية
+
+لا حسابات ولا إعلانات ولا تتبّع. يتصل التطبيق بـ GitHub فقط لفحص الإصدارات وتنزيلها. التفاصيل في [سياسة الخصوصية](docs/privacy-policy.md).
+
+## البناء من المصدر
+
+يتطلب JDK 21 لتشغيل Gradle وAndroid SDK 35، ويُبنى الكود على Java 17:
+
+```bash
+./gradlew --no-daemon assembleRelease
+```
+
+للتوقيع، عيّن متغير البيئة `MI5G_HUB_SIGNING` إلى ملف خصائص خارج المستودع يحوي `storeFile` و`storePassword` و`keyAlias` و`keyPassword`. لا تضع ملف التوقيع أو المفتاح في المستودع أبدًا. عند غيابه يُبنى APK غير موقّع.
+
+## الدعم
+
+إن أفادك التطبيق، يمكنك دعمه عبر [PayPal](https://paypal.me/Midroid5G)، ومتابعة الجديد على [@midroid5G](https://x.com/midroid5G). البلاغات والاقتراحات مرحب بها في [قضايا المستودع](https://github.com/al3nkboot/mi5g-hub/issues).
+
+## الترخيص
+
+MIT — انظر [LICENSE](LICENSE).
+
+</div>
 
 ---
 
-# Mi5G Manager
+## English
 
-A bilingual Android app for checking GitHub releases for Midroid apps.
+**Mi5G Manager** is an Arabic-first Android app that gathers all @midroid5G apps plus a curated selection of open-source apps in one place. It checks their official GitHub releases and installs updates only after verifying the file hash and the app's signing certificate. It runs on phones and Android TV, in Arabic (full RTL) and English, light and dark themes, and updates itself from its own official releases.
 
-## Screenshots
+### Download
 
-![Home on phone](docs/screenshots/home_phone.png)
+Get the latest APK from the [releases page](https://github.com/al3nkboot/mi5g-hub/releases/latest) (Assets section). Requires Android 8.0+. Free and open source, no ads, no tracking, no account.
 
-![Settings](docs/screenshots/settings_phone.png)
+### Features
 
-![About](docs/screenshots/about_phone.png)
+- Smart release checking against official GitHub releases, with caching and rate-limit handling.
+- Safe installs: SHA-256 and signing-certificate verification before installing; mismatched signatures are refused.
+- Self-update from its own catalog entry, installed only when you tap Update.
+- Detects installed copies and shows whether each is up to date.
+- Optional periodic checks and update notifications, changelog before updating.
+- Phone and TV layouts with clear remote focus on Android TV.
 
-![Home on Android TV](docs/screenshots/home_tv.png) It supports phones and Android TV, light and dark themes, release caching, APK downloads with SHA-256 and signing-certificate verification, periodic update checks, and optional notifications.
+### Featured apps
 
-Mi5G Manager updates itself from its public GitHub releases: it appears in its own catalog, checks the latest release, verifies the signing certificate, and installs only when you tap Update.
+A separate in-app section of external open-source apps picked by @midroid5G, each with an Arabic and English how-to guide. Installs and updates come from their developers' official releases with signing-certificate verification, except apps that publish no GitHub releases, whose cards link to their official pages. These apps provide no content; users are responsible for their own legitimate sources.
 
-| App | Package | Repository |
-| --- | --- | --- |
-| Mi5G TV | `com.midroid.mi5gtv` | [mi5g-tv](https://github.com/al3nkboot/mi5g-tv) |
-| Mi5G DL | `com.midroid.mi5gdl` | [mi5g-dl](https://github.com/al3nkboot/mi5g-dl) |
-| Mi5G Check | `com.midroid.mi5gcheck` | [mi5g-check](https://github.com/al3nkboot/mi5g-check) |
-| مصاريفي | `com.midroid.masarifi` | [masarifi](https://github.com/al3nkboot/masarifi) |
-| مواقيتي | `com.midroid.prayertimes` | [Mi5G-prayer-2.0](https://github.com/al3nkboot/Mi5G-prayer-2.0) |
-| عالم الكتب | `com.midroid5g.booksworld` | [books-world](https://github.com/al3nkboot/books-world) |
-| Mi5G Debloat | `com.midroid.debloat` | [mi5g-debloat](https://github.com/al3nkboot/mi5g-debloat) |
-| مواقيتي TV | `com.midroid.mawaqititv` | [mawaqiti-tv](https://github.com/al3nkboot/mawaqiti-tv) |
-| Mi5G Drive | `com.midroid.mi5gdrive` | [mi5g-drive](https://github.com/al3nkboot/mi5g-drive) |
-| AgentOne | `com.midroid.agentone` | [agentone-android](https://github.com/al3nkboot/agentone-android) |
-| BitChord Mi5G Lite | `com.music.bitchord.mi5g` | [BitChord-Mi5G](https://github.com/al3nkboot/BitChord-Mi5G) |
+- **Entertainment & streaming:** SmartTube, Nuvio, Nuvio TV, Stremio, CloudStream, Stremio Origin, Stream Goat
+- **Tools & security:** LocalSend, Aegis Authenticator, KeePassDX, Breezy Weather, HeliBoard, Hail, Shizuku, Aurora Store, Orion Store, Morphe
 
-## Featured apps
+Transparency note: a tracker scan found two ad trackers in Orion Store, disclosed plainly in its in-app guide.
 
-A separate section of external open-source apps picked by @midroid5G, with Arabic and English how-to guides inside the app. Installs and updates come from their developers' official GitHub releases with signing-certificate verification, except Stremio, whose card links to its official page because it publishes no GitHub releases. These apps provide no content; users are responsible for their own sources.
+### Privacy, build, support
 
-- Entertainment & streaming: SmartTube, Nuvio, Nuvio TV, Stremio, CloudStream, Stremio Origin, Stream Goat
-- Tools & security: LocalSend, Aegis Authenticator, KeePassDX, Breezy Weather, HeliBoard, Hail, Shizuku
-
-Build with JDK 21 and Android SDK 35 using `./gradlew --no-daemon assembleRelease`. Set `MI5G_HUB_SIGNING` to an external properties file containing `storeFile`, `storePassword`, `keyAlias`, and `keyPassword`; default path: `/workspace/apps/mi5g-hub-release-keystore/signing.properties`. Never commit signing credentials. Missing signing properties produce an unsigned release APK.
-
-Support: [PayPal](https://paypal.me/Midroid5G) · [@midroid5G](https://x.com/midroid5G) · [Privacy policy](docs/privacy-policy.md).
+No accounts, ads, or tracking; the app talks to GitHub only to check and download releases — see the [privacy policy](docs/privacy-policy.md). Build with JDK 21 and Android SDK 35: `./gradlew --no-daemon assembleRelease` (set `MI5G_HUB_SIGNING` to an external signing-properties file; never commit signing material). Support via [PayPal](https://paypal.me/Midroid5G), follow [@midroid5G](https://x.com/midroid5G), and report issues in this repository. Licensed under [MIT](LICENSE).
