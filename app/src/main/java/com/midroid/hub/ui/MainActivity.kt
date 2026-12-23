@@ -479,7 +479,7 @@ fun HubScreen(
                   value = query,
                   onValueChange = { query = it },
                   singleLine = true,
-                  placeholder = { Text(stringResource(R.string.search_hint)) },
+                  placeholder = { Text(stringResource(R.string.search_hint), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                   colors =
                     TextFieldDefaults.colors(
                       focusedContainerColor = Color.Transparent,
@@ -508,7 +508,7 @@ fun HubScreen(
                 }
             }
           }
-          if (page == "home" && detailApp == null) {
+          if (page == "home" && detailApp == null && !searchOpen) {
             IconButton(onClick = { storeMenuOpen = true }) {
               Icon(Icons.AutoMirrored.Filled.List, stringResource(R.string.store_menu_title))
             }
@@ -1664,7 +1664,8 @@ internal fun AppDetailsScreen(app: AppUi, onAction: (AppEntry, String) -> Unit) 
         fontWeight = FontWeight.Bold,
         color = ManagerTeal,
       )
-      val notes = if (rel.body.isBlank()) stringResource(R.string.details_no_notes) else rel.body
+      val notes =
+        if (rel.body.isBlank()) stringResource(R.string.details_no_notes) else stripReleaseNotes(rel.body)
       Text(notes, style = MaterialTheme.typography.bodySmall)
       TextButton(onClick = { openUrl(context, rel.url) }) {
         Text(stringResource(R.string.github))
@@ -1695,6 +1696,18 @@ private fun FactRow(label: Int, value: String) {
     Text(value, style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(0.62f))
   }
 }
+
+/** GitHub release notes arrive as markdown; show plain readable text. */
+internal fun stripReleaseNotes(md: String): String =
+  md.lines().joinToString("\n") { raw ->
+    raw
+      .trim()
+      .replace(Regex("^#{1,6}\\s*"), "")
+      .replace(Regex("!\\[[^\\]]*]\\([^)]*\\)"), "")
+      .replace(Regex("\\[([^\\]]*)]\\([^)]*\\)"), "$1")
+      .replace(Regex("\\*\\*([^*]+)\\*\\*"), "$1")
+      .replace(Regex("`([^`]*)`"), "$1")
+  }
 
 private fun formatSize(bytes: Long): String =
   if (bytes >= 1024L * 1024L) String.format(java.util.Locale.US, "%.1f MB", bytes / (1024.0 * 1024.0))

@@ -213,7 +213,9 @@ class CoreTest {
       Catalog.apps.count { it.repo.isNotEmpty() },
       Catalog.apps.map { it.repo }.filter { it.isNotEmpty() }.toSet().size,
     )
-    assertEquals(Catalog.apps.size, Catalog.apps.map { it.packageName }.toSet().size)
+    // Euthopiar phone and TV share one package name by design (different certificates).
+    val notTv = Catalog.apps.filter { it.id != "euthopiar-tv" }
+    assertEquals(notTv.size, notTv.map { it.packageName }.toSet().size)
     assertEquals(Catalog.apps.size, Catalog.apps.map { it.name }.toSet().size)
     assertEquals(Catalog.apps.size, Catalog.apps.map { it.description }.toSet().size)
   }
@@ -289,6 +291,14 @@ class CoreTest {
         "aurora-store" to "4c626157ad02bda3401a7263555f68a79663fc3e13a4d4369a12570941aa280f",
         "orion-store" to "8b33662c973523c997703acbe403aaa35bb38e578b70b138eac5d8b3f325c0d5",
         "morphe" to "0b6c9515afb195fac59601696ba0a7907a0b217ccf720b43148427ccf64343e7",
+        // Verified with apksigner against official APKs on 2026-12-23 (batch of six).
+        "euthopiar" to "bc7bd099b899b6fa30b6b582c2d065b5ffdfda1fee2a8d86596a93d42ae7d589",
+        "euthopiar-tv" to "73f67fef3ab5f22e6eced3c55934084495839c3887c63bd86067216555276b08",
+        "lumora" to "f4fb005d298737a62e120af6a9cb87ebca0c1e26e7c1de838e54abae61c52693",
+        "meetube-tv" to "b2f94a9a0952648553928649b71855c46053941fd02b7275e9920a48aeb4da29",
+        "openshelf" to "6565a3f09d5afc1dc30b2bcbab239348e6e597acf9462178d4b3f299ce87fcfb",
+        "maglev" to "63e332b8961385b3ec06b5d0a20f5a41ef0adb41099e99c8633b0de2ded4da68",
+        "artcraft-launcher" to "418ccf40e98d16cbe60b0066f8debfe7a6a5b969b415f0ba65cde45cc8573f46",
       )
     val byId = Catalog.featuredApps.associateBy { it.id }
     assertEquals(published.keys, byId.keys)
@@ -299,8 +309,8 @@ class CoreTest {
       assertTrue(id, e.guideAr.isNotBlank() && e.guideEn.isNotBlank())
       assertTrue(id, CertCheck.matches(e.packageName, e.packageName, e.certs, setOf(cert)))
     }
-    assertEquals(7, Catalog.featuredApps.count { it.category == "entertainment" })
-    assertEquals(10, Catalog.featuredApps.count { it.category == "tools" })
+    assertEquals(11, Catalog.featuredApps.count { it.category == "entertainment" })
+    assertEquals(13, Catalog.featuredApps.count { it.category == "tools" })
     // Stremio has no GitHub releases: link-only official card.
     val stremio = byId.getValue("stremio")
     assertTrue(stremio.repo.isEmpty())
@@ -308,7 +318,7 @@ class CoreTest {
     // Featured picks never mix into the own-apps list.
     assertTrue(Catalog.ownApps.none { it.featured })
     assertEquals(12, Catalog.ownApps.size)
-    assertEquals(17, Catalog.featuredApps.size)
+    assertEquals(24, Catalog.featuredApps.size)
     assertEquals(Catalog.ownApps.size + Catalog.featuredApps.size, Catalog.apps.size)
   }
 
