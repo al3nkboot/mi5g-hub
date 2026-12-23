@@ -13,6 +13,8 @@ data class AppEntry(
   /** "entertainment" or "tools" for featured apps. */
   val category: String = "",
   val developer: String = "",
+  /** SPDX-style license id when verified from the project source; blank if unknown. */
+  val license: String = "",
   /** Regex an APK asset name must match (flavor/architecture pinning). */
   val assetPattern: String? = null,
   /** Official download page for apps with no GitHub releases (link-only card). */

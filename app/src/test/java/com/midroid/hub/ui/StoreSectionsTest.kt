@@ -1,0 +1,51 @@
+package com.midroid.hub.ui
+
+import com.midroid.hub.data.AppEntry
+import com.midroid.hub.data.AppUi
+import com.midroid.hub.data.ReleaseInfo
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class StoreSectionsTest {
+  private fun app(id: String, featured: Boolean = false, category: String = "", fav: Boolean = false, published: String? = null) =
+    AppUi(
+      AppEntry(id, "o/$id", "pkg.$id", emptyList(), id, "", featured, category),
+      release = published?.let { ReleaseInfo("v1", "v1", "", "", it, emptyList()) },
+      favorite = fav,
+    )
+
+  private val apps =
+    listOf(
+      app("own-a", fav = true, published = "2026-12-01T00:00:00Z"),
+      app("own-b", published = "2026-12-20T00:00:00Z"),
+      app("fun", featured = true, category = "entertainment"),
+      app("tool", featured = true, category = "tools"),
+    )
+
+  @Test
+  fun allShowsDiscoveryShelvesRecentFirst() {
+    val sections = storeSections(apps, StoreCategory.All, searching = false)
+    assertEquals(
+      listOf(StoreShelf.Recent, StoreShelf.Picks, StoreShelf.Favorites),
+      sections.map { it.shelf },
+    )
+    assertEquals(listOf("own-b", "own-a"), sections[0].apps.map { it.entry.id })
+  }
+
+  @Test
+  fun categoryShowsOnlyItsShelf() {
+    val sections = storeSections(apps, StoreCategory.Tools, searching = false)
+    assertEquals(listOf("tool"), sections.single().apps.map { it.entry.id })
+  }
+
+  @Test
+  fun searchingGroupsWholeCatalogAndEmptyStaysEmpty() {
+    val sections = storeSections(apps, StoreCategory.All, searching = true)
+    assertEquals(
+      listOf(StoreShelf.Own, StoreShelf.Entertainment, StoreShelf.Tools),
+      sections.map { it.shelf },
+    )
+    assertTrue(storeSections(emptyList(), StoreCategory.Favorites, searching = false).isEmpty())
+  }
+}

@@ -366,10 +366,13 @@ fun HubScreen(
   var filter by remember { mutableStateOf(AppFilter.All) }
   var sort by remember { mutableStateOf(AppSort.Name) }
   var filterMenu by remember { mutableStateOf(false) }
+  var detailId by remember { mutableStateOf<String?>(null) }
+  val detailApp = detailId?.let { id -> state.apps.firstOrNull { it.entry.id == id } }
 
-  // System Back returns to the home list (and closes search) instead of leaving the app.
-  BackHandler(enabled = page != "home" || searchOpen) {
-    if (page != "home") page = "home"
+  // System Back closes the details page first, then returns to the home list (and closes search).
+  BackHandler(enabled = detailApp != null || page != "home" || searchOpen) {
+    if (detailApp != null) detailId = null
+    else if (page != "home") page = "home"
     else {
       searchOpen = false
       query = ""
@@ -386,7 +389,11 @@ fun HubScreen(
           Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 4.dp, vertical = 6.dp),
           verticalAlignment = Alignment.CenterVertically,
         ) {
-          if (page != "home")
+          if (detailApp != null)
+            IconButton(onClick = { detailId = null }) {
+              Icon(Icons.AutoMirrored.Filled.ArrowBack, null)
+            }
+          else if (page != "home")
             IconButton(onClick = { page = "home" }) {
               Icon(Icons.AutoMirrored.Filled.ArrowBack, null)
             }
@@ -401,6 +408,13 @@ fun HubScreen(
             }
           Box(Modifier.weight(1f).padding(horizontal = 8.dp)) {
             when {
+              detailApp != null ->
+                Text(
+                  detailApp.entry.name,
+                  maxLines = 1,
+                  overflow = TextOverflow.Ellipsis,
+                  style = MaterialTheme.typography.titleLarge,
+                )
               page != "home" ->
                 Text(
                   when (page) {
@@ -446,7 +460,7 @@ fun HubScreen(
                 }
             }
           }
-          if (page == "home") {
+          if (page == "home" && detailApp == null) {
             if (!searchOpen)
               IconButton(onClick = { searchOpen = true }) {
                 Icon(Icons.Default.Search, stringResource(R.string.search))
@@ -524,7 +538,8 @@ fun HubScreen(
             .padding(10.dp),
         )
       }
-      when (page) {
+      if (detailApp != null) AppDetailsScreen(detailApp, onAction)
+      else when (page) {
         "settings" ->
           SettingsScreen(
             state,
@@ -547,6 +562,7 @@ fun HubScreen(
             filter = filter,
             sort = sort,
             onUpdateAll = onUpdateAll,
+            onDetails = { detailId = it.id },
           )
       }
     }
@@ -605,6 +621,7 @@ fun HomeScreen(
   filter: AppFilter = AppFilter.All,
   sort: AppSort = AppSort.Name,
   onUpdateAll: () -> Unit = {},
+  onDetails: (AppEntry) -> Unit = {},
 ) {
   val context = LocalContext.current
   val cols = if (LocalConfiguration.current.screenWidthDp >= 840) 2 else 1
@@ -650,24 +667,18 @@ fun HomeScreen(
         )
     }
 
-  // Two tabs: own apps first (right in RTL), selected picks second.
-  // Searching looks across both tabs, with section headers on the results.
-  var tab by remember { mutableStateOf(0) }
+  // Play-style storefront: hero + category chips + discovery shelves.
+  // Searching looks across the whole catalog, grouped by section.
+  var category by remember { mutableStateOf(StoreCategory.All) }
   Column(Modifier.fillMaxSize()) {
-    TabRow(
-      selectedTabIndex = tab,
-      containerColor = MaterialTheme.colorScheme.surface,
-    ) {
-      Tab(
-        selected = tab == 0,
-        onClick = { tab = 0 },
-        text = { Text(stringResource(R.string.tab_my_apps)) },
-      )
-      Tab(
-        selected = tab == 1,
-        onClick = { tab = 1 },
-        text = { Text(stringResource(R.string.tab_selected_apps)) },
-      )
+    if (query.isBlank()) {
+      Column(
+        Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+      ) {
+        StoreHero(state.apps.size)
+        StoreCategoryChips(category) { category = it }
+      }
     }
   LazyVerticalGrid(
     columns = GridCells.Fixed(cols),
@@ -681,39 +692,23 @@ fun HomeScreen(
         UpdatesBanner(count = updateCount, onUpdateAll = onUpdateAll)
       }
     }
-    val own = filtered.filter { !it.entry.featured }
-    val entertainment =
-      filtered.filter { it.entry.featured && it.entry.category == "entertainment" }
-    val tools = filtered.filter { it.entry.featured && it.entry.category == "tools" }
-    val sections: List<Pair<Int?, List<AppUi>>> =
-      when {
-        query.isNotBlank() ->
-          listOf(
-            R.string.section_own to own,
-            R.string.section_entertainment to entertainment,
-            R.string.section_tools to tools,
-          )
-        tab == 0 -> listOf(null to own)
-        else ->
-          listOf(
-            R.string.section_entertainment to entertainment,
-            R.string.section_tools to tools,
-          )
-      }
+    val sections = storeSections(filtered, category, query.isNotBlank())
+    if (sections.isEmpty()) {
+      item(span = { GridItemSpan(cols) }, key = "store-empty") { StoreEmptyState() }
+    }
     var cardIndex = 0
-    sections.forEach { (titleRes, sectionApps) ->
-      if (sectionApps.isEmpty()) return@forEach
-      if (titleRes != null)
-        item(span = { GridItemSpan(cols) }, key = "section-$titleRes") {
-          Text(
-            stringResource(titleRes),
+    sections.forEach { section ->
+      val sectionApps = section.apps
+      item(span = { GridItemSpan(cols) }, key = "shelf-${section.shelf}") {
+        Text(
+          storeShelfTitle(section.shelf),
           style = MaterialTheme.typography.titleMedium,
           fontWeight = FontWeight.Bold,
           color = ManagerTeal,
-            modifier = Modifier.padding(top = 6.dp),
-          )
-        }
-      itemsIndexed(sectionApps, key = { _, it -> it.entry.id }) { _, app ->
+          modifier = Modifier.padding(top = 6.dp),
+        )
+      }
+      itemsIndexed(sectionApps, key = { _, it -> "${section.shelf}-${it.entry.id}" }) { _, app ->
         val index = cardIndex++
         val requester = remember { FocusRequester() }
         LaunchedEffect(isTv, index) {
@@ -729,10 +724,11 @@ fun HomeScreen(
           },
           onAction = onAction,
           focusRequester = requester,
+          onDetails = { onDetails(app.entry) },
         )
       }
     }
-    if (tab == 1 && query.isBlank()) {
+    if (query.isBlank() && category in setOf(StoreCategory.All, StoreCategory.Entertainment)) {
       item(span = { GridItemSpan(cols) }, key = "downloader-codes") { DownloaderCodes() }
     }
   }
@@ -854,6 +850,7 @@ private fun ManagerAppCard(
   onGuideExpand: () -> Unit = {},
   onAction: (AppEntry, String) -> Unit,
   focusRequester: FocusRequester,
+  onDetails: () -> Unit = {},
 ) {
   val context = LocalContext.current
   var focused by remember { mutableStateOf(false) }
@@ -991,6 +988,7 @@ private fun ManagerAppCard(
             fontWeight = FontWeight.Bold,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.clickable(onClick = onDetails),
           )
           Text(
             stringResource(
@@ -1371,3 +1369,216 @@ private fun installStatus(status: String): String =
     "storage" -> stringResource(R.string.install_storage)
     else -> stringResource(R.string.install_failed, status.substringAfter(":", ""))
   }
+
+/** Full details page for one app: facts, actions, release notes and the guide. */
+@Composable
+internal fun AppDetailsScreen(app: AppUi, onAction: (AppEntry, String) -> Unit) {
+  val context = LocalContext.current
+  val entry = app.entry
+  val rel = app.release
+  val asset =
+    remember(rel, entry.assetPattern) {
+      rel?.let { AssetSelector.select(it.assets, Build.SUPPORTED_ABIS.toList(), entry.assetPattern) }
+    }
+  val installedIcon =
+    remember(entry.packageName, app.installedVersion) {
+      runCatching { context.packageManager.getApplicationIcon(entry.packageName) }.getOrNull()
+    }
+  val guide =
+    if (LocalConfiguration.current.locales[0].language == "en") entry.guideEn else entry.guideAr
+  val action = UpdateDecision.decide(app.installedVersion, rel?.tag.orEmpty(), !app.signatureMismatch)
+  val primaryEnabled = !app.busy && !app.signatureMismatch
+  val ownPackage = entry.packageName == context.packageName
+
+  Column(
+    Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
+    verticalArrangement = Arrangement.spacedBy(12.dp),
+  ) {
+    Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.Top) {
+      AppIcon(installedIcon, R.drawable.ic_app_generic)
+      Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(entry.name, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+        if (entry.description.isNotBlank())
+          Text(entry.description, style = MaterialTheme.typography.bodyMedium, color = ManagerMuted)
+      }
+    }
+
+    OutlinedButton(onClick = { onAction(entry, "favorite") }, modifier = Modifier.fillMaxWidth()) {
+      Icon(
+        Icons.Filled.Star,
+        contentDescription = null,
+        tint = if (app.favorite) ManagerAmber else ManagerMuted,
+      )
+      Spacer(Modifier.width(8.dp))
+      Text(
+        stringResource(
+          if (app.favorite) R.string.details_unfavorite else R.string.details_favorite
+        )
+      )
+    }
+
+    if (app.signatureMismatch) {
+      Surface(shape = RoundedCornerShape(8.dp), color = MaterialTheme.colorScheme.errorContainer) {
+        Text(
+          stringResource(R.string.signature_warning),
+          Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+          color = MaterialTheme.colorScheme.onErrorContainer,
+          style = MaterialTheme.typography.labelMedium,
+        )
+      }
+    } else if (app.error != null) {
+      Surface(shape = RoundedCornerShape(8.dp), color = MaterialTheme.colorScheme.errorContainer) {
+        Text(
+          errorText(app.error),
+          Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+          color = MaterialTheme.colorScheme.onErrorContainer,
+          style = MaterialTheme.typography.labelMedium,
+        )
+      }
+    }
+
+    if (app.busy) {
+      if (app.progress == null) LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+      else
+        LinearProgressIndicator(
+          progress = { app.progress / 100f },
+          modifier = Modifier.fillMaxWidth(),
+        )
+      Text(
+        if (app.progress == null || app.progress >= 100) stringResource(R.string.verifying)
+        else stringResource(R.string.downloading_pct, app.progress),
+        style = MaterialTheme.typography.bodySmall,
+      )
+      TextButton(onClick = { onAction(entry, "cancel") }) {
+        Text(stringResource(R.string.download_cancel))
+      }
+    }
+
+    if (entry.officialUrl != null && rel == null) {
+      Button(
+        onClick = { openUrl(context, entry.officialUrl) },
+        modifier = Modifier.fillMaxWidth(),
+        colors = ButtonDefaults.buttonColors(containerColor = ManagerBlue, contentColor = Color.White),
+      ) {
+        Text(stringResource(R.string.official_source))
+      }
+      if (app.installedVersion != null)
+        OutlinedButton(onClick = { onAction(entry, "open") }, modifier = Modifier.fillMaxWidth()) {
+          Text(stringResource(R.string.open))
+        }
+    } else
+      when (action) {
+        UpdateAction.UpToDate ->
+          Button(
+            onClick = { onAction(entry, "open") },
+            enabled = app.installedVersion != null,
+            modifier = Modifier.fillMaxWidth(),
+            colors =
+              ButtonDefaults.buttonColors(containerColor = ManagerGreen, contentColor = Color.Black),
+          ) {
+            Text(stringResource(R.string.open))
+          }
+        UpdateAction.Update ->
+          Button(
+            onClick = { onAction(entry, "update") },
+            enabled = primaryEnabled && rel != null,
+            modifier = Modifier.fillMaxWidth(),
+            colors = ButtonDefaults.buttonColors(containerColor = ManagerBlue, contentColor = Color.White),
+          ) {
+            Text(stringResource(R.string.update))
+          }
+        UpdateAction.Install ->
+          Button(
+            onClick = { onAction(entry, "install") },
+            enabled = primaryEnabled && rel != null,
+            modifier = Modifier.fillMaxWidth(),
+            colors = ButtonDefaults.buttonColors(containerColor = ManagerBlue, contentColor = Color.White),
+          ) {
+            Text(stringResource(R.string.install))
+          }
+        UpdateAction.SignatureMismatch ->
+          Button(
+            onClick = { onAction(entry, "uninstall") },
+            modifier = Modifier.fillMaxWidth(),
+            colors = ButtonDefaults.buttonColors(containerColor = ManagerRed, contentColor = Color.White),
+          ) {
+            Text(stringResource(R.string.uninstall))
+          }
+      }
+
+    if (app.installedVersion != null && !ownPackage && action != UpdateAction.SignatureMismatch)
+      OutlinedButton(onClick = { onAction(entry, "uninstall") }, modifier = Modifier.fillMaxWidth()) {
+        Text(stringResource(R.string.uninstall), color = ManagerRed)
+      }
+
+    Surface(shape = RoundedCornerShape(14.dp), color = ManagerCard, modifier = Modifier.fillMaxWidth()) {
+      Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        FactRow(R.string.details_version, rel?.tag ?: "—")
+        FactRow(
+          R.string.details_installed,
+          app.installedVersion ?: stringResource(R.string.not_installed),
+        )
+        asset?.takeIf { it.size > 0 }?.let { FactRow(R.string.details_size, formatSize(it.size)) }
+        rel?.publishedAt?.takeIf { it.isNotBlank() }?.let {
+          FactRow(R.string.details_updated, it.take(10))
+        }
+        if (entry.developer.isNotBlank()) FactRow(R.string.details_developer, entry.developer)
+        if (entry.license.isNotBlank()) FactRow(R.string.details_license, entry.license)
+        FactRow(R.string.details_package, entry.packageName)
+      }
+    }
+
+    Text(
+      stringResource(R.string.details_screenshots),
+      style = MaterialTheme.typography.titleMedium,
+      fontWeight = FontWeight.Bold,
+      color = ManagerTeal,
+    )
+    Text(
+      stringResource(R.string.details_no_screenshots),
+      style = MaterialTheme.typography.bodySmall,
+      color = ManagerMuted,
+    )
+
+    if (rel != null) {
+      Text(
+        stringResource(R.string.details_release_notes),
+        style = MaterialTheme.typography.titleMedium,
+        fontWeight = FontWeight.Bold,
+        color = ManagerTeal,
+      )
+      val notes = if (rel.body.isBlank()) stringResource(R.string.details_no_notes) else rel.body
+      Text(notes, style = MaterialTheme.typography.bodySmall)
+      TextButton(onClick = { openUrl(context, rel.url) }) {
+        Text(stringResource(R.string.github))
+      }
+    }
+
+    if (entry.featured && guide.isNotBlank()) {
+      Text(
+        stringResource(R.string.guide),
+        style = MaterialTheme.typography.titleMedium,
+        fontWeight = FontWeight.Bold,
+        color = ManagerTeal,
+      )
+      Text(guide, style = MaterialTheme.typography.bodySmall)
+    }
+  }
+}
+
+@Composable
+private fun FactRow(label: Int, value: String) {
+  Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    Text(
+      stringResource(label),
+      style = MaterialTheme.typography.labelMedium,
+      color = ManagerMuted,
+      modifier = Modifier.weight(0.38f),
+    )
+    Text(value, style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(0.62f))
+  }
+}
+
+private fun formatSize(bytes: Long): String =
+  if (bytes >= 1024L * 1024L) String.format(java.util.Locale.US, "%.1f MB", bytes / (1024.0 * 1024.0))
+  else String.format(java.util.Locale.US, "%.0f KB", bytes / 1024.0)

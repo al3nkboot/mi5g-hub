@@ -168,4 +168,23 @@
     <string name="downloader_codes">Downloader codes</string>
     <string name="downloader_instructions">For TV devices: install Downloader by AFTVnews, allow it to install apps in TV settings, enter the code and press Go, and verify the download destination before installing. Vega OS devices do not support Downloader. Tap any code to copy it.</string>
     <string name="code_copied">Code copied</string>
+    <string name="details_version">Version</string>
+    <string name="details_installed">Installed on device</string>
+    <string name="details_size">File size</string>
+    <string name="details_updated">Last updated</string>
+    <string name="details_developer">Developer</string>
+    <string name="details_license">License</string>
+    <string name="details_package">Package name</string>
+    <string name="details_favorite">Save to favorites</string>
+    <string name="details_unfavorite">Remove from favorites</string>
+    <string name="details_screenshots">Screenshots</string>
+    <string name="details_no_screenshots">No screenshots are available for this app</string>
+    <string name="details_release_notes">Release notes</string>
+    <string name="details_no_notes">No release notes</string>
+    <string name="store_hero_title">Mi5G Store</string>
+    <string name="store_hero_subtitle">%1$d selected apps, signature-verified</string>
+    <string name="store_recent">Recently updated</string>
+    <string name="store_picks">Mi5G picks</string>
+    <string name="store_empty_title">No apps here yet</string>
+    <string name="store_empty_subtitle">Try another category, or adjust search and filters.</string>
 </resources>
