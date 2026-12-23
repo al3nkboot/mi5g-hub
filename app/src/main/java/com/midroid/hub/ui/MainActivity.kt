@@ -974,6 +974,16 @@ internal fun appPlaceholderIcon(id: String): Int =
     "heliboard" -> R.drawable.ic_app_heliboard
     "hail" -> R.drawable.ic_app_hail
     "shizuku" -> R.drawable.ic_app_shizuku
+    "euthopiar" -> R.drawable.ic_app_euthopiar
+    "euthopiar-tv" -> R.drawable.ic_app_euthopiar_tv
+    "lumora" -> R.drawable.ic_app_lumora
+    "meetube-tv" -> R.drawable.ic_app_meetube_tv
+    "aurora-store" -> R.drawable.ic_app_aurora_store
+    "orion-store" -> R.drawable.ic_app_orion_store
+    "morphe" -> R.drawable.ic_app_morphe
+    "openshelf" -> R.drawable.ic_app_openshelf
+    "maglev" -> R.drawable.ic_app_maglev
+    "artcraft-launcher" -> R.drawable.ic_app_artcraft_launcher
     else -> R.drawable.ic_app_generic
   }
 
