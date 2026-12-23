@@ -304,6 +304,174 @@ object FeaturedApps {
           Note: the app provides no content or channels; everything shown comes from add-ons you add, and you are responsible for their legality.
           """.trimIndent(),
       ),
+      AppEntry(
+        "euthopiar",
+        "TheARCreactorGUY/Euthopiar",
+        "com.euthopiar",
+        listOf("bc7bd099b899b6fa30b6b582c2d065b5ffdfda1fee2a8d86596a93d42ae7d589"),
+        "Euthopiar",
+        "تتبع أفلام ومسلسلات وأنمي للهاتف · Movie, series and anime tracker for phone",
+        featured = true,
+        category = "entertainment",
+        developer = "TheARCreactorGUY",
+        assetPattern = "^Euthopiar-v[0-9.]+\\.apk$",
+        guideAr =
+          """
+          ما هو: تطبيق هاتف لتتبع الأفلام والمسلسلات والأنمي وتنظيم مكتبتك وتقدم الحلقات، بواجهة عربية RTL، ويدعم إضافات Nuvio وStremio ومزامنة اختيارية بحسابك.
+
+          أول إعداد:
+          1. ثبّته من هنا وافتحه، واختر اللغة العربية من الإعدادات إن لم تظهر تلقائيًا.
+          2. سجّل الدخول إن أردت المزامنة بين أجهزتك، أو تابع دون حساب.
+          3. أضف إضافاتك بنفسك من قسم الإضافات إن احتجتها.
+
+          الاستخدام: ابحث وتابع مكتبتك وتقدمك، واربط نسخة التلفاز بمسح رمز QR أو عنوان IP من داخل التطبيق للتحكم بالريموت وتسليم التشغيل.
+
+          مشاكل شائعة: نسختا الهاتف والتلفاز تحملان اسم الحزمة نفسه بشهادتين مختلفتين، فلا تثبّتهما معًا على جهاز واحد؛ كل نسخة لجهازها. إن توقفت إضافة فحدّثها من داخل التطبيق أو عطّلها.
+
+          تنبيه: التطبيق لا يستضيف محتوى؛ المصادر من إضافات تضيفها أنت، وأنت مسؤول عن مشروعيتها. يصف مطوره المشروع بأنه مفتوح المصدر، ولا ملف ترخيص ظاهر في المستودع عند فحصنا.
+          """.trimIndent(),
+        guideEn =
+          """
+          What it is: a phone app for tracking movies, series and anime, organizing your library and episode progress, with Arabic RTL, Nuvio and Stremio add-on support and optional account sync.
+
+          First setup:
+          1. Install it here, open it, and pick Arabic in Settings if it does not appear automatically.
+          2. Sign in if you want sync across devices, or continue without an account.
+          3. Add your own add-ons from the add-ons section if you need them.
+
+          Use: search, follow your library and progress, and pair the TV version by QR code or IP address inside the app for remote control and playback handoff.
+
+          Common problems: the phone and TV builds share the same package name with different signing certificates, so do not install both on one device; each build is for its own device. If an add-on breaks, update it inside the app or disable it.
+
+          Note: the app hosts no content; sources come from add-ons you add, and you are responsible for their legality. Its developer describes it as open source, with no license file visible in the repository when we checked.
+          """.trimIndent(),
+      ),
+      AppEntry(
+        "euthopiar-tv",
+        "TheARCreactorGUY/EuthopiarTV",
+        "com.euthopiar",
+        listOf("73f67fef3ab5f22e6eced3c55934084495839c3887c63bd86067216555276b08"),
+        "Euthopiar TV",
+        "رفيق Euthopiar لشاشات التلفاز · Euthopiar companion for TV screens",
+        featured = true,
+        category = "entertainment",
+        developer = "TheARCreactorGUY",
+        assetPattern = "^Euthopiar-TV-.*\\.apk$",
+        guideAr =
+          """
+          ما هو: نسخة التلفاز من Euthopiar بواجهة ريموت، تتزامن مع نسخة الهاتف وإضافاتها.
+
+          أول إعداد:
+          1. ثبّتها على التلفاز من هنا وافتحها.
+          2. اربطها بنسخة الهاتف بمسح رمز QR أو إدخال عنوان IP الظاهر على الشاشة، على نفس شبكة الواي فاي.
+          3. سجّل الدخول بحسابك نفسه إن أردت مكتبتك وتقدمك على الشاشة.
+
+          الاستخدام: تصفح بالريموت، واستعمل الهاتف ريموتًا ولوحة مفاتيح، وسلّم التشغيل من الهاتف إلى التلفاز.
+
+          مشاكل شائعة: النسخة ما زالت Beta. نسختا الهاتف والتلفاز تحملان اسم الحزمة نفسه بشهادتين مختلفتين، فلا تثبّتهما معًا على جهاز واحد. إن لم يتم الربط تأكد أن الجهازين على الشبكة نفسها.
+
+          تنبيه: التطبيق لا يستضيف محتوى؛ المصادر من إضافات تضيفها أنت، وأنت مسؤول عن مشروعيتها. يصف مطوره المشروع بأنه مفتوح المصدر، ولا ملف ترخيص ظاهر في المستودع عند فحصنا.
+          """.trimIndent(),
+        guideEn =
+          """
+          What it is: the TV version of Euthopiar with a remote-first interface, syncing with the phone version and its add-ons.
+
+          First setup:
+          1. Install it on the TV here and open it.
+          2. Pair it with the phone version by scanning the QR code or entering the IP address shown on screen, on the same Wi-Fi.
+          3. Sign in with the same account if you want your library and progress on the big screen.
+
+          Use: browse with the remote, use the phone as a remote and keyboard, and hand playback off from phone to TV.
+
+          Common problems: this build is still Beta. The phone and TV builds share the same package name with different signing certificates, so do not install both on one device. If pairing fails, check both devices are on the same network.
+
+          Note: the app hosts no content; sources come from add-ons you add, and you are responsible for their legality. Its developer describes it as open source, with no license file visible in the repository when we checked.
+          """.trimIndent(),
+      ),
+      AppEntry(
+        "lumora",
+        "fahadalijaved/Lumora",
+        "com.fahadali.lumora",
+        listOf("f4fb005d298737a62e120af6a9cb87ebca0c1e26e7c1de838e54abae61c52693"),
+        "Lumora",
+        "مشغّل IPTV وStremio للجوال والتلفاز بمصادر تضيفها أنت · IPTV + Stremio player for phone and TV with user-added sources",
+        featured = true,
+        category = "entertainment",
+        developer = "fahadalijaved",
+        assetPattern = "Lumora-[0-9.]+\\.apk$",
+        guideAr =
+          """
+          ما هو: مشغّل مفتوح المصدر يجمع خدمات الفيديو التي تضيفها أنت في واجهة واحدة تعمل باللمس والريموت: M3U وXtream Codes وStalker Portal وJellyfin وPlex وإضافات Stremio.
+
+          أول إعداد:
+          1. ثبّته من هنا ثم افتحه واختر لغتك.
+          2. أضف قوائمك وخدماتك المشروعة (اشتراك IPTV أو خادم Jellyfin/Plex الخاص بك أو إضافات Stremio المتاحة لك).
+          3. نزّل بيانات القناة EPG داخل التطبيق لترى أسماء البرامج وأوقاتها.
+
+          الاستخدام: الرئيسية تجمع كل مصادرك معًا، والبحث يشغّل مباشرة، ويعمل على الجوال والتلفاز بواجهة D-pad على التلفاز. العرض عبر مشغّل داخلي بترجمة واختيار جودة.
+
+          مشاكل شائعة: قائمة لا تعمل تعني أن رابط قائمتك انتهى أو خادم مزوّدك متوقف؛ جرّب قائمة أخرى. إن لم تعمل الإضافات فحدّثها من قسمها.
+
+          تنبيه: التطبيق لا يقدّم أي قنوات أو محتوى؛ يقرأ ما تضيفه أنت فقط، وأنت مسؤول عن مشروعية اشتراكاتك ومصادرك.
+          """.trimIndent(),
+        guideEn =
+          """
+          What it is: an open-source player that unifies video services you add yourself in one touch and remote-friendly UI: M3U, Xtream Codes, Stalker Portal, Jellyfin, Plex and Stremio add-ons.
+
+          First setup:
+          1. Install it here, open it, and pick your language.
+          2. Add your own legitimate services (an IPTV subscription, your own Jellyfin/Plex server, or Stremio add-ons you have access to).
+          3. Fetch EPG data inside the app to see programme names and times.
+
+          Use: Home merges all your sources, search plays directly, and it runs on phone and TV with a D-pad UI on television. Playback uses a built-in player with subtitles and quality selection.
+
+          Common problems: a failing playlist usually means your playlist URL expired or your provider's server is down; try another playlist. If add-ons fail, update them from their section.
+
+          Note: the app provides no channels or content; it reads only what you add, and you are responsible for the legality of your subscriptions and sources.
+          """.trimIndent(),
+      ),
+      AppEntry(
+        "meetube-tv",
+        "yashoncode/meetube-tv",
+        "io.yash.meetube.tv",
+        listOf("b2f94a9a0952648553928649b71855c46053941fd02b7275e9920a48aeb4da29"),
+        "MeeTube TV",
+        "عميل يوتيوب أنيق للتلفاز بلا إعلانات · Aesthetic YouTube TV client without ads",
+        featured = true,
+        category = "entertainment",
+        developer = "yashoncode",
+        assetPattern = "MeeTubeTV_[0-9.]+_standard\\.apk$",
+        guideAr =
+          """
+          ما هو: عميل يوتيوب مفتوح المصدر مخصص للتلفاز (Android TV وGoogle TV وFire TV) بواجهة زجاجية أنيقة، بلا إعلانات، مع Shorts وبدء التشغيل الفوري بمجرد الضغط على OK.
+
+          أول إعداد:
+          1. ثبّته من هنا ثم افتحه واختر لغتك.
+          2. سجّل الدخول بحسابك من داخل التطبيق إن أردت اشتراكاتك وسجل المشاهدة، أو استخدمه دون حساب.
+          3. اضبط جودة التشغيل الافتراضية والترجمة من الإعدادات.
+
+          الاستخدام: تصفح الرئيسية والاشتراكات والبحث بالريموت، وشغّل Shorts والقوائم، وزر الرجوع يخرج من الفيديو. الدخول بحسابك يزامن قوائمك وأوقات المشاهدة.
+
+          مشاكل شائعة: إن توقف التشغيل فحدّث التطبيق أولًا لأن يوتيوب يغيّر واجهاته كثيرًا، ثم امسح بيانات التطبيق إن استمرت المشكلة. لا يظهر في واجهة التلفاز؟ ابحث في قائمة التطبيقات.
+
+          تنبيه: التطبيق لا يقدّم محتوى؛ يعرض ما هو متاح علنًا على يوتيوب، وأنت مسؤول عن حسابك واستخدامك.
+          """.trimIndent(),
+        guideEn =
+          """
+          What it is: an open-source YouTube client built for TV (Android TV, Google TV, Fire TV) with a clean glass UI, no ads, proper Shorts, and playback that starts the moment you press OK.
+
+          First setup:
+          1. Install it here, open it, and pick your language.
+          2. Sign in with your account inside the app for subscriptions and history, or use it signed out.
+          3. Set default playback quality and subtitles in Settings.
+
+          Use: browse Home, Subscriptions and Search with the remote, play Shorts and playlists; the back button exits the video. Signing in syncs your lists and watch progress.
+
+          Common problems: if playback breaks, update the app first (YouTube changes its interfaces often), then clear app data if it persists. Not showing on the TV home screen? Look in the full apps list.
+
+          Note: the app provides no content; it shows what is publicly available on YouTube, and you are responsible for your account and use.
+          """.trimIndent(),
+      ),
       // ---- Tools & security ----
       AppEntry(
         "localsend",
@@ -535,6 +703,134 @@ object FeaturedApps {
           Common problems: a failed patch usually means the original app changed; update patches from inside the app or wait for a fix. Patching invalidates the original signature, so uninstall the original before installing the patched build, and accounts may need signing in again.
 
           Note: the app itself hosts and provides no content; you choose the app and patches, and you are responsible for your use and the terms of the services you rely on.
+          """.trimIndent(),
+      ),
+      AppEntry(
+        "openshelf",
+        "wingedpanther/openshelf",
+        "io.github.wingedpanther.openshelf",
+        listOf("6565a3f09d5afc1dc30b2bcbab239348e6e597acf9462178d4b3f299ce87fcfb"),
+        "Open Shelf",
+        "متجر تطبيقات تلفاز مفتوحة المصدر · Open-source TV app store",
+        featured = true,
+        category = "tools",
+        developer = "wingedpanther",
+        assetPattern = "^OpenShelf-[0-9.]+\\.apk$",
+        guideAr =
+          """
+          ما هو: متجر لشاشات التلفاز يعرض آلاف تطبيقات التلفاز مفتوحة المصدر من GitHub في تصنيفات، مع تثبيت وتحديث بالريموت فقط واختيار ملف APK المناسب لمعالج جهازك، وواجهة عربية RTL. مفتوح المصدر برخصة GPL-3.0.
+
+          أول إعداد:
+          1. على التلفاز: ثبّته من هنا، أو أدخل كود Downloader الرسمي 3399820 ليجلب أحدث نسخة دائمًا.
+          2. افتحه وامنحه صلاحية تثبيت التطبيقات عند أول تثبيت.
+          3. تصفح التصنيفات أو ابحث بالاسم أو الصوت أو كود من خمسة أرقام.
+
+          الاستخدام: يتحقق من مفتاح توقيع التطبيق قبل تحديثه ويعرض نتائج فحص الملف، ويحدّث نفسه بنفسه. رفيق الهاتف عبر رمز QR لتصفح الكتالوج وإرسال التطبيقات للتلفاز.
+
+          مشاكل شائعة: المشروع حديث وإصداراته سريعة، وقد يحذّر Play Protect لحداثة مفتاح توقيعه وقدرته على تثبيت تطبيقات؛ ثبّت فقط ما تعرفه وتثق بمصدره. يحتاج إنترنت للاتصال بـ GitHub وكتالوجه.
+
+          تنبيه: المتجر يعرض تطبيقات مطورين آخرين من GitHub؛ أنت مسؤول عما تثبّته وعن مشروعية استعماله.
+          """.trimIndent(),
+        guideEn =
+          """
+          What it is: a TV app store listing thousands of open-source TV apps from GitHub in categories, with remote-only install and update, picking the APK that fits your device processor, and an Arabic RTL interface. Open source under GPL-3.0.
+
+          First setup:
+          1. On the TV: install it here, or enter the official Downloader code 3399820 to always fetch the latest version.
+          2. Open it and grant install permission at the first install.
+          3. Browse categories or search by name, voice, or a five-digit code.
+
+          Use: it verifies an app's signing key before updating it, shows file scan results, and updates itself. A phone companion over QR code lets you browse the catalog and send apps to the TV.
+
+          Common problems: the project is young with fast releases, and Play Protect may warn because its signing key is new and it can install apps; only install what you know and trust. It needs internet to reach GitHub and its catalog.
+
+          Note: the store lists other developers' apps from GitHub; you are responsible for what you install and for using it lawfully.
+          """.trimIndent(),
+      ),
+      AppEntry(
+        "maglev",
+        "Kaos599/Maglev",
+        "com.maglev",
+        // v2 and v3 signing blocks carry different certificates (key rotation); accept both.
+        listOf(
+          "63e332b8961385b3ec06b5d0a20f5a41ef0adb41099e99c8633b0de2ded4da68",
+          "9913874a02ec5ba8dc9ae4c7adc7384d369cac0241cc367ab19a775b4de22510",
+        ),
+        "Maglev",
+        "محمّل فيديو وملفات وتورنت · Video, file and torrent downloader",
+        featured = true,
+        category = "tools",
+        developer = "Kaos599",
+        assetPattern = "arm64-v8a\\.apk$",
+        guideAr =
+          """
+          ما هو: محمّل فيديو وملفات وتورنت مجاني بلا إعلانات أو تتبع، مفتوح المصدر برخصة GPL-3.0، يعمل على أندرويد 7 فأعلى. النسخة هنا لمعمارية arm64.
+
+          أول إعداد:
+          1. ثبّته من هنا وافتحه، وامنحه صلاحية التخزين أو الإشعارات عند طلبها.
+          2. اختر مجلد التنزيل من الإعدادات إن أردت غير الافتراضي.
+
+          الاستخدام: الصق رابط فيديو أو ملف أو رابط مغناطيسي وابدأ التنزيل، وتابع التقدم والسرعة من قائمة التنزيلات، وأوقف واستأنف متى شئت.
+
+          مشاكل شائعة: بعض المواقع تغيّر صفحاتها فتفشل روابطها حتى يحدّث المطور دعمه؛ حدّث التطبيق من هنا أولًا. التنزيلات الكبيرة تحتاج مساحة واتصالًا ثابتًا، وفعّل استثناء البطارية إن توقفت التنزيلات في الخلفية.
+
+          تنبيه: التطبيق أداة تنزيل فقط؛ نزّل فقط ما تملك حق تنزيله، وأنت مسؤول عن المحتوى الذي تحصل عليه.
+          """.trimIndent(),
+        guideEn =
+          """
+          What it is: a free video, file and torrent downloader with no ads or tracking, open source under GPL-3.0, for Android 7 and up. This build is for arm64 devices.
+
+          First setup:
+          1. Install it here, open it, and grant storage or notification permission when asked.
+          2. Pick a download folder in Settings if you want a different one.
+
+          Use: paste a video or file link or a magnet link and start the download, follow progress and speed in the downloads list, and pause or resume anytime.
+
+          Common problems: some sites change their pages and their links break until the developer updates support; update the app from here first. Large downloads need space and a stable connection, and exempt it from battery optimization if background downloads stop.
+
+          Note: the app is only a download tool; download only what you have the right to download, and you are responsible for the content you obtain.
+          """.trimIndent(),
+      ),
+      AppEntry(
+        "artcraft-launcher",
+        "MostafaXS1/artcraft-android",
+        "com.artcraft.launcher",
+        listOf("418ccf40e98d16cbe60b0066f8debfe7a6a5b969b415f0ba65cde45cc8573f46"),
+        "ArtCraft Launcher",
+        "منصّة أدوات إبداعية سطح المكتب على أندرويد · Creative desktop tools from PC, on Android",
+        featured = true,
+        category = "tools",
+        developer = "MostafaXS1",
+        assetPattern = "Artcraft-launcher\\.apk$",
+        guideAr =
+          """
+          ما هو: مشغّل (launcher) يقدّم عائلة ArtCraft — عشرات أدوات التصميم والرسم والفيديو وغيرها المعروفة على الحاسوب — كتطبيقات أندرويد معرّبة الجهاز تدعم اللمس ولوحات المفاتيح والفأرة، ويستخدمه لتثبيت التطبيقات وتحديثها من مصدرها الرسمي.
+
+          أول إعداد:
+          1. ثبّت المشغّل من هنا ثم افتحه.
+          2. اختر الأداة التي تريدها من كتالوج المشغّل (مثل PhotoCraft وPDFCraft وWordCraft) وثبّتها منه؛ هو المسؤول عن التحميل والتحديث.
+          3. أدوات التصميم تعمل بشكل أفضل مع فأرة ولوحة مفاتيح؛ على اللمس وحده تتوفر نظيرات مكيّفة.
+
+          الاستخدام: افتح أي أداة من المشغّل، واحفظ ملفاتك على الجهاز أو عبر اختيار ملفات النظام (SAF). التحديث من داخل المشغّل يحافظ على تقدمك.
+
+          مشاكل شائعة: إن رفض التحديث غالبًا لأن نسخة الأداة مثبتة من مصدر آخر — ثبّتها من المشغّل نفسه فقط. إن نقص خط أو مكوّن فأعد تحميل الأداة من المشغّل.
+
+          تنبيه: هذا المشروع مستقل غير رسمي وغير تابع لـArtCraft/Storytold ويعمل بترخيص MIT، ويركّب حزمًا مبنية محليًا من المستودعات الرسمية. شهادة المشغّل نفسه ثابتة عبر آخر ثلاث إصدارات (تحقق 2026-12-23)، لكن توقيع تطبيقات العائلة قد يتغيّر بين الإصدارات؛ عند تحديث أداة فشل فألغِ تثبيتها وأعد تثبيتها من المشغّل.
+          """.trimIndent(),
+        guideEn =
+          """
+          What it is: a launcher that brings the ArtCraft family — dozens of known desktop creative tools for design, drawing, video and more — to Android as device-adapted apps supporting touch, keyboards and mice, and uses it to install and update those apps from their official source.
+
+          First setup:
+          1. Install the launcher here, then open it.
+          2. Pick the tool you want from the launcher's catalog (such as PhotoCraft, PDFCraft, WordCraft) and install it through the launcher; it handles download and updates.
+          3. The design tools work best with a mouse and keyboard; touch-only devices get adapted equivalents.
+
+          Use: open any tool from the launcher and save files on the device or through system file picking (SAF). Updating from inside the launcher keeps your progress.
+
+          Common problems: an update refusing to install usually means the tool was installed from another source — install tools through this launcher only. A missing font or component means re-download the tool from the launcher.
+
+          Note: this is an independent unofficial project, not affiliated with ArtCraft/Storytold, licensed MIT, and ships locally built packages from official repositories. The launcher's own certificate is stable across the last three releases (verified 2026-12-23), but suite apps' signatures can change between versions; if a tool update fails, uninstall it and reinstall it through the launcher.
           """.trimIndent(),
       ),
     )

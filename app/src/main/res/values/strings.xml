@@ -168,4 +168,10 @@
     <string name="downloader_codes">أكواد Downloader</string>
     <string name="downloader_instructions">لأجهزة التلفاز: ثبّت Downloader من AFTVnews، واسمح له بتثبيت التطبيقات من إعدادات التلفاز، ثم أدخل الكود واضغط Go، وتأكد من وجهة التنزيل قبل التثبيت. أجهزة Vega OS لا تدعم Downloader. اضغط أي كود لنسخه.</string>
     <string name="code_copied">نُسخ الكود</string>
+    <string name="store_hero_title">متجر Mi5G</string>
+    <string name="store_hero_subtitle">%1$d تطبيقًا مختارًا وموثق التوقيع</string>
+    <string name="store_recent">حُدّث حديثًا</string>
+    <string name="store_picks">مختارات Mi5G</string>
+    <string name="store_empty_title">لا تطبيقات هنا بعد</string>
+    <string name="store_empty_subtitle">جرّب تصنيفًا آخر أو عدّل البحث والتصفية.</string>
 </resources>

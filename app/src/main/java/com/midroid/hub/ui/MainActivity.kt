@@ -650,24 +650,18 @@ fun HomeScreen(
         )
     }
 
-  // Two tabs: own apps first (right in RTL), selected picks second.
-  // Searching looks across both tabs, with section headers on the results.
-  var tab by remember { mutableStateOf(0) }
+  // Play-style storefront: hero + category chips + discovery shelves.
+  // Searching looks across the whole catalog, grouped by section.
+  var category by remember { mutableStateOf(StoreCategory.All) }
   Column(Modifier.fillMaxSize()) {
-    TabRow(
-      selectedTabIndex = tab,
-      containerColor = MaterialTheme.colorScheme.surface,
-    ) {
-      Tab(
-        selected = tab == 0,
-        onClick = { tab = 0 },
-        text = { Text(stringResource(R.string.tab_my_apps)) },
-      )
-      Tab(
-        selected = tab == 1,
-        onClick = { tab = 1 },
-        text = { Text(stringResource(R.string.tab_selected_apps)) },
-      )
+    if (query.isBlank()) {
+      Column(
+        Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+      ) {
+        StoreHero(state.apps.size)
+        StoreCategoryChips(category) { category = it }
+      }
     }
   LazyVerticalGrid(
     columns = GridCells.Fixed(cols),
@@ -681,39 +675,23 @@ fun HomeScreen(
         UpdatesBanner(count = updateCount, onUpdateAll = onUpdateAll)
       }
     }
-    val own = filtered.filter { !it.entry.featured }
-    val entertainment =
-      filtered.filter { it.entry.featured && it.entry.category == "entertainment" }
-    val tools = filtered.filter { it.entry.featured && it.entry.category == "tools" }
-    val sections: List<Pair<Int?, List<AppUi>>> =
-      when {
-        query.isNotBlank() ->
-          listOf(
-            R.string.section_own to own,
-            R.string.section_entertainment to entertainment,
-            R.string.section_tools to tools,
-          )
-        tab == 0 -> listOf(null to own)
-        else ->
-          listOf(
-            R.string.section_entertainment to entertainment,
-            R.string.section_tools to tools,
-          )
-      }
+    val sections = storeSections(filtered, category, query.isNotBlank())
+    if (sections.isEmpty()) {
+      item(span = { GridItemSpan(cols) }, key = "store-empty") { StoreEmptyState() }
+    }
     var cardIndex = 0
-    sections.forEach { (titleRes, sectionApps) ->
-      if (sectionApps.isEmpty()) return@forEach
-      if (titleRes != null)
-        item(span = { GridItemSpan(cols) }, key = "section-$titleRes") {
-          Text(
-            stringResource(titleRes),
+    sections.forEach { section ->
+      val sectionApps = section.apps
+      item(span = { GridItemSpan(cols) }, key = "shelf-${section.shelf}") {
+        Text(
+          storeShelfTitle(section.shelf),
           style = MaterialTheme.typography.titleMedium,
           fontWeight = FontWeight.Bold,
           color = ManagerTeal,
-            modifier = Modifier.padding(top = 6.dp),
-          )
-        }
-      itemsIndexed(sectionApps, key = { _, it -> it.entry.id }) { _, app ->
+          modifier = Modifier.padding(top = 6.dp),
+        )
+      }
+      itemsIndexed(sectionApps, key = { _, it -> "${section.shelf}-${it.entry.id}" }) { _, app ->
         val index = cardIndex++
         val requester = remember { FocusRequester() }
         LaunchedEffect(isTv, index) {
@@ -732,7 +710,7 @@ fun HomeScreen(
         )
       }
     }
-    if (tab == 1 && query.isBlank()) {
+    if (query.isBlank() && category in setOf(StoreCategory.All, StoreCategory.Entertainment)) {
       item(span = { GridItemSpan(cols) }, key = "downloader-codes") { DownloaderCodes() }
     }
   }

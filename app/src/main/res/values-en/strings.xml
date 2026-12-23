@@ -168,4 +168,10 @@
     <string name="downloader_codes">Downloader codes</string>
     <string name="downloader_instructions">For TV devices: install Downloader by AFTVnews, allow it to install apps in TV settings, enter the code and press Go, and verify the download destination before installing. Vega OS devices do not support Downloader. Tap any code to copy it.</string>
     <string name="code_copied">Code copied</string>
+    <string name="store_hero_title">Mi5G Store</string>
+    <string name="store_hero_subtitle">%1$d selected apps, signature-verified</string>
+    <string name="store_recent">Recently updated</string>
+    <string name="store_picks">Mi5G picks</string>
+    <string name="store_empty_title">No apps here yet</string>
+    <string name="store_empty_subtitle">Try another category, or adjust search and filters.</string>
 </resources>
