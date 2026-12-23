@@ -304,6 +304,90 @@ object FeaturedApps {
           Note: the app provides no content or channels; everything shown comes from add-ons you add, and you are responsible for their legality.
           """.trimIndent(),
       ),
+      AppEntry(
+        "lumora",
+        "fahadalijaved/Lumora",
+        "com.fahadali.lumora",
+        listOf("f4fb005d298737a62e120af6a9cb87ebca0c1e26e7c1de838e54abae61c52693"),
+        "Lumora",
+        "مشغّل IPTV وStremio للجوال والتلفاز بمصادر تضيفها أنت · IPTV + Stremio player for phone and TV with user-added sources",
+        featured = true,
+        category = "entertainment",
+        developer = "fahadalijaved",
+        assetPattern = "Lumora-[0-9.]+\\.apk$",
+        guideAr =
+          """
+          ما هو: مشغّل مفتوح المصدر يجمع خدمات الفيديو التي تضيفها أنت في واجهة واحدة تعمل باللمس والريموت: M3U وXtream Codes وStalker Portal وJellyfin وPlex وإضافات Stremio.
+
+          أول إعداد:
+          1. ثبّته من هنا ثم افتحه واختر لغتك.
+          2. أضف قوائمك وخدماتك المشروعة (اشتراك IPTV أو خادم Jellyfin/Plex الخاص بك أو إضافات Stremio المتاحة لك).
+          3. نزّل بيانات القناة EPG داخل التطبيق لترى أسماء البرامج وأوقاتها.
+
+          الاستخدام: الرئيسية تجمع كل مصادرك معًا، والبحث يشغّل مباشرة، ويعمل على الجوال والتلفاز بواجهة D-pad على التلفاز. العرض عبر مشغّل داخلي بترجمة واختيار جودة.
+
+          مشاكل شائعة: قائمة لا تعمل تعني أن رابط قائمتك انتهى أو خادم مزوّدك متوقف؛ جرّب قائمة أخرى. إن لم تعمل الإضافات فحدّثها من قسمها.
+
+          تنبيه: التطبيق لا يقدّم أي قنوات أو محتوى؛ يقرأ ما تضيفه أنت فقط، وأنت مسؤول عن مشروعية اشتراكاتك ومصادرك.
+          """.trimIndent(),
+        guideEn =
+          """
+          What it is: an open-source player that unifies video services you add yourself in one touch and remote-friendly UI: M3U, Xtream Codes, Stalker Portal, Jellyfin, Plex and Stremio add-ons.
+
+          First setup:
+          1. Install it here, open it, and pick your language.
+          2. Add your own legitimate services (an IPTV subscription, your own Jellyfin/Plex server, or Stremio add-ons you have access to).
+          3. Fetch EPG data inside the app to see programme names and times.
+
+          Use: Home merges all your sources, search plays directly, and it runs on phone and TV with a D-pad UI on television. Playback uses a built-in player with subtitles and quality selection.
+
+          Common problems: a failing playlist usually means your playlist URL expired or your provider's server is down; try another playlist. If add-ons fail, update them from their section.
+
+          Note: the app provides no channels or content; it reads only what you add, and you are responsible for the legality of your subscriptions and sources.
+          """.trimIndent(),
+      ),
+      AppEntry(
+        "meetube-tv",
+        "yashoncode/meetube-tv",
+        "io.yash.meetube.tv",
+        listOf("b2f94a9a0952648553928649b71855c46053941fd02b7275e9920a48aeb4da29"),
+        "MeeTube TV",
+        "عميل يوتيوب أنيق للتلفاز بلا إعلانات · Aesthetic YouTube TV client without ads",
+        featured = true,
+        category = "entertainment",
+        developer = "yashoncode",
+        assetPattern = "MeeTubeTV\\.apk$",
+        guideAr =
+          """
+          ما هو: عميل يوتيوب مفتوح المصدر مخصص للتلفاز (Android TV وGoogle TV وFire TV) بواجهة زجاجية أنيقة، بلا إعلانات، مع Shorts وبدء التشغيل الفوري بمجرد الضغط على OK.
+
+          أول إعداد:
+          1. ثبّته من هنا ثم افتحه واختر لغتك.
+          2. سجّل الدخول بحسابك من داخل التطبيق إن أردت اشتراكاتك وسجل المشاهدة، أو استخدمه دون حساب.
+          3. اضبط جودة التشغيل الافتراضية والترجمة من الإعدادات.
+
+          الاستخدام: تصفح الرئيسية والاشتراكات والبحث بالريموت، وشغّل Shorts والقوائم، وزر الرجوع يخرج من الفيديو. الدخول بحسابك يزامن قوائمك وأوقات المشاهدة.
+
+          مشاكل شائعة: إن توقف التشغيل فحدّث التطبيق أولًا لأن يوتيوب يغيّر واجهاته كثيرًا، ثم امسح بيانات التطبيق إن استمرت المشكلة. لا يظهر في واجهة التلفاز؟ ابحث في قائمة التطبيقات.
+
+          تنبيه: التطبيق لا يقدّم محتوى؛ يعرض ما هو متاح علنًا على يوتيوب، وأنت مسؤول عن حسابك واستخدامك.
+          """.trimIndent(),
+        guideEn =
+          """
+          What it is: an open-source YouTube client built for TV (Android TV, Google TV, Fire TV) with a clean glass UI, no ads, proper Shorts, and playback that starts the moment you press OK.
+
+          First setup:
+          1. Install it here, open it, and pick your language.
+          2. Sign in with your account inside the app for subscriptions and history, or use it signed out.
+          3. Set default playback quality and subtitles in Settings.
+
+          Use: browse Home, Subscriptions and Search with the remote, play Shorts and playlists; the back button exits the video. Signing in syncs your lists and watch progress.
+
+          Common problems: if playback breaks, update the app first (YouTube changes its interfaces often), then clear app data if it persists. Not showing on the TV home screen? Look in the full apps list.
+
+          Note: the app provides no content; it shows what is publicly available on YouTube, and you are responsible for your account and use.
+          """.trimIndent(),
+      ),
       // ---- Tools & security ----
       AppEntry(
         "localsend",
@@ -535,6 +619,48 @@ object FeaturedApps {
           Common problems: a failed patch usually means the original app changed; update patches from inside the app or wait for a fix. Patching invalidates the original signature, so uninstall the original before installing the patched build, and accounts may need signing in again.
 
           Note: the app itself hosts and provides no content; you choose the app and patches, and you are responsible for your use and the terms of the services you rely on.
+          """.trimIndent(),
+      ),
+      AppEntry(
+        "artcraft-launcher",
+        "MostafaXS1/artcraft-android",
+        "com.artcraft.launcher",
+        listOf("418ccf40e98d16cbe60b0066f8debfe7a6a5b969b415f0ba65cde45cc8573f46"),
+        "ArtCraft Launcher",
+        "منصّة أدوات إبداعية سطح المكتب على أندرويد · Creative desktop tools from PC, on Android",
+        featured = true,
+        category = "tools",
+        developer = "MostafaXS1",
+        assetPattern = "Artcraft-launcher\\.apk$",
+        guideAr =
+          """
+          ما هو: مشغّل (launcher) يقدّم عائلة ArtCraft — عشرات أدوات التصميم والرسم والفيديو وغيرها المعروفة على الحاسوب — كتطبيقات أندرويد معرّبة الجهاز تدعم اللمس ولوحات المفاتيح والفأرة، ويستخدمه لتثبيت التطبيقات وتحديثها من مصدرها الرسمي.
+
+          أول إعداد:
+          1. ثبّت المشغّل من هنا ثم افتحه.
+          2. اختر الأداة التي تريدها من كتالوج المشغّل (مثل PhotoCraft وPDFCraft وWordCraft) وثبّتها منه؛ هو المسؤول عن التحميل والتحديث.
+          3. أدوات التصميم تعمل بشكل أفضل مع فأرة ولوحة مفاتيح؛ على اللمس وحده تتوفر نظيرات مكيّفة.
+
+          الاستخدام: افتح أي أداة من المشغّل، واحفظ ملفاتك على الجهاز أو عبر اختيار ملفات النظام (SAF). التحديث من داخل المشغّل يحافظ على تقدمك.
+
+          مشاكل شائعة: إن رفض التحديث غالبًا لأن نسخة الأداة مثبتة من مصدر آخر — ثبّتها من المشغّل نفسه فقط. إن نقص خط أو مكوّن فأعد تحميل الأداة من المشغّل.
+
+          تنبيه: هذا المشروع مستقل غير رسمي وغير تابع لـArtCraft/Storytold ويعمل بترخيص MIT، ويركّب حزمًا مبنية محليًا من المستودعات الرسمية. شهادة المشغّل نفسه ثابتة عبر آخر ثلاث إصدارات (تحقق 2026-12-23)، لكن توقيع تطبيقات العائلة قد يتغيّر بين الإصدارات؛ عند تحديث أداة فشل فألغِ تثبيتها وأعد تثبيتها من المشغّل.
+          """.trimIndent(),
+        guideEn =
+          """
+          What it is: a launcher that brings the ArtCraft family — dozens of known desktop creative tools for design, drawing, video and more — to Android as device-adapted apps supporting touch, keyboards and mice, and uses it to install and update those apps from their official source.
+
+          First setup:
+          1. Install the launcher here, then open it.
+          2. Pick the tool you want from the launcher's catalog (such as PhotoCraft, PDFCraft, WordCraft) and install it through the launcher; it handles download and updates.
+          3. The design tools work best with a mouse and keyboard; touch-only devices get adapted equivalents.
+
+          Use: open any tool from the launcher and save files on the device or through system file picking (SAF). Updating from inside the launcher keeps your progress.
+
+          Common problems: an update refusing to install usually means the tool was installed from another source — install tools through this launcher only. A missing font or component means re-download the tool from the launcher.
+
+          Note: this is an independent unofficial project, not affiliated with ArtCraft/Storytold, licensed MIT, and ships locally built packages from official repositories. The launcher's own certificate is stable across the last three releases (verified 2026-12-23), but suite apps' signatures can change between versions; if a tool update fails, uninstall it and reinstall it through the launcher.
           """.trimIndent(),
       ),
     )
