@@ -191,4 +191,8 @@
     <string name="store_tab_top">Top charts</string>
     <string name="store_tab_categories">Categories</string>
     <string name="store_dest_apps">Apps</string>
+    <string name="store_menu_title">Menu</string>
+    <string name="store_menu_own">My apps</string>
+    <string name="store_list_facts">Version %1$s · Installed: %2$s</string>
+    <string name="store_category_count">%1$d apps</string>
 </resources>

@@ -191,4 +191,8 @@
     <string name="store_tab_top">الأبرز</string>
     <string name="store_tab_categories">التصنيفات</string>
     <string name="store_dest_apps">التطبيقات</string>
+    <string name="store_menu_title">القائمة</string>
+    <string name="store_menu_own">تطبيقاتي</string>
+    <string name="store_list_facts">الإصدار %1$s · المثبت: %2$s</string>
+    <string name="store_category_count">%1$d تطبيق</string>
 </resources>

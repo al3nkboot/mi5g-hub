@@ -27,6 +27,7 @@ import androidx.compose.foundation.lazy.grid.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Info
@@ -55,6 +56,7 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.drawable.toBitmap
@@ -64,14 +66,14 @@ import com.midroid.hub.data.*
 
 private val ManagerBg = Color(0xFF121417)
 private val ManagerSurface = Color(0xFF1C1F24)
-private val ManagerCard = Color(0xFF23272E)
-private val ManagerTeal = Color(0xFF70D7B4)
+internal val ManagerCard = Color(0xFF23272E)
+internal val ManagerTeal = Color(0xFF70D7B4)
 private val ManagerBlue = Color(0xFF4C8DFF)
 private val ManagerGreen = Color(0xFF3DDC84)
 private val ManagerAmber = Color(0xFFF9A825)
 private val ManagerAmberBg = Color(0xFF3A2E12)
 private val ManagerRed = Color(0xFFFF6B6B)
-private val ManagerMuted = Color(0xFF9AA3AF)
+internal val ManagerMuted = Color(0xFF9AA3AF)
 
 private fun managerDarkScheme() =
   darkColorScheme(
@@ -378,6 +380,7 @@ fun HubScreen(
   var storeDest by remember { mutableStateOf(StoreDest.Apps) }
   var storeCategory by remember { mutableStateOf(StoreCategory.All) }
   var bottomBarVisible by remember { mutableStateOf(true) }
+  var storeMenuOpen by remember { mutableStateOf(false) }
   val hideOnScroll = remember {
     object : NestedScrollConnection {
       override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
@@ -506,6 +509,9 @@ fun HubScreen(
             }
           }
           if (page == "home" && detailApp == null) {
+            IconButton(onClick = { storeMenuOpen = true }) {
+              Icon(Icons.AutoMirrored.Filled.List, stringResource(R.string.store_menu_title))
+            }
             Box {
               IconButton(onClick = { filterMenu = true }) {
                 Icon(Icons.Default.MoreVert, stringResource(R.string.filter))
@@ -618,9 +624,18 @@ fun HubScreen(
             onDetails = { detailId = it.id },
             category = storeCategory,
             onCategory = { storeCategory = it },
+            tab = storeTab,
           )
         }
       }
+    }
+  }
+  StoreMenuSheet(visible = storeMenuOpen, onDismiss = { storeMenuOpen = false }) { item ->
+    when (item) {
+      StoreMenuItem.Own -> { filter = AppFilter.All; storeCategory = StoreCategory.Own; storeTab = StoreTab.Categories }
+      StoreMenuItem.Favorites -> { filter = AppFilter.All; storeCategory = StoreCategory.Favorites; storeTab = StoreTab.Categories }
+      StoreMenuItem.Settings -> page = "settings"
+      StoreMenuItem.About -> page = "about"
     }
   }
   if (showLicense)
@@ -680,6 +695,7 @@ fun HomeScreen(
   onDetails: (AppEntry) -> Unit = {},
   category: StoreCategory = StoreCategory.All,
   onCategory: (StoreCategory) -> Unit = {},
+  tab: StoreTab = StoreTab.ForYou,
 ) {
   val context = LocalContext.current
   val cols = if (LocalConfiguration.current.screenWidthDp >= 840) 2 else 1
@@ -734,7 +750,7 @@ fun HomeScreen(
         verticalArrangement = Arrangement.spacedBy(10.dp),
       ) {
         StoreHero(state.apps.size)
-        StoreCategoryChips(category, onCategory)
+        if (tab != StoreTab.Categories) StoreCategoryChips(category, onCategory)
       }
     }
   LazyVerticalGrid(
@@ -749,6 +765,25 @@ fun HomeScreen(
         UpdatesBanner(count = updateCount, onUpdateAll = onUpdateAll)
       }
     }
+    if (query.isBlank() && tab == StoreTab.Categories) {
+      item(span = { GridItemSpan(cols) }, key = "store-categories") {
+        StoreCategoryList(
+          selected = category,
+          onSelect = onCategory,
+          counts =
+            mapOf(
+              StoreCategory.All to state.apps.size,
+              StoreCategory.Own to state.apps.count { !it.entry.featured },
+              StoreCategory.Entertainment to
+                state.apps.count { it.entry.featured && it.entry.category == "entertainment" },
+              StoreCategory.Tools to
+                state.apps.count { it.entry.featured && it.entry.category == "tools" },
+              StoreCategory.Favorites to state.apps.count { it.favorite },
+              StoreCategory.Recent to state.apps.count { !it.release?.publishedAt.isNullOrBlank() },
+            ),
+        )
+      }
+    }
     val sections = storeSections(filtered, category, query.isNotBlank())
     if (sections.isEmpty()) {
       item(span = { GridItemSpan(cols) }, key = "store-empty") { StoreEmptyState() }
@@ -756,6 +791,13 @@ fun HomeScreen(
     var cardIndex = 0
     sections.forEach { section ->
       val sectionApps = section.apps
+      if (query.isBlank() && tab == StoreTab.ForYou && category == StoreCategory.All &&
+          section.shelf == StoreShelf.Recent) {
+        item(span = { GridItemSpan(cols) }, key = "shelf-${section.shelf}") {
+          StoreIconShelf(storeShelfTitle(section.shelf), sectionApps, onDetails)
+        }
+        return@forEach
+      }
       item(span = { GridItemSpan(cols) }, key = "shelf-${section.shelf}") {
         Text(
           storeShelfTitle(section.shelf),
@@ -764,6 +806,12 @@ fun HomeScreen(
           color = ManagerTeal,
           modifier = Modifier.padding(top = 6.dp),
         )
+      }
+      if (query.isBlank() && tab == StoreTab.Top) {
+        item(span = { GridItemSpan(cols) }, key = "ordered-${section.shelf}") {
+          StoreOrderedList(sectionApps, onDetails)
+        }
+        return@forEach
       }
       itemsIndexed(sectionApps, key = { _, it -> "${section.shelf}-${it.entry.id}" }) { _, app ->
         val index = cardIndex++
@@ -898,6 +946,37 @@ private fun UpdatesBanner(count: Int, onUpdateAll: () -> Unit) {
   }
 }
 
+internal fun appPlaceholderIcon(id: String): Int =
+  when (id) {
+    "mi5g-manager" -> R.drawable.ic_app_generic
+    "mi5g-tv" -> R.drawable.ic_app_tv
+    "mi5g-dl" -> R.drawable.ic_app_dl
+    "mi5g-check" -> R.drawable.ic_app_check
+    "masarifi" -> R.drawable.ic_app_masarifi
+    "mawaqiti" -> R.drawable.ic_app_mawaqiti
+    "books-world" -> R.drawable.ic_app_books
+    "mi5g-debloat" -> R.drawable.ic_app_debloat
+    "mawaqiti-tv" -> R.drawable.ic_app_mawaqiti_tv
+    "mi5g-drive" -> R.drawable.ic_app_drive
+    "agentone" -> R.drawable.ic_app_agentone
+    "bitchord-mi5g" -> R.drawable.ic_app_bitchord
+    "smarttube" -> R.drawable.ic_app_smarttube
+    "nuvio-mobile" -> R.drawable.ic_app_nuvio_mobile
+    "nuvio-tv" -> R.drawable.ic_app_nuvio_tv
+    "stremio" -> R.drawable.ic_app_stremio
+    "cloudstream" -> R.drawable.ic_app_cloudstream
+    "stremio-origin" -> R.drawable.ic_app_stremio_origin
+    "stream-goat" -> R.drawable.ic_app_stream_goat
+    "localsend" -> R.drawable.ic_app_localsend
+    "aegis" -> R.drawable.ic_app_aegis
+    "keepassdx" -> R.drawable.ic_app_keepassdx
+    "breezy-weather" -> R.drawable.ic_app_breezy
+    "heliboard" -> R.drawable.ic_app_heliboard
+    "hail" -> R.drawable.ic_app_hail
+    "shizuku" -> R.drawable.ic_app_shizuku
+    else -> R.drawable.ic_app_generic
+  }
+
 @Composable
 private fun ManagerAppCard(
   app: AppUi,
@@ -975,36 +1054,7 @@ private fun ManagerAppCard(
       "shizuku" -> stringResource(R.string.app_shizuku_desc)
       else -> app.entry.description.substringBefore(" · ")
     }
-  val placeholder =
-    when (app.entry.id) {
-      "mi5g-manager" -> R.drawable.ic_app_generic
-      "mi5g-tv" -> R.drawable.ic_app_tv
-      "mi5g-dl" -> R.drawable.ic_app_dl
-      "mi5g-check" -> R.drawable.ic_app_check
-      "masarifi" -> R.drawable.ic_app_masarifi
-      "mawaqiti" -> R.drawable.ic_app_mawaqiti
-      "books-world" -> R.drawable.ic_app_books
-      "mi5g-debloat" -> R.drawable.ic_app_debloat
-      "mawaqiti-tv" -> R.drawable.ic_app_mawaqiti_tv
-      "mi5g-drive" -> R.drawable.ic_app_drive
-      "agentone" -> R.drawable.ic_app_agentone
-      "bitchord-mi5g" -> R.drawable.ic_app_bitchord
-      "smarttube" -> R.drawable.ic_app_smarttube
-      "nuvio-mobile" -> R.drawable.ic_app_nuvio_mobile
-      "nuvio-tv" -> R.drawable.ic_app_nuvio_tv
-      "stremio" -> R.drawable.ic_app_stremio
-      "cloudstream" -> R.drawable.ic_app_cloudstream
-      "stremio-origin" -> R.drawable.ic_app_stremio_origin
-      "stream-goat" -> R.drawable.ic_app_stream_goat
-      "localsend" -> R.drawable.ic_app_localsend
-      "aegis" -> R.drawable.ic_app_aegis
-      "keepassdx" -> R.drawable.ic_app_keepassdx
-      "breezy-weather" -> R.drawable.ic_app_breezy
-      "heliboard" -> R.drawable.ic_app_heliboard
-      "hail" -> R.drawable.ic_app_hail
-      "shizuku" -> R.drawable.ic_app_shizuku
-      else -> R.drawable.ic_app_generic
-    }
+  val placeholder = appPlaceholderIcon(app.entry.id)
   val installedIcon =
     remember(app.entry.packageName, app.installedVersion) {
       runCatching {
@@ -1232,12 +1282,12 @@ private fun ManagerAppCard(
 }
 
 @Composable
-private fun AppIcon(installed: Drawable?, placeholder: Int) {
+internal fun AppIcon(installed: Drawable?, placeholder: Int, size: Dp = 52.dp) {
   val bitmap =
     remember(installed) {
       installed?.let { runCatching { it.toBitmap(96, 96).asImageBitmap() }.getOrNull() }
     }
-  Surface(shape = RoundedCornerShape(12.dp), color = Color(0xFF2A2F38), modifier = Modifier.size(52.dp)) {
+  Surface(shape = RoundedCornerShape(12.dp), color = Color(0xFF2A2F38), modifier = Modifier.size(size)) {
     if (bitmap != null)
       Image(bitmap = bitmap, contentDescription = null, modifier = Modifier.fillMaxSize().padding(4.dp))
     else
