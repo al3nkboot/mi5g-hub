@@ -168,4 +168,17 @@
     <string name="downloader_codes">أكواد Downloader</string>
     <string name="downloader_instructions">لأجهزة التلفاز: ثبّت Downloader من AFTVnews، واسمح له بتثبيت التطبيقات من إعدادات التلفاز، ثم أدخل الكود واضغط Go، وتأكد من وجهة التنزيل قبل التثبيت. أجهزة Vega OS لا تدعم Downloader. اضغط أي كود لنسخه.</string>
     <string name="code_copied">نُسخ الكود</string>
+    <string name="details_version">الإصدار</string>
+    <string name="details_installed">المثبت على الجهاز</string>
+    <string name="details_size">حجم الملف</string>
+    <string name="details_updated">آخر تحديث</string>
+    <string name="details_developer">المطوّر</string>
+    <string name="details_license">الترخيص</string>
+    <string name="details_package">اسم الحزمة</string>
+    <string name="details_favorite">حفظ في المفضلة</string>
+    <string name="details_unfavorite">إزالة من المفضلة</string>
+    <string name="details_screenshots">لقطات الشاشة</string>
+    <string name="details_no_screenshots">لا تتوفر لقطات شاشة لهذا التطبيق</string>
+    <string name="details_release_notes">ملاحظات الإصدار</string>
+    <string name="details_no_notes">لا توجد ملاحظات إصدار</string>
 </resources>

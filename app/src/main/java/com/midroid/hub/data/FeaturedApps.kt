@@ -398,6 +398,7 @@ object FeaturedApps {
         featured = true,
         category = "entertainment",
         developer = "fahadalijaved",
+        license = "GPL-3.0",
         assetPattern = "Lumora-[0-9.]+\\.apk$",
         guideAr =
           """
@@ -440,6 +441,7 @@ object FeaturedApps {
         featured = true,
         category = "entertainment",
         developer = "yashoncode",
+        license = "GPL-3.0",
         assetPattern = "MeeTubeTV_[0-9.]+_standard\\.apk$",
         guideAr =
           """
@@ -715,6 +717,7 @@ object FeaturedApps {
         featured = true,
         category = "tools",
         developer = "wingedpanther",
+        license = "GPL-3.0",
         assetPattern = "^OpenShelf-[0-9.]+\\.apk$",
         guideAr =
           """
@@ -761,6 +764,7 @@ object FeaturedApps {
         featured = true,
         category = "tools",
         developer = "Kaos599",
+        license = "GPL-3.0",
         assetPattern = "arm64-v8a\\.apk$",
         guideAr =
           """
@@ -801,6 +805,7 @@ object FeaturedApps {
         featured = true,
         category = "tools",
         developer = "MostafaXS1",
+        license = "MIT",
         assetPattern = "Artcraft-launcher\\.apk$",
         guideAr =
           """

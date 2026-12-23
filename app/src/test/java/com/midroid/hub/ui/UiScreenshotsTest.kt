@@ -166,3 +166,51 @@ class HomeTvShot {
     captureRoboImage("build/screens/home_tv.png") { preview(fixture()) }
   }
 }
+
+@androidx.compose.runtime.Composable
+private fun detailsPreview(app: AppUi, rtl: Boolean, fontScale: Float) {
+  val density = androidx.compose.ui.platform.LocalDensity.current
+  androidx.compose.runtime.CompositionLocalProvider(
+    androidx.compose.ui.platform.LocalLayoutDirection provides
+      if (rtl) androidx.compose.ui.unit.LayoutDirection.Rtl
+      else androidx.compose.ui.unit.LayoutDirection.Ltr,
+    androidx.compose.ui.platform.LocalDensity provides
+      androidx.compose.ui.unit.Density(density.density, fontScale),
+  ) {
+    MaterialTheme(
+      colorScheme =
+        darkColorScheme(
+          primary = Color(0xFF70D7B4),
+          background = Color(0xFF121417),
+          surface = Color(0xFF1C1F24),
+        )
+    ) {
+      Surface(color = Color(0xFF121417)) { AppDetailsScreen(app, { _, _ -> }) }
+    }
+  }
+}
+
+private fun detailsTallOptions() = RoborazziComposeOptions.Builder()
+  .addOption(RoborazziComposeSizeOption(411, 2600))
+  .build()
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [35], qualifiers = "ar-w411dp-h2600dp-night-xxhdpi")
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+class DetailsShots {
+  @Test
+  fun detailsArabicRtl() {
+    val app = fixture().apps.first { it.entry.id == "lumora" }
+    captureRoboImage("build/screens/ar_manager_details_rtl.png", roborazziComposeOptions = detailsTallOptions()) {
+      detailsPreview(app, rtl = true, fontScale = 1f)
+    }
+  }
+
+  @Test
+  fun detailsArabicRtlLargeFont() {
+    val app = fixture().apps.first { it.entry.id == "artcraft-launcher" }
+    captureRoboImage("build/screens/ar_manager_details_rtl_font200.png", roborazziComposeOptions = detailsTallOptions()) {
+      detailsPreview(app, rtl = true, fontScale = 2f)
+    }
+  }
+}
