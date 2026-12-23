@@ -187,4 +187,8 @@
     <string name="store_picks">Mi5G picks</string>
     <string name="store_empty_title">No apps here yet</string>
     <string name="store_empty_subtitle">Try another category, or adjust search and filters.</string>
+    <string name="store_menu_title">Menu</string>
+    <string name="store_menu_own">My apps</string>
+    <string name="store_list_facts">Version %1$s · Installed: %2$s</string>
+    <string name="store_category_count">%1$d apps</string>
 </resources>

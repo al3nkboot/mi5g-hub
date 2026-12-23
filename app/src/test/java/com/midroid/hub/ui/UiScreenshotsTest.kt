@@ -4,6 +4,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import com.github.takahirom.roborazzi.RoborazziComposeOptions
 import com.github.takahirom.roborazzi.RoborazziComposeSizeOption
 import com.github.takahirom.roborazzi.captureRoboImage
@@ -211,6 +216,67 @@ class DetailsShots {
     val app = fixture().apps.first { it.entry.id == "artcraft-launcher" }
     captureRoboImage("build/screens/ar_manager_details_rtl_font200.png", roborazziComposeOptions = detailsTallOptions()) {
       detailsPreview(app, rtl = true, fontScale = 2f)
+    }
+  }
+}
+
+@androidx.compose.runtime.Composable
+private fun listsPreview(rtl: Boolean, fontScale: Float) {
+  val density = androidx.compose.ui.platform.LocalDensity.current
+  androidx.compose.runtime.CompositionLocalProvider(
+    androidx.compose.ui.platform.LocalLayoutDirection provides
+      if (rtl) androidx.compose.ui.unit.LayoutDirection.Rtl
+      else androidx.compose.ui.unit.LayoutDirection.Ltr,
+    androidx.compose.ui.platform.LocalDensity provides
+      androidx.compose.ui.unit.Density(density.density, fontScale),
+  ) {
+    MaterialTheme(
+      colorScheme =
+        darkColorScheme(
+          primary = Color(0xFF70D7B4),
+          background = Color(0xFF121417),
+          surface = Color(0xFF1C1F24),
+        )
+    ) {
+      Surface(color = Color(0xFF121417)) {
+        androidx.compose.foundation.layout.Column(
+          Modifier.padding(12.dp)
+            .verticalScroll(rememberScrollState())
+        ) {
+          val apps = fixture().apps
+          StoreIconShelf(
+            title = "مختارات Mi5G",
+            apps = apps.take(5),
+            onDetails = {},
+          )
+          StoreOrderedList(apps = apps.take(3), onDetails = {})
+          StoreCategoryList(
+            selected = StoreCategory.Entertainment,
+            onSelect = {},
+            counts = mapOf(StoreCategory.All to apps.size, StoreCategory.Favorites to 1),
+          )
+          StoreMenuItems(onSelect = {})
+        }
+      }
+    }
+  }
+}
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [35], qualifiers = "ar-w411dp-h2400dp-night-xxhdpi")
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+class StoreListsShots {
+  @Test
+  fun storeListsArabicRtl() {
+    captureRoboImage("build/screens/ar_manager_store_lists_rtl.png", roborazziComposeOptions = detailsTallOptions()) {
+      listsPreview(rtl = true, fontScale = 1f)
+    }
+  }
+
+  @Test
+  fun storeListsArabicRtlLargeFont() {
+    captureRoboImage("build/screens/ar_manager_store_lists_rtl_font200.png", roborazziComposeOptions = detailsTallOptions()) {
+      listsPreview(rtl = true, fontScale = 2f)
     }
   }
 }

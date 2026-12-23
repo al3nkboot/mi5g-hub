@@ -48,6 +48,7 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.drawable.toBitmap
@@ -57,14 +58,14 @@ import com.midroid.hub.data.*
 
 private val ManagerBg = Color(0xFF121417)
 private val ManagerSurface = Color(0xFF1C1F24)
-private val ManagerCard = Color(0xFF23272E)
-private val ManagerTeal = Color(0xFF70D7B4)
+internal val ManagerCard = Color(0xFF23272E)
+internal val ManagerTeal = Color(0xFF70D7B4)
 private val ManagerBlue = Color(0xFF4C8DFF)
 private val ManagerGreen = Color(0xFF3DDC84)
 private val ManagerAmber = Color(0xFFF9A825)
 private val ManagerAmberBg = Color(0xFF3A2E12)
 private val ManagerRed = Color(0xFFFF6B6B)
-private val ManagerMuted = Color(0xFF9AA3AF)
+internal val ManagerMuted = Color(0xFF9AA3AF)
 
 private fun managerDarkScheme() =
   darkColorScheme(
@@ -1175,12 +1176,12 @@ private fun ManagerAppCard(
 }
 
 @Composable
-private fun AppIcon(installed: Drawable?, placeholder: Int) {
+internal fun AppIcon(installed: Drawable?, placeholder: Int, size: Dp = 52.dp) {
   val bitmap =
     remember(installed) {
       installed?.let { runCatching { it.toBitmap(96, 96).asImageBitmap() }.getOrNull() }
     }
-  Surface(shape = RoundedCornerShape(12.dp), color = Color(0xFF2A2F38), modifier = Modifier.size(52.dp)) {
+  Surface(shape = RoundedCornerShape(12.dp), color = Color(0xFF2A2F38), modifier = Modifier.size(size)) {
     if (bitmap != null)
       Image(bitmap = bitmap, contentDescription = null, modifier = Modifier.fillMaxSize().padding(4.dp))
     else

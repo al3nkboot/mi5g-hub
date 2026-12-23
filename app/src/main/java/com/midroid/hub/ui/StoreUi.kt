@@ -93,7 +93,7 @@ fun storeShelfTitle(shelf: StoreShelf): String =
   )
 
 @Composable
-private fun storeCategoryTitle(category: StoreCategory): String =
+internal fun storeCategoryTitle(category: StoreCategory): String =
   stringResource(
     when (category) {
       StoreCategory.All -> R.string.filter_all
