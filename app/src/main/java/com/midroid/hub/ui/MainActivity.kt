@@ -18,6 +18,9 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.*
@@ -37,6 +40,10 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.*
 import androidx.compose.ui.focus.*
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalConfiguration
@@ -367,6 +374,18 @@ fun HubScreen(
   var sort by remember { mutableStateOf(AppSort.Name) }
   var filterMenu by remember { mutableStateOf(false) }
   var detailId by remember { mutableStateOf<String?>(null) }
+  var storeTab by remember { mutableStateOf(StoreTab.ForYou) }
+  var storeDest by remember { mutableStateOf(StoreDest.Apps) }
+  var storeCategory by remember { mutableStateOf(StoreCategory.All) }
+  var bottomBarVisible by remember { mutableStateOf(true) }
+  val hideOnScroll = remember {
+    object : NestedScrollConnection {
+      override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
+        bottomBarVisible = bottomBarTargetVisible(bottomBarVisible, available.y)
+        return Offset.Zero
+      }
+    }
+  }
   val detailApp = detailId?.let { id -> state.apps.firstOrNull { it.entry.id == id } }
 
   // System Back closes the details page first, then returns to the home list (and closes search).
@@ -381,6 +400,32 @@ fun HubScreen(
 
   Scaffold(
     containerColor = MaterialTheme.colorScheme.background,
+    bottomBar = {
+      AnimatedVisibility(
+        visible = bottomBarVisible && page == "home" && detailApp == null,
+        enter = slideInVertically { it },
+        exit = slideOutVertically { it },
+      ) {
+        StoreBottomBar(
+          selected = storeDest,
+          updateCount = state.apps.count { needsInstallOrUpdate(it) },
+          onSelect = { dest ->
+            storeDest = dest
+            when (dest) {
+              StoreDest.Apps -> { filter = AppFilter.All; storeCategory = StoreCategory.All; storeTab = StoreTab.ForYou }
+              StoreDest.Entertainment -> { filter = AppFilter.All; storeCategory = StoreCategory.Entertainment }
+              StoreDest.Updates -> filter = AppFilter.Updates
+            }
+          },
+        )
+      }
+    },
+    floatingActionButton = {
+      if (page == "home" && detailApp == null && !searchOpen)
+        FloatingActionButton(onClick = { searchOpen = true }) {
+          Icon(Icons.Default.Search, stringResource(R.string.search))
+        }
+    },
     topBar = {
       // Fixed opaque header sized to its content: the two-line title used to
       // overflow the default TopAppBar height and clip over the list.
@@ -461,10 +506,6 @@ fun HubScreen(
             }
           }
           if (page == "home" && detailApp == null) {
-            if (!searchOpen)
-              IconButton(onClick = { searchOpen = true }) {
-                Icon(Icons.Default.Search, stringResource(R.string.search))
-              }
             Box {
               IconButton(onClick = { filterMenu = true }) {
                 Icon(Icons.Default.MoreVert, stringResource(R.string.filter))
@@ -515,7 +556,7 @@ fun HubScreen(
       }
     },
   ) { pad ->
-    Column(Modifier.padding(pad).fillMaxSize()) {
+    Column(Modifier.padding(pad).fillMaxSize().nestedScroll(hideOnScroll)) {
       if (state.notificationBanner)
         Row(
           Modifier.fillMaxWidth()
@@ -552,7 +593,19 @@ fun HubScreen(
             onTestNotification = onTestNotification,
           )
         "about" -> AboutScreen(onLicense = { showLicense = true })
-        else ->
+        else -> {
+          if (!searchOpen)
+            StoreTopTabs(selected = storeTab) { tab ->
+              storeTab = tab
+              storeDest = StoreDest.Apps
+              filter = AppFilter.All
+              storeCategory =
+                when (tab) {
+                  StoreTab.ForYou -> StoreCategory.All
+                  StoreTab.Top -> StoreCategory.Recent
+                  StoreTab.Categories -> storeCategory
+                }
+            }
           HomeScreen(
             state,
             onAction,
@@ -563,7 +616,10 @@ fun HubScreen(
             sort = sort,
             onUpdateAll = onUpdateAll,
             onDetails = { detailId = it.id },
+            category = storeCategory,
+            onCategory = { storeCategory = it },
           )
+        }
       }
     }
   }
@@ -622,6 +678,8 @@ fun HomeScreen(
   sort: AppSort = AppSort.Name,
   onUpdateAll: () -> Unit = {},
   onDetails: (AppEntry) -> Unit = {},
+  category: StoreCategory = StoreCategory.All,
+  onCategory: (StoreCategory) -> Unit = {},
 ) {
   val context = LocalContext.current
   val cols = if (LocalConfiguration.current.screenWidthDp >= 840) 2 else 1
@@ -669,7 +727,6 @@ fun HomeScreen(
 
   // Play-style storefront: hero + category chips + discovery shelves.
   // Searching looks across the whole catalog, grouped by section.
-  var category by remember { mutableStateOf(StoreCategory.All) }
   Column(Modifier.fillMaxSize()) {
     if (query.isBlank()) {
       Column(
@@ -677,7 +734,7 @@ fun HomeScreen(
         verticalArrangement = Arrangement.spacedBy(10.dp),
       ) {
         StoreHero(state.apps.size)
-        StoreCategoryChips(category) { category = it }
+        StoreCategoryChips(category, onCategory)
       }
     }
   LazyVerticalGrid(

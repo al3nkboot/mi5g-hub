@@ -48,4 +48,12 @@ class StoreSectionsTest {
     )
     assertTrue(storeSections(emptyList(), StoreCategory.Favorites, searching = false).isEmpty())
   }
+
+  @Test
+  fun bottomBarHidesScrollingDownAndReturnsScrollingUp() {
+    assertEquals(false, bottomBarTargetVisible(current = true, deltaY = -40f))
+    assertEquals(true, bottomBarTargetVisible(current = false, deltaY = 40f))
+    assertEquals(true, bottomBarTargetVisible(current = true, deltaY = -4f))
+    assertEquals(false, bottomBarTargetVisible(current = false, deltaY = 4f))
+  }
 }

@@ -187,4 +187,8 @@
     <string name="store_picks">مختارات Mi5G</string>
     <string name="store_empty_title">لا تطبيقات هنا بعد</string>
     <string name="store_empty_subtitle">جرّب تصنيفًا آخر أو عدّل البحث والتصفية.</string>
+    <string name="store_tab_for_you">لك</string>
+    <string name="store_tab_top">الأبرز</string>
+    <string name="store_tab_categories">التصنيفات</string>
+    <string name="store_dest_apps">التطبيقات</string>
 </resources>

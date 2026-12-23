@@ -180,3 +180,99 @@ fun StoreEmptyState() {
     }
   }
 }
+
+/** Aurora-style top tabs from the owner's screenshots: For you / Top charts / Categories. */
+enum class StoreTab {
+  ForYou,
+  Top,
+  Categories,
+}
+
+/** Aurora-style bottom destinations; Entertainment stands in for Games (no games in catalog). */
+enum class StoreDest {
+  Apps,
+  Entertainment,
+  Updates,
+}
+
+/**
+ * Pure hide-on-scroll logic for the moving bottom bar: scrolling down past a
+ * small threshold hides it, scrolling up brings it back, tiny jitter keeps state.
+ * [deltaY] follows NestedScrollConnection: negative when content moves up (scroll down).
+ */
+fun bottomBarTargetVisible(current: Boolean, deltaY: Float): Boolean =
+  when {
+    deltaY < -12f -> false
+    deltaY > 12f -> true
+    else -> current
+  }
+
+@Composable
+fun StoreTopTabs(selected: StoreTab, onSelect: (StoreTab) -> Unit) {
+  Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+    StoreTab.entries.forEach { tab ->
+      val active = tab == selected
+      Column(
+        Modifier.clickable { onSelect(tab) }.padding(horizontal = 12.dp, vertical = 8.dp),
+        horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally,
+      ) {
+        Text(
+          stringResource(
+            when (tab) {
+              StoreTab.ForYou -> R.string.store_tab_for_you
+              StoreTab.Top -> R.string.store_tab_top
+              StoreTab.Categories -> R.string.store_tab_categories
+            }
+          ),
+          style = MaterialTheme.typography.titleSmall,
+          fontWeight = if (active) FontWeight.Bold else FontWeight.Normal,
+          color =
+            if (active) MaterialTheme.colorScheme.onSurface
+            else MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Box(
+          Modifier.padding(top = 6.dp)
+            .size(width = 36.dp, height = 3.dp)
+            .background(
+              if (active) Color(0xFF0E7C86) else Color.Transparent,
+              RoundedCornerShape(999.dp),
+            )
+        )
+      }
+    }
+  }
+}
+
+/** Pill-highlight bottom bar like the screenshots; text destinations, no new icon dependency. */
+@Composable
+fun StoreBottomBar(selected: StoreDest, updateCount: Int, onSelect: (StoreDest) -> Unit) {
+  Surface(color = MaterialTheme.colorScheme.surface, shadowElevation = 8.dp) {
+    Row(
+      Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 12.dp, vertical = 8.dp),
+      horizontalArrangement = Arrangement.SpaceEvenly,
+    ) {
+      StoreDest.entries.forEach { dest ->
+        val active = dest == selected
+        Surface(
+          shape = RoundedCornerShape(999.dp),
+          color = if (active) Color(0xFF0E7C86) else Color.Transparent,
+          modifier = Modifier.clickable { onSelect(dest) },
+        ) {
+          Text(
+            stringResource(
+              when (dest) {
+                StoreDest.Apps -> R.string.store_dest_apps
+                StoreDest.Entertainment -> R.string.section_entertainment
+                StoreDest.Updates -> R.string.filter_updates
+              }
+            ) + if (dest == StoreDest.Updates && updateCount > 0) " ($updateCount)" else "",
+            Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
+            style = MaterialTheme.typography.labelLarge,
+            fontWeight = if (active) FontWeight.Bold else FontWeight.Normal,
+            color = if (active) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
+          )
+        }
+      }
+    }
+  }
+}

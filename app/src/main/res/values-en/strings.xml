@@ -187,4 +187,8 @@
     <string name="store_picks">Mi5G picks</string>
     <string name="store_empty_title">No apps here yet</string>
     <string name="store_empty_subtitle">Try another category, or adjust search and filters.</string>
+    <string name="store_tab_for_you">For you</string>
+    <string name="store_tab_top">Top charts</string>
+    <string name="store_tab_categories">Categories</string>
+    <string name="store_dest_apps">Apps</string>
 </resources>
