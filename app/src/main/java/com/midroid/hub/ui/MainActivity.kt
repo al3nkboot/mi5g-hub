@@ -1719,6 +1719,7 @@ internal fun stripReleaseNotes(md: String): String =
       .replace(Regex("\\[([^\\]]*)]\\([^)]*\\)"), "$1")
       .replace(Regex("\\*\\*([^*]+)\\*\\*"), "$1")
       .replace(Regex("`([^`]*)`"), "$1")
+      .trimEnd()
   }
 
 private fun formatSize(bytes: Long): String =
