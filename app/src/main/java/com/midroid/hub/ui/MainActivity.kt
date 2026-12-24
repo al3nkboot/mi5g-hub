@@ -402,6 +402,20 @@ fun HubScreen(
     }
   }
   val detailApp = detailId?.let { id -> state.apps.firstOrNull { it.entry.id == id } }
+  // Opening Manager itself would relaunch the already-running singleTop activity
+  // and visibly do nothing, so its Open button returns to the store home instead.
+  val handleAction: (AppEntry, String) -> Unit = { entry, action ->
+    if (action == "open" && entry.packageName == context.packageName) {
+      detailId = null
+      page = "home"
+      searchOpen = false
+      query = ""
+      filter = AppFilter.All
+      storeDest = StoreDest.Apps
+      storeTab = StoreTab.ForYou
+      storeCategory = StoreCategory.All
+    } else onAction(entry, action)
+  }
 
   // System Back closes the details page first, then returns to the home list (and closes search).
   BackHandler(enabled = detailApp != null || page != "home" || searchOpen) {
@@ -597,7 +611,7 @@ fun HubScreen(
             .padding(10.dp),
         )
       }
-      if (detailApp != null) AppDetailsScreen(detailApp, onAction)
+      if (detailApp != null) AppDetailsScreen(detailApp, handleAction)
       else when (page) {
         "settings" ->
           SettingsScreen(
@@ -626,7 +640,7 @@ fun HubScreen(
             }
           HomeScreen(
             state,
-            onAction,
+            handleAction,
             expanded,
             onExpand = { expanded = it },
             query = query,
@@ -1076,6 +1090,7 @@ private fun ManagerAppCard(
       "shizuku" -> stringResource(R.string.app_shizuku_desc)
       else -> app.entry.description.substringBefore(" · ")
     }
+  val ownPackage = app.entry.packageName == context.packageName
   val placeholder = appPlaceholderIcon(app.entry.id)
   val installedIcon =
     remember(app.entry.packageName, app.installedVersion) {
@@ -1219,7 +1234,7 @@ private fun ManagerAppCard(
             onClick = { onAction(app.entry, "open") },
             modifier = Modifier.fillMaxWidth(),
           ) {
-            Text(stringResource(R.string.open))
+            Text(stringResource(if (ownPackage) R.string.back_home else R.string.open))
           }
       } else when (action) {
         UpdateAction.UpToDate ->
@@ -1233,7 +1248,7 @@ private fun ManagerAppCard(
                 contentColor = Color.Black,
               ),
           ) {
-            Text(stringResource(R.string.open))
+            Text(stringResource(if (ownPackage) R.string.back_home else R.string.open))
           }
         UpdateAction.Update ->
           Button(
@@ -1287,7 +1302,7 @@ private fun ManagerAppCard(
             Text(stringResource(R.string.github))
           }
         }
-        if (expanded) Text(rel.body.take(1800), style = MaterialTheme.typography.bodySmall)
+        if (expanded) Text(stripReleaseNotes(rel.body).take(1800), style = MaterialTheme.typography.bodySmall)
       }
 
       if (app.entry.featured) {
@@ -1593,7 +1608,7 @@ internal fun AppDetailsScreen(app: AppUi, onAction: (AppEntry, String) -> Unit) 
       }
       if (app.installedVersion != null)
         OutlinedButton(onClick = { onAction(entry, "open") }, modifier = Modifier.fillMaxWidth()) {
-          Text(stringResource(R.string.open))
+          Text(stringResource(if (ownPackage) R.string.back_home else R.string.open))
         }
     } else
       when (action) {
@@ -1605,7 +1620,7 @@ internal fun AppDetailsScreen(app: AppUi, onAction: (AppEntry, String) -> Unit) 
             colors =
               ButtonDefaults.buttonColors(containerColor = ManagerGreen, contentColor = Color.Black),
           ) {
-            Text(stringResource(R.string.open))
+            Text(stringResource(if (ownPackage) R.string.back_home else R.string.open))
           }
         UpdateAction.Update ->
           Button(
@@ -1711,16 +1726,20 @@ private fun FactRow(label: Int, value: String) {
 
 /** GitHub release notes arrive as markdown; show plain readable text. */
 internal fun stripReleaseNotes(md: String): String =
-  md.lines().joinToString("\n") { raw ->
-    raw
-      .trim()
+  md.lines()
+    .joinToString("\n") { raw ->
+      raw
+        .replace(Regex("<[^>]+>"), "")
+        .trim()
       .replace(Regex("^#{1,6}\\s*"), "")
       .replace(Regex("!\\[[^\\]]*]\\([^)]*\\)"), "")
       .replace(Regex("\\[([^\\]]*)]\\([^)]*\\)"), "$1")
       .replace(Regex("\\*\\*([^*]+)\\*\\*"), "$1")
-      .replace(Regex("`([^`]*)`"), "$1")
-      .trimEnd()
-  }
+        .replace(Regex("`([^`]*)`"), "$1")
+        .trimEnd()
+    }
+    .replace(Regex("\n{3,}"), "\n\n")
+    .trim()
 
 private fun formatSize(bytes: Long): String =
   if (bytes >= 1024L * 1024L) String.format(java.util.Locale.US, "%.1f MB", bytes / (1024.0 * 1024.0))

@@ -4,6 +4,8 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
+import android.widget.Toast
+import com.midroid.hub.R
 import com.midroid.hub.data.*
 import com.midroid.hub.install.InstallEvents
 import com.midroid.hub.install.InstallManager
@@ -97,10 +99,19 @@ class HubController(context: Context) {
     when (action) {
       "open" -> {
         val pm = context.packageManager
-        val i =
-          pm.getLeanbackLaunchIntentForPackage(entry.packageName)
-            ?: pm.getLaunchIntentForPackage(entry.packageName)
-        if (i != null) runCatching { context.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+        val candidates =
+          listOfNotNull(
+            pm.getLeanbackLaunchIntentForPackage(entry.packageName),
+            pm.getLaunchIntentForPackage(entry.packageName),
+          ).distinctBy { it.component }
+        val opened =
+          candidates.any { i ->
+            runCatching {
+                context.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+              }
+              .isSuccess
+          }
+        if (!opened) Toast.makeText(context, R.string.open_failed, Toast.LENGTH_SHORT).show()
         return
       }
       "uninstall" -> {

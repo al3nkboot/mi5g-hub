@@ -11,6 +11,8 @@
     <string name="install">Install</string>
     <string name="update">Update</string>
     <string name="open">Open</string>
+    <string name="back_home">Back to home</string>
+    <string name="open_failed">Could not open the app</string>
     <string name="changes">Changelog</string>
     <string name="github">Open on GitHub</string>
     <string name="signature_warning">Signature mismatch; uninstall first</string>

@@ -11,6 +11,8 @@
     <string name="install">تثبيت</string>
     <string name="update">تحديث</string>
     <string name="open">فتح</string>
+    <string name="back_home">العودة للرئيسية</string>
+    <string name="open_failed">تعذّر فتح التطبيق</string>
     <string name="changes">التغييرات</string>
     <string name="github">فتح على GitHub</string>
     <string name="signature_warning">التوقيع مختلف؛ احذف التطبيق أولاً</string>
