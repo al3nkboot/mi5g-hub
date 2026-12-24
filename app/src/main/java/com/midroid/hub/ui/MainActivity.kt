@@ -319,10 +319,22 @@ class MainActivity : ComponentActivity() {
   }
 }
 
+/** Only https links with a host may leave the app; release data is external input. */
+internal fun isSafeHttpsUrl(url: String): Boolean =
+  runCatching {
+      val uri = java.net.URI(url.trim())
+      uri.scheme.equals("https", ignoreCase = true) && !uri.host.isNullOrBlank()
+    }
+    .getOrDefault(false)
+
 /** Opens a link in a browser without crashing when no browser is available. */
 internal fun openUrl(context: Context, url: String) {
+  if (!isSafeHttpsUrl(url)) {
+    Toast.makeText(context, R.string.link_failed, Toast.LENGTH_SHORT).show()
+    return
+  }
   try {
-    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url.trim())))
   } catch (_: ActivityNotFoundException) {
     Toast.makeText(context, R.string.link_failed, Toast.LENGTH_SHORT).show()
   }
@@ -1512,7 +1524,7 @@ internal fun AppDetailsScreen(app: AppUi, onAction: (AppEntry, String) -> Unit) 
     verticalArrangement = Arrangement.spacedBy(12.dp),
   ) {
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.Top) {
-      AppIcon(installedIcon, R.drawable.ic_app_generic)
+      AppIcon(installedIcon, appPlaceholderIcon(entry.id))
       Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(entry.name, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
         if (entry.description.isNotBlank())

@@ -4,6 +4,7 @@ import com.midroid.hub.data.AppEntry
 import com.midroid.hub.data.AppUi
 import com.midroid.hub.data.ReleaseInfo
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -55,5 +56,23 @@ class StoreSectionsTest {
     assertEquals(true, bottomBarTargetVisible(current = false, deltaY = 40f))
     assertEquals(true, bottomBarTargetVisible(current = true, deltaY = -4f))
     assertEquals(false, bottomBarTargetVisible(current = false, deltaY = 4f))
+  }
+
+  @Test
+  fun onlyHttpsLinksWithHostAreOpened() {
+    assertTrue(isSafeHttpsUrl("https://github.com/al3nkboot/mi5g-hub/releases"))
+    assertTrue(isSafeHttpsUrl("HTTPS://example.com/path"))
+    assertFalse(isSafeHttpsUrl("http://example.com/path"))
+    assertFalse(isSafeHttpsUrl("javascript:alert(1)"))
+    assertFalse(isSafeHttpsUrl("intent://example.com/#Intent;end"))
+    assertFalse(isSafeHttpsUrl("https:///no-host"))
+    assertFalse(isSafeHttpsUrl("not a url"))
+    assertFalse(isSafeHttpsUrl(""))
+  }
+
+  @Test
+  fun releaseNotesStripMarkdownToPlainText() {
+    val notes = stripReleaseNotes("## الجديد\n- **ميزة** و `كود` و [رابط](https://example.com) ![صورة](https://example.com/i.png)")
+    assertEquals("الجديد\n- ميزة و كود و رابط", notes)
   }
 }
