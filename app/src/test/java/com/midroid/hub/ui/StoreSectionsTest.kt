@@ -75,4 +75,10 @@ class StoreSectionsTest {
     val notes = stripReleaseNotes("## الجديد\n- **ميزة** و `كود` و [رابط](https://example.com) ![صورة](https://example.com/i.png)")
     assertEquals("الجديد\n- ميزة و كود و رابط", notes)
   }
+
+  @Test
+  fun releaseNotesStripHtmlWrapper() {
+    val notes = stripReleaseNotes("<div dir=\"rtl\">\n\n## الجديد\n- ميزة\n\n</div>")
+    assertEquals("الجديد\n- ميزة", notes)
+  }
 }
