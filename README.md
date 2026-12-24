@@ -22,9 +22,18 @@
 
 ## التحميل
 
-- أحدث إصدار رسمي (v1.3.2 حاليًا): [صفحة الإصدارات](https://github.com/al3nkboot/mi5g-hub/releases/latest) — نزّل ملف APK من قسم Assets وثبّته، وبعدها يتولى التطبيق فحص تحديثاته بنفسه.
+- أحدث إصدار رسمي (v1.4.0 حاليًا): [صفحة الإصدارات](https://github.com/al3nkboot/mi5g-hub/releases/latest) — نزّل ملف APK من قسم Assets وثبّته، وبعدها يتولى التطبيق فحص تحديثاته بنفسه.
 - يتطلب Android 8.0 أو أحدث، ويدعم الهاتف والتلفاز بواجهة ريموت.
 - التطبيق مجاني ومفتوح المصدر، بلا إعلانات وبلا تتبّع وبلا حساب.
+
+## الجديد في v1.4.0
+
+- **واجهة متجر جديدة:** تبويبات أعلى (لك · الأبرز · التصنيفات)، شريط سفلي يختفي عند التمرير، وزر بحث عائم.
+- **أرفف أيقونات كبيرة** مع تمرير أفقي، وقوائم مرتبة لكل تطبيق، وقائمة تصنيفات بأيقونات، وورقة قائمة (تطبيقاتي · المفضلة · الإعدادات · حول).
+- **صفحة تفاصيل لكل تطبيق:** الإصدار، المثبت، حجم الملف، آخر تحديث، المطوّر، الترخيص، اسم الحزمة، ملاحظات الإصدار، الدليل عربي/إنجليزي، وحفظ في المفضلة محليًا.
+- **عشرة تطبيقات مختارة جديدة:** Euthopiar وEuthopiar TV وLumora وMeeTube TV ضمن الترفيه والبث، وOpen Shelf وMaglev وArtCraft Launcher ضمن الأدوات والأمان.
+- **أيقونات لكل تطبيق مختار** بدل الأيقونة الافتراضية.
+- **إصلاحات:** حقل البحث يأخذ العرض كاملًا عند فتحه، وملاحظات الإصدار تظهر نصًا نظيفًا بلا رموز تنسيق خام.
 
 ## الميزات
 
@@ -66,8 +75,8 @@
 
 قسم مستقل داخل التطبيق لتطبيقات خارجية مفتوحة المصدر من اختيار @midroid5G، مع دليل استخدام عربي وإنجليزي لكل تطبيق. التثبيت والتحديث من إصدارات مطوّريها الرسمية مع التحقق من بصمة التوقيع، عدا التطبيقات التي لا تنشر إصدارات GitHub فبطاقتها رابط لصفحتها الرسمية. هذه التطبيقات لا تقدّم محتوى؛ المستخدم مسؤول عن مصادره المشروعة.
 
-- **ترفيه وبث:** SmartTube، Nuvio، Nuvio TV، Stremio، CloudStream، Stremio Origin، Stream Goat
-- **أدوات وأمان:** LocalSend، Aegis Authenticator، KeePassDX، Breezy Weather، HeliBoard، Hail، Shizuku، Aurora Store، Orion Store، Morphe
+- **ترفيه وبث:** SmartTube، Nuvio، Nuvio TV، Stremio، CloudStream، Stremio Origin، Stream Goat، Euthopiar، Euthopiar TV، Lumora، MeeTube TV
+- **أدوات وأمان:** LocalSend، Aegis Authenticator، KeePassDX، Breezy Weather، HeliBoard، Hail، Shizuku، Aurora Store، Orion Store، Morphe، Open Shelf، Maglev، ArtCraft Launcher
 
 ملحوظة شفافية: فحص المتتبعات وجد في Orion Store متعقبَي إعلان، وهو مذكور صراحة في دليله داخل التطبيق.
 
@@ -118,8 +127,8 @@ Get the latest APK from the [releases page](https://github.com/al3nkboot/mi5g-hu
 
 A separate in-app section of external open-source apps picked by @midroid5G, each with an Arabic and English how-to guide. Installs and updates come from their developers' official releases with signing-certificate verification, except apps that publish no GitHub releases, whose cards link to their official pages. These apps provide no content; users are responsible for their own legitimate sources.
 
-- **Entertainment & streaming:** SmartTube, Nuvio, Nuvio TV, Stremio, CloudStream, Stremio Origin, Stream Goat
-- **Tools & security:** LocalSend, Aegis Authenticator, KeePassDX, Breezy Weather, HeliBoard, Hail, Shizuku, Aurora Store, Orion Store, Morphe
+- **Entertainment & streaming:** SmartTube, Nuvio, Nuvio TV, Stremio, CloudStream, Stremio Origin, Stream Goat, Euthopiar, Euthopiar TV, Lumora, MeeTube TV
+- **Tools & security:** LocalSend, Aegis Authenticator, KeePassDX, Breezy Weather, HeliBoard, Hail, Shizuku, Aurora Store, Orion Store, Morphe, Open Shelf, Maglev, ArtCraft Launcher
 
 Transparency note: a tracker scan found two ad trackers in Orion Store, disclosed plainly in its in-app guide.
 
