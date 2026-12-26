@@ -16,14 +16,10 @@
         <package android:name="com.midroid.hub"/>
         <package android:name="com.midroid.mi5gtv"/>
         <package android:name="com.midroid.mi5gdl"/>
-        <package android:name="com.midroid.mi5gcheck"/>
         <package android:name="com.midroid.masarifi"/>
         <package android:name="com.midroid.prayertimes"/>
         <package android:name="com.midroid5g.booksworld"/>
         <package android:name="com.midroid.debloat"/>
-        <package android:name="com.midroid.mawaqititv"/>
-        <package android:name="com.midroid.mi5gdrive"/>
-        <package android:name="com.midroid.agentone"/>
         <package android:name="com.music.bitchord.mi5g"/>
         <package android:name="org.smarttube.stable"/>
         <package android:name="com.nuvio.app"/>

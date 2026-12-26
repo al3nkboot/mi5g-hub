@@ -22,9 +22,13 @@
 
 ## التحميل
 
-- أحدث إصدار رسمي (v1.4.2 حاليًا): [صفحة الإصدارات](https://github.com/al3nkboot/mi5g-hub/releases/latest) — نزّل ملف APK من قسم Assets وثبّته، وبعدها يتولى التطبيق فحص تحديثاته بنفسه.
+- أحدث إصدار رسمي (v1.4.3 حاليًا): [صفحة الإصدارات](https://github.com/al3nkboot/mi5g-hub/releases/latest) — نزّل ملف APK من قسم Assets وثبّته، وبعدها يتولى التطبيق فحص تحديثاته بنفسه.
 - يتطلب Android 8.0 أو أحدث، ويدعم الهاتف والتلفاز بواجهة ريموت.
 - التطبيق مجاني ومفتوح المصدر، بلا إعلانات وبلا تتبّع وبلا حساب.
+
+## الجديد في v1.4.3
+
+- أُزيلت من المتجر أربعة تطبيقات لم تعد متاحة للتحميل العام، فلا تظهر بعد الآن بطاقات لا يعمل تنزيلها.
 
 ## الجديد في v1.4.2
 
@@ -72,14 +76,10 @@
 | Mi5G Manager | مدير التطبيقات والتحديثات هذا | [mi5g-hub](https://github.com/al3nkboot/mi5g-hub) |
 | Mi5G TV | إعداد وتنظيف والتحكم بأجهزة Android TV عبر ADB | [mi5g-tv](https://github.com/al3nkboot/mi5g-tv) |
 | Mi5G DL | تنزيل الفيديوهات والملفات | [mi5g-dl](https://github.com/al3nkboot/mi5g-dl) |
-| Mi5G Check | فحص معلومات عتاد الجهاز | [mi5g-check](https://github.com/al3nkboot/mi5g-check) |
 | مصاريفي | تتبع المصروفات | [masarifi](https://github.com/al3nkboot/masarifi) |
 | مواقيتي | مواقيت الصلاة بدون إنترنت | [Mi5G-prayer-2.0](https://github.com/al3nkboot/Mi5G-prayer-2.0) |
 | عالم الكتب | دفتر قراءة عربي محلي | [books-world](https://github.com/al3nkboot/books-world) |
 | Mi5G Debloat | إزالة التطبيقات الزائدة بدون روت | [mi5g-debloat](https://github.com/al3nkboot/mi5g-debloat) |
-| مواقيتي TV | مواقيت الصلاة لشاشات التلفاز والمساجد | [mawaqiti-tv](https://github.com/al3nkboot/mawaqiti-tv) |
-| Mi5G Drive | واجهة سيارة عربية لشاشات الأندرويد | [mi5g-drive](https://github.com/al3nkboot/mi5g-drive) |
-| AgentOne | عميل محادثة لواجهات متوافقة مع OpenAI | [agentone-android](https://github.com/al3nkboot/agentone-android) |
 | BitChord Mi5G Lite | مشغّل موسيقى خفيف بالعربية | [BitChord-Mi5G](https://github.com/al3nkboot/BitChord-Mi5G) |
 
 ## تطبيقات مختارة
