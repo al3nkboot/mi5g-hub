@@ -53,8 +53,6 @@
     <string name="app_tv_desc">Set up, clean and control Android TVs from your phone over ADB: remote, debloat, launcher and tools</string>
     <string name="app_dl_name">Mi5G DL</string>
     <string name="app_dl_desc">Video and file downloader</string>
-    <string name="app_check_name">Mi5G Check</string>
-    <string name="app_check_desc">Device hardware info checker</string>
     <string name="app_masarifi_name">مصاريفي</string>
     <string name="app_masarifi_desc">Expense tracker</string>
     <string name="app_mawaqiti_name">مواقيتي</string>
@@ -63,12 +61,6 @@
     <string name="app_books_desc">Local Arabic reading journal</string>
     <string name="app_debloat_name">Mi5G Debloat</string>
     <string name="app_debloat_desc">Remove preinstalled apps, no root</string>
-    <string name="app_mawaqiti_tv_name">مواقيتي TV</string>
-    <string name="app_mawaqiti_tv_desc">Prayer times for TV and mosque screens</string>
-    <string name="app_drive_name">Mi5G Drive</string>
-    <string name="app_drive_desc">Arabic car launcher for Android head units</string>
-    <string name="app_agentone_name">AgentOne</string>
-    <string name="app_agentone_desc">Chat client for OpenAI-compatible APIs</string>
     <string name="app_bitchord_name">BitChord Mi5G Lite</string>
     <string name="app_bitchord_desc">Lightweight Arabic music player</string>
     <string name="app_manager_name">Mi5G Manager</string>

@@ -977,14 +977,10 @@ internal fun appPlaceholderIcon(id: String): Int =
     "mi5g-manager" -> R.drawable.ic_app_generic
     "mi5g-tv" -> R.drawable.ic_app_tv
     "mi5g-dl" -> R.drawable.ic_app_dl
-    "mi5g-check" -> R.drawable.ic_app_check
     "masarifi" -> R.drawable.ic_app_masarifi
     "mawaqiti" -> R.drawable.ic_app_mawaqiti
     "books-world" -> R.drawable.ic_app_books
     "mi5g-debloat" -> R.drawable.ic_app_debloat
-    "mawaqiti-tv" -> R.drawable.ic_app_mawaqiti_tv
-    "mi5g-drive" -> R.drawable.ic_app_drive
-    "agentone" -> R.drawable.ic_app_agentone
     "bitchord-mi5g" -> R.drawable.ic_app_bitchord
     "smarttube" -> R.drawable.ic_app_smarttube
     "nuvio-mobile" -> R.drawable.ic_app_nuvio_mobile
@@ -1035,14 +1031,10 @@ private fun ManagerAppCard(
       "mi5g-manager" -> stringResource(R.string.app_manager_name)
       "mi5g-tv" -> stringResource(R.string.app_tv_name)
       "mi5g-dl" -> stringResource(R.string.app_dl_name)
-      "mi5g-check" -> stringResource(R.string.app_check_name)
       "masarifi" -> stringResource(R.string.app_masarifi_name)
       "mawaqiti" -> stringResource(R.string.app_mawaqiti_name)
       "books-world" -> stringResource(R.string.app_books_name)
       "mi5g-debloat" -> stringResource(R.string.app_debloat_name)
-      "mawaqiti-tv" -> stringResource(R.string.app_mawaqiti_tv_name)
-      "mi5g-drive" -> stringResource(R.string.app_drive_name)
-      "agentone" -> stringResource(R.string.app_agentone_name)
       "bitchord-mi5g" -> stringResource(R.string.app_bitchord_name)
       "smarttube" -> stringResource(R.string.app_smarttube_name)
       "nuvio-mobile" -> stringResource(R.string.app_nuvio_mobile_name)
@@ -1065,14 +1057,10 @@ private fun ManagerAppCard(
       "mi5g-manager" -> stringResource(R.string.app_manager_desc)
       "mi5g-tv" -> stringResource(R.string.app_tv_desc)
       "mi5g-dl" -> stringResource(R.string.app_dl_desc)
-      "mi5g-check" -> stringResource(R.string.app_check_desc)
       "masarifi" -> stringResource(R.string.app_masarifi_desc)
       "mawaqiti" -> stringResource(R.string.app_mawaqiti_desc)
       "books-world" -> stringResource(R.string.app_books_desc)
       "mi5g-debloat" -> stringResource(R.string.app_debloat_desc)
-      "mawaqiti-tv" -> stringResource(R.string.app_mawaqiti_tv_desc)
-      "mi5g-drive" -> stringResource(R.string.app_drive_desc)
-      "agentone" -> stringResource(R.string.app_agentone_desc)
       "bitchord-mi5g" -> stringResource(R.string.app_bitchord_desc)
       "smarttube" -> stringResource(R.string.app_smarttube_desc)
       "nuvio-mobile" -> stringResource(R.string.app_nuvio_mobile_desc)
