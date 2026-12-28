@@ -859,6 +859,9 @@ fun HomeScreen(
         )
       }
     }
+    if (query.isBlank() && category == StoreCategory.All) {
+      item(span = { GridItemSpan(cols) }, key = "computer-apps") { ComputerAppsSection() }
+    }
     if (query.isBlank() && category in setOf(StoreCategory.All, StoreCategory.Entertainment)) {
       item(span = { GridItemSpan(cols) }, key = "downloader-codes") { DownloaderCodes() }
     }

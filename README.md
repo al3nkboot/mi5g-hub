@@ -22,9 +22,15 @@
 
 ## التحميل
 
-- أحدث إصدار رسمي (v1.4.3 حاليًا): [صفحة الإصدارات](https://github.com/al3nkboot/mi5g-hub/releases/latest) — نزّل ملف APK من قسم Assets وثبّته، وبعدها يتولى التطبيق فحص تحديثاته بنفسه.
+- أحدث إصدار رسمي (v1.4.4 حاليًا): [صفحة الإصدارات](https://github.com/al3nkboot/mi5g-hub/releases/latest) — نزّل ملف APK من قسم Assets وثبّته، وبعدها يتولى التطبيق فحص تحديثاته بنفسه.
 - يتطلب Android 8.0 أو أحدث، ويدعم الهاتف والتلفاز بواجهة ريموت.
 - التطبيق مجاني ومفتوح المصدر، بلا إعلانات وبلا تتبّع وبلا حساب.
+
+## الجديد في v1.4.4
+
+- **ثمانية تطبيقات مختارة جديدة في الترفيه والأدوات:** MeeTube (جوال) · Jellyfin for Android TV (تلفاز) · GenTV (تلفاز) · 1-play · 1-play TV · Moonlight (جوال وتلفاز) · Voice (كتب صوتية) · K-9 Mail (بريد).
+- **قسم للتلفاز:** حقل منصة لكل بطاقة، وقسم «للتلفاز» يجمع بطاقات التلفاز تلقائيًا، وشارة «للتلفاز فقط» على بطاقات التلفاز في القائمة وصفحة التفاصيل.
+- **قسم أدوات الحاسوب:** ثلاث بطاقات تعريف لويندوز ولينكس بروابط رسمية ورموز QR وشارة «لا يُثبَّت من هنا»، مع تنبيه أن بناءات RBU غير موقّعة: RBU · Bytescape · Tinycorder (Obs Lite سابقًا).
 
 ## الجديد في v1.4.3
 
@@ -86,8 +92,8 @@
 
 قسم مستقل داخل التطبيق لتطبيقات خارجية مفتوحة المصدر من اختيار @midroid5G، مع دليل استخدام عربي وإنجليزي لكل تطبيق. التثبيت والتحديث من إصدارات مطوّريها الرسمية مع التحقق من بصمة التوقيع، عدا التطبيقات التي لا تنشر إصدارات GitHub فبطاقتها رابط لصفحتها الرسمية. هذه التطبيقات لا تقدّم محتوى؛ المستخدم مسؤول عن مصادره المشروعة.
 
-- **ترفيه وبث:** SmartTube، Nuvio، Nuvio TV، Stremio، CloudStream، Stremio Origin، Stream Goat، Euthopiar، Euthopiar TV، Lumora، MeeTube TV
-- **أدوات وأمان:** LocalSend، Aegis Authenticator، KeePassDX، Breezy Weather، HeliBoard، Hail، Shizuku، Aurora Store، Orion Store، Morphe، Open Shelf، Maglev، ArtCraft Launcher
+- **ترفيه وبث:** SmartTube، Nuvio، Nuvio TV، Stremio، CloudStream، Stremio Origin، Stream Goat، Euthopiar، Euthopiar TV، Lumora، MeeTube TV، MeeTube، Jellyfin for Android TV، Moonlight، Voice، GenTV، 1-play، 1-play TV
+- **أدوات وأمان:** LocalSend، Aegis Authenticator، KeePassDX، Breezy Weather، HeliBoard، Hail، Shizuku، Aurora Store، Orion Store، Morphe، Open Shelf، Maglev، ArtCraft Launcher، K-9 Mail
 
 ملحوظة شفافية: فحص المتتبعات وجد في Orion Store متعقبَي إعلان، وهو مذكور صراحة في دليله داخل التطبيق.
 
@@ -125,6 +131,12 @@ MIT — انظر [LICENSE](LICENSE).
 
 Get the latest APK from the [releases page](https://github.com/al3nkboot/mi5g-hub/releases/latest) (Assets section). Requires Android 8.0+. Free and open source, no ads, no tracking, no account.
 
+### What's new in v1.4.4
+
+- **Eight new curated apps:** MeeTube (mobile), Jellyfin for Android TV, Moonlight, Voice, K-9 Mail, GenTV, 1-play, and 1-play TV.
+- **TV section:** a platform field on every card, an automatic "For TV" section, and a "TV only" badge on TV cards in the list and details page.
+- **Computer tools section:** three cards for Windows and Linux (RBU, Bytescape, and Tinycorder, formerly Obs Lite) with official links, QR codes, and a "Not installed from here" badge, plus a notice that RBU builds are unsigned.
+
 ### Features
 
 - Smart release checking against official GitHub releases, with caching and rate-limit handling.
@@ -138,8 +150,8 @@ Get the latest APK from the [releases page](https://github.com/al3nkboot/mi5g-hu
 
 A separate in-app section of external open-source apps picked by @midroid5G, each with an Arabic and English how-to guide. Installs and updates come from their developers' official releases with signing-certificate verification, except apps that publish no GitHub releases, whose cards link to their official pages. These apps provide no content; users are responsible for their own legitimate sources.
 
-- **Entertainment & streaming:** SmartTube, Nuvio, Nuvio TV, Stremio, CloudStream, Stremio Origin, Stream Goat, Euthopiar, Euthopiar TV, Lumora, MeeTube TV
-- **Tools & security:** LocalSend, Aegis Authenticator, KeePassDX, Breezy Weather, HeliBoard, Hail, Shizuku, Aurora Store, Orion Store, Morphe, Open Shelf, Maglev, ArtCraft Launcher
+- **Entertainment & streaming:** SmartTube, Nuvio, Nuvio TV, Stremio, CloudStream, Stremio Origin, Stream Goat, Euthopiar, Euthopiar TV, Lumora, MeeTube TV, MeeTube, Jellyfin for Android TV, Moonlight, Voice, GenTV, 1-play, 1-play TV
+- **Tools & security:** LocalSend, Aegis Authenticator, KeePassDX, Breezy Weather, HeliBoard, Hail, Shizuku, Aurora Store, Orion Store, Morphe, Open Shelf, Maglev, ArtCraft Launcher, K-9 Mail
 
 Transparency note: a tracker scan found two ad trackers in Orion Store, disclosed plainly in its in-app guide.
 
