@@ -1,6 +1,7 @@
 package com.midroid.hub.ui
 
 import com.midroid.hub.data.AppEntry
+import com.midroid.hub.data.AppPlatform
 import com.midroid.hub.data.AppUi
 import com.midroid.hub.data.ReleaseInfo
 import org.junit.Assert.assertEquals
@@ -9,9 +10,9 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class StoreSectionsTest {
-  private fun app(id: String, featured: Boolean = false, category: String = "", fav: Boolean = false, published: String? = null) =
+  private fun app(id: String, featured: Boolean = false, category: String = "", fav: Boolean = false, published: String? = null, platform: AppPlatform = AppPlatform.Phone) =
     AppUi(
-      AppEntry(id, "o/$id", "pkg.$id", emptyList(), id, "", featured, category),
+      AppEntry(id, "o/$id", "pkg.$id", emptyList(), id, "", featured, category, platform = platform),
       release = published?.let { ReleaseInfo("v1", "v1", "", "", it, emptyList()) },
       favorite = fav,
     )
@@ -81,4 +82,30 @@ class StoreSectionsTest {
     val notes = stripReleaseNotes("<div dir=\"rtl\">\n\n## الجديد\n- ميزة\n\n</div>")
     assertEquals("الجديد\n- ميزة", notes)
   }
+  @Test
+  fun tvShelfCollectsTvAndBothCards() {
+    val tvApps =
+      listOf(
+        app("tv-only", featured = true, category = "entertainment", published = "2026-12-03T00:00:00Z", platform = AppPlatform.Tv),
+        app("both", featured = true, category = "entertainment", published = "2026-12-02T00:00:00Z", platform = AppPlatform.Both),
+        app("phone", featured = true, category = "entertainment", published = "2026-12-01T00:00:00Z", platform = AppPlatform.Phone),
+        app("own", fav = true, platform = AppPlatform.Phone),
+      )
+    val all = storeSections(tvApps, StoreCategory.All, searching = false)
+    val tv = all.first { it.shelf == StoreShelf.Tv }
+    assertEquals(listOf("tv-only", "both"), tv.apps.map { it.entry.id })
+    assertFalse(tv.apps.any { it.entry.id == "phone" || it.entry.id == "own" })
+    assertEquals(
+      listOf(StoreShelf.Recent, StoreShelf.Picks, StoreShelf.Tv, StoreShelf.Favorites),
+      all.map { it.shelf },
+    )
+    val searching = storeSections(tvApps + app("tool", featured = true, category = "tools"), StoreCategory.All, searching = true)
+    assertEquals(
+      listOf(StoreShelf.Own, StoreShelf.Entertainment, StoreShelf.Tools, StoreShelf.Tv),
+      searching.map { it.shelf },
+    )
+    assertTrue(storeSections(listOf(app("phone-only", featured = true, category = "entertainment", platform = AppPlatform.Phone)), StoreCategory.All, searching = false).none { it.shelf == StoreShelf.Tv })
+    assertTrue(storeSections(listOf(app("phone-only", featured = true, category = "entertainment", platform = AppPlatform.Phone)), StoreCategory.All, searching = true).none { it.shelf == StoreShelf.Tv })
+  }
+
 }

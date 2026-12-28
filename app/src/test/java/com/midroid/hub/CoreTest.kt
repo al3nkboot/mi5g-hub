@@ -205,8 +205,11 @@ class CoreTest {
     // Regression: new catalog apps once all rendered as مواقيتي in the UI.
     assertEquals(Catalog.apps.size, Catalog.apps.map { it.id }.toSet().size)
     // Link-only picks (no GitHub releases) legitimately share the empty repo.
+
+    // oneplay phone and TV are two builds of one project, so they share a repo.
+    val notSharedRepo = Catalog.apps.filter { it.id != "oneplay-tv" }
     assertEquals(
-      Catalog.apps.count { it.repo.isNotEmpty() },
+      notSharedRepo.count { it.repo.isNotEmpty() },
       Catalog.apps.map { it.repo }.filter { it.isNotEmpty() }.toSet().size,
     )
     // Euthopiar phone and TV share one package name by design (different certificates).
@@ -295,6 +298,15 @@ class CoreTest {
         "openshelf" to "6565a3f09d5afc1dc30b2bcbab239348e6e597acf9462178d4b3f299ce87fcfb",
         "maglev" to "63e332b8961385b3ec06b5d0a20f5a41ef0adb41099e99c8633b0de2ded4da68",
         "artcraft-launcher" to "418ccf40e98d16cbe60b0066f8debfe7a6a5b969b415f0ba65cde45cc8573f46",
+        // Verified with apksigner against official APKs on 2026-12-28.
+        "meetube" to "b2f94a9a0952648553928649b71855c46053941fd02b7275e9920a48aeb4da29",
+        "jellyfin-androidtv" to "d881796ed2a67ff6ef9f676828723c6b1fa18e09388962cba4abc4a594a69131",
+        "moonlight" to "d6ce3a4df15060fe488fe52441a549dee4ba199b36e2cb1ed9085cca8bfa1aca",
+        "voice" to "11a4caee0ba3eb5a352d1125abd32925209e896015a5d9ca0fd9f82dae204faa",
+        "k9mail" to "55c8a523b97335f5bf60dfe8a9f3e1dde744516d9357e80a925b7b22e4f55524",
+        "gentv" to "8d5b5378f9056880f3036d44bc2f4a48322141fbb8d8bc91951d61a4652d997f",
+        "oneplay" to "ffa386eedfb46e2431ec1b3be727c57a66ee3ecbf636c5b4039051adb5edb5ba",
+        "oneplay-tv" to "ffa386eedfb46e2431ec1b3be727c57a66ee3ecbf636c5b4039051adb5edb5ba",
       )
     val byId = Catalog.featuredApps.associateBy { it.id }
     assertEquals(published.keys, byId.keys)
@@ -305,8 +317,8 @@ class CoreTest {
       assertTrue(id, e.guideAr.isNotBlank() && e.guideEn.isNotBlank())
       assertTrue(id, CertCheck.matches(e.packageName, e.packageName, e.certs, setOf(cert)))
     }
-    assertEquals(11, Catalog.featuredApps.count { it.category == "entertainment" })
-    assertEquals(13, Catalog.featuredApps.count { it.category == "tools" })
+    assertEquals(18, Catalog.featuredApps.count { it.category == "entertainment" })
+    assertEquals(14, Catalog.featuredApps.count { it.category == "tools" })
     // Stremio has no GitHub releases: link-only official card.
     val stremio = byId.getValue("stremio")
     assertTrue(stremio.repo.isEmpty())
@@ -314,7 +326,7 @@ class CoreTest {
     // Featured picks never mix into the own-apps list.
     assertTrue(Catalog.ownApps.none { it.featured })
     assertEquals(8, Catalog.ownApps.size)
-    assertEquals(24, Catalog.featuredApps.size)
+    assertEquals(32, Catalog.featuredApps.size)
     assertEquals(Catalog.ownApps.size + Catalog.featuredApps.size, Catalog.apps.size)
   }
 
@@ -401,5 +413,53 @@ class CoreTest {
         listOf("app-full-arm64-v8a-release.apk", "app-full-universal-release.apk"),
       ),
     )
+    assertEquals(
+      "MeeTube_3.9.0_universal.apk",
+      pick(
+        "meetube",
+        listOf(
+          "MeeTube_3.9.0_arm64-v8a.apk",
+          "MeeTube_3.9.0_armeabi-v7a.apk",
+          "MeeTube_3.9.0_x86.apk",
+          "MeeTube_3.9.0_universal.apk",
+        ),
+      ),
+    )
+    assertEquals(
+      "jellyfin-androidtv-v0.20.3-release.apk",
+      pick(
+        "jellyfin-androidtv",
+        listOf(
+          "jellyfin-androidtv-v0.20.3-debug.apk",
+          "jellyfin-androidtv-v0.20.3-release.aab",
+          "jellyfin-androidtv-v0.20.3-release.apk",
+        ),
+      ),
+    )
+    assertEquals(
+      "app-nonRoot-release.apk",
+      pick("moonlight", listOf("app-root-release.apk", "app-nonRoot-release.apk")),
+    )
+    assertEquals(
+      "voice-foss-release.apk",
+      pick("voice", listOf("voice-release.apk", "voice-foss-release.apk")),
+    )
+    assertEquals("k9mail-26.1.apk", pick("k9mail", listOf("k9mail-26.1.apk")))
+    assertEquals(
+      "gentv-tv-v3.7.38-code60.apk",
+      pick(
+        "gentv",
+        listOf("gentv-tv-v3.7.38-code60.apk", "gentv-tv-v3.7.38-code60-licenses.zip"),
+      ),
+    )
+    val onePlayAssets =
+      listOf(
+        "1-play-3.0.8.apk",
+        "1-play-Android-TV-3.0.8.apk",
+        "1-play-Setup-3.0.8.exe",
+        "SHA256SUMS.txt",
+      )
+    assertEquals("1-play-3.0.8.apk", pick("oneplay", onePlayAssets))
+    assertEquals("1-play-Android-TV-3.0.8.apk", pick("oneplay-tv", onePlayAssets))
   }
 }

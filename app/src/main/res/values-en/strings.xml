@@ -177,6 +177,8 @@
     <string name="details_no_notes">No release notes</string>
     <string name="store_hero_title">Mi5G Store</string>
     <string name="store_hero_subtitle">%1$d selected apps, signature-verified</string>
+    <string name="store_shelf_tv">For TV</string>
+    <string name="tv_only_badge">TV only</string>
     <string name="store_recent">Recently updated</string>
     <string name="store_picks">Mi5G picks</string>
     <string name="store_empty_title">No apps here yet</string>

@@ -1009,6 +1009,24 @@ internal fun appPlaceholderIcon(id: String): Int =
     else -> R.drawable.ic_app_generic
   }
 
+/** Small pill marking cards that only run on Android TV. */
+@Composable
+private fun TvOnlyBadge(modifier: Modifier = Modifier) {
+  Surface(
+    shape = RoundedCornerShape(50),
+    color = ManagerTeal.copy(alpha = 0.15f),
+    modifier = modifier,
+  ) {
+    Text(
+      stringResource(R.string.tv_only_badge),
+      Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+      style = MaterialTheme.typography.labelSmall,
+      fontWeight = FontWeight.SemiBold,
+      color = ManagerTeal,
+    )
+  }
+}
+
 @Composable
 private fun ManagerAppCard(
   app: AppUi,
@@ -1122,6 +1140,7 @@ private fun ManagerAppCard(
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.clickable(onClick = onDetails),
           )
+          if (app.entry.platform == AppPlatform.Tv) TvOnlyBadge()
           Text(
             stringResource(
               R.string.version_line,
@@ -1532,6 +1551,7 @@ internal fun AppDetailsScreen(app: AppUi, onAction: (AppEntry, String) -> Unit) 
         Text(entry.name, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
         if (entry.description.isNotBlank())
           Text(entry.description, style = MaterialTheme.typography.bodyMedium, color = ManagerMuted)
+        if (entry.platform == AppPlatform.Tv) TvOnlyBadge()
       }
     }
 

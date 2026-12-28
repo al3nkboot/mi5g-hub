@@ -17,6 +17,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.midroid.hub.R
+import com.midroid.hub.data.AppPlatform
 import com.midroid.hub.data.AppUi
 
 /** Storefront shelves, Play-style: discovery first, full catalogs by category. */
@@ -36,6 +37,7 @@ enum class StoreShelf {
   Own,
   Entertainment,
   Tools,
+  Tv,
 }
 
 data class StoreSection(val shelf: StoreShelf, val apps: List<AppUi>)
@@ -49,6 +51,7 @@ fun storeSections(apps: List<AppUi>, category: StoreCategory, searching: Boolean
   val own = apps.filter { !it.entry.featured }
   val entertainment = apps.filter { it.entry.featured && it.entry.category == "entertainment" }
   val tools = apps.filter { it.entry.featured && it.entry.category == "tools" }
+  val tv = apps.filter { it.entry.featured && it.entry.platform != AppPlatform.Phone }
   val favorites = apps.filter { it.favorite }
   val recent =
     apps
@@ -62,11 +65,13 @@ fun storeSections(apps: List<AppUi>, category: StoreCategory, searching: Boolean
           StoreSection(StoreShelf.Own, own),
           StoreSection(StoreShelf.Entertainment, entertainment),
           StoreSection(StoreShelf.Tools, tools),
+          StoreSection(StoreShelf.Tv, tv),
         )
       category == StoreCategory.All ->
         listOf(
           StoreSection(StoreShelf.Recent, recent),
           StoreSection(StoreShelf.Picks, own),
+          StoreSection(StoreShelf.Tv, tv),
           StoreSection(StoreShelf.Favorites, favorites),
         )
       category == StoreCategory.Own -> listOf(StoreSection(StoreShelf.Own, own))
@@ -89,6 +94,7 @@ fun storeShelfTitle(shelf: StoreShelf): String =
       StoreShelf.Own -> R.string.section_own
       StoreShelf.Entertainment -> R.string.section_entertainment
       StoreShelf.Tools -> R.string.section_tools
+      StoreShelf.Tv -> R.string.store_shelf_tv
     }
   )
 
