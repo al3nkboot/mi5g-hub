@@ -3,6 +3,8 @@ package com.midroid.hub.ui
 import com.midroid.hub.data.AppEntry
 import com.midroid.hub.data.AppPlatform
 import com.midroid.hub.data.AppUi
+import com.midroid.hub.data.Catalog
+import com.midroid.hub.data.ComputerApps
 import com.midroid.hub.data.ReleaseInfo
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -108,4 +110,10 @@ class StoreSectionsTest {
     assertTrue(storeSections(listOf(app("phone-only", featured = true, category = "entertainment", platform = AppPlatform.Phone)), StoreCategory.All, searching = true).none { it.shelf == StoreShelf.Tv })
   }
 
+
+  @Test
+  fun computerAppsAreLinkOnlyAndNotInstallable() {
+    assertTrue(Catalog.apps.none { it.id in ComputerApps.apps.map { c -> c.id } })
+    assertTrue(ComputerApps.apps.all { it.description.contains(" · ") })
+  }
 }

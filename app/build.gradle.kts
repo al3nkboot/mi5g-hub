@@ -16,7 +16,7 @@ roborazzi { outputDir = file("../docs/screenshots") }
 dependencies {
  implementation(libs.core); implementation(libs.lifecycle.runtime); implementation(libs.lifecycle.vm); implementation(libs.activity)
  implementation(platform(libs.compose.bom)); implementation(libs.compose.ui); implementation(libs.material3); implementation(libs.icons)
- implementation(libs.work); implementation(libs.datastore); implementation(libs.serialization); implementation(libs.okhttp)
+ implementation(libs.work); implementation(libs.datastore); implementation(libs.serialization); implementation(libs.okhttp); implementation(libs.zxing.core)
  debugImplementation(libs.compose.tooling)
  testImplementation(libs.junit); testImplementation(libs.robolectric); testImplementation(libs.compose.test); testImplementation(libs.roborazzi.compose); testImplementation(libs.roborazzi.rule); testImplementation(libs.mockwebserver)
 }

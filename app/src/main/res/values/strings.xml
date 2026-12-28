@@ -191,4 +191,12 @@
     <string name="store_menu_own">تطبيقاتي</string>
     <string name="store_list_facts">الإصدار %1$s · المثبت: %2$s</string>
     <string name="store_category_count">%1$d تطبيق</string>
+    <string name="computer_section_title">أدوات الحاسوب · Windows وLinux</string>
+    <string name="computer_section_subtitle">بطاقات تعريف بروابط رسمية فقط، لا تثبيت من هنا.</string>
+    <string name="computer_no_install_badge">لا يُثبَّت من هنا</string>
+    <string name="computer_official_link">الرابط الرسمي</string>
+    <string name="computer_qr">رمز QR</string>
+    <string name="computer_qr_hint">امسح الرمز من حاسوبك لفتح صفحة التنزيل الرسمية.</string>
+    <string name="computer_systems">الأنظمة: %1$s</string>
+    <string name="computer_close">إغلاق</string>
 </resources>

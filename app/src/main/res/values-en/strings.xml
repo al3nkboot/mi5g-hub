@@ -191,4 +191,12 @@
     <string name="store_menu_own">My apps</string>
     <string name="store_list_facts">Version %1$s · Installed: %2$s</string>
     <string name="store_category_count">%1$d apps</string>
+    <string name="computer_section_title">PC tools · Windows &amp; Linux</string>
+    <string name="computer_section_subtitle">Reference cards with official links only; nothing installs here.</string>
+    <string name="computer_no_install_badge">Not installed from here</string>
+    <string name="computer_official_link">Official link</string>
+    <string name="computer_qr">QR code</string>
+    <string name="computer_qr_hint">Scan the code on your PC to open the official download page.</string>
+    <string name="computer_systems">Runs on: %1$s</string>
+    <string name="computer_close">Close</string>
 </resources>

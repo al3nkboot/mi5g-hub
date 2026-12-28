@@ -1,6 +1,8 @@
 package com.midroid.hub
 
 import com.midroid.hub.data.*
+import com.midroid.hub.ui.isSafeHttpsUrl
+import com.midroid.hub.ui.qrMatrix
 import okhttp3.Headers
 import org.junit.Assert.*
 import org.junit.Test
@@ -461,5 +463,21 @@ class CoreTest {
       )
     assertEquals("1-play-3.0.8.apk", pick("oneplay", onePlayAssets))
     assertEquals("1-play-Android-TV-3.0.8.apk", pick("oneplay-tv", onePlayAssets))
+  }
+
+  @Test
+  fun computerCardsUseSafeOfficialLinksAndQr() {
+    assertEquals(3, ComputerApps.apps.size)
+    assertEquals(3, ComputerApps.apps.map { it.id }.toSet().size)
+    ComputerApps.apps.forEach { app ->
+      assertTrue(app.name.isNotBlank() && app.developer.isNotBlank() && app.license.isNotBlank())
+      assertTrue(app.url.startsWith("https://"))
+      assertTrue(app.url, isSafeHttpsUrl(app.url))
+      val qr = qrMatrix(app.url)
+      assertNotNull(qr)
+      assertTrue(qr!!.size >= 21 && qr[0].size == qr.size)
+      assertTrue(qr.any { row -> row.any { it } } && qr.any { row -> row.any { !it } })
+    }
+    assertTrue(ComputerApps.apps.first { it.id == "rbu" }.note.contains("SmartScreen"))
   }
 }
