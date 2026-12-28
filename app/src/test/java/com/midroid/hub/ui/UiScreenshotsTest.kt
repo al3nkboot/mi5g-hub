@@ -218,6 +218,14 @@ class DetailsShots {
       detailsPreview(app, rtl = true, fontScale = 2f)
     }
   }
+
+  @Test
+  fun tvDetailsShowsOnlyBadge() {
+    val app = fixture().apps.first { it.entry.id == "jellyfin-androidtv" }
+    captureRoboImage("build/screens/ar_manager_details_tv.png", roborazziComposeOptions = detailsTallOptions()) {
+      detailsPreview(app, rtl = true, fontScale = 1f)
+    }
+  }
 }
 
 @androidx.compose.runtime.Composable
@@ -277,6 +285,33 @@ class StoreListsShots {
   fun storeListsArabicRtlLargeFont() {
     captureRoboImage("build/screens/ar_manager_store_lists_rtl_font200.png", roborazziComposeOptions = detailsTallOptions()) {
       listsPreview(rtl = true, fontScale = 2f)
+    }
+  }
+}
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [35], qualifiers = "ar-w411dp-h1400dp-night-xxhdpi")
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+class ComputerCardsShot {
+  @Test
+  fun computerCardsArabicRtl() {
+    captureRoboImage("build/screens/ar_manager_computer_cards.png", roborazziComposeOptions = detailsTallOptions()) {
+      androidx.compose.runtime.CompositionLocalProvider(
+        androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Rtl
+      ) {
+        MaterialTheme(
+          colorScheme =
+            darkColorScheme(
+              primary = Color(0xFF70D7B4),
+              background = Color(0xFF121417),
+              surface = Color(0xFF1C1F24),
+            )
+        ) {
+          Surface(color = Color(0xFF121417)) {
+            androidx.compose.foundation.layout.Column(Modifier.padding(12.dp)) { ComputerAppsSection() }
+          }
+        }
+      }
     }
   }
 }
