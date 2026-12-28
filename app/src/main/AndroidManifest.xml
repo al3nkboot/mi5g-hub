@@ -44,6 +44,14 @@
         <package android:name="com.fahadali.lumora"/>
         <package android:name="io.yash.meetube.tv"/>
         <package android:name="com.artcraft.launcher"/>
+        <package android:name="io.yash.meetube"/>
+        <package android:name="org.jellyfin.androidtv"/>
+        <package android:name="com.limelight"/>
+        <package android:name="de.ph1b.audiobook"/>
+        <package android:name="com.fsck.k9"/>
+        <package android:name="com.gentv.tv"/>
+        <package android:name="app.bbmtube.player"/>
+        <package android:name="app.bbmtube.tv"/>
     </queries>
     <application android:name=".ui.HubApplication" android:allowBackup="false" android:usesCleartextTraffic="false" android:label="@string/app_name" android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher_round" android:banner="@drawable/tv_banner" android:supportsRtl="true" android:theme="@style/Theme.Mi5GHub" android:localeConfig="@xml/locales_config">
         <activity android:name=".ui.MainActivity" android:exported="true" android:launchMode="singleTop">

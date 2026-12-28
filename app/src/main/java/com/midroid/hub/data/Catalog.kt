@@ -1,5 +1,8 @@
 package com.midroid.hub.data
 
+/** Where a catalog entry can be installed: phone only, TV only, or both. */
+enum class AppPlatform { Phone, Tv, Both }
+
 data class AppEntry(
   val id: String,
   val repo: String,
@@ -21,6 +24,8 @@ data class AppEntry(
   val officialUrl: String? = null,
   val guideAr: String = "",
   val guideEn: String = "",
+  /** Where the app runs; TV cards feed the TV shelf and carry the TV-only badge. */
+  val platform: AppPlatform = AppPlatform.Phone,
 )
 
 object Catalog {

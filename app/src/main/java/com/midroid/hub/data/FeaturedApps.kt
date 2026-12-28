@@ -2,7 +2,7 @@ package com.midroid.hub.data
 
 /**
  * External open-source apps picked by @midroid5G. Every entry was verified
- * against its official source on 2026-12-18: latest release, APK asset name,
+ * against its official source on 2026-12-28: latest release, APK asset name,
  * package name and signing-certificate SHA-256 (apksigner on the official APK).
  * Guides are legitimate-use only: these apps ship no content, and the user is
  * responsible for their own sources.
@@ -22,6 +22,7 @@ object FeaturedApps {
         category = "entertainment",
         developer = "yuliskov",
         assetPattern = "universal\\.apk$",
+        platform = AppPlatform.Tv,
         guideAr =
           """
           ما هو: عميل يوتيوب مفتوح المصدر مصمم للتلفاز والريموت، بلا إعلانات داخل الواجهة، مع دعم 4K وتخطي المقاطع الدعائية داخل الفيديو عند توفر بياناتها.
@@ -106,6 +107,7 @@ object FeaturedApps {
         category = "entertainment",
         developer = "NuvioMedia",
         assetPattern = "full-universal-release\\.apk$",
+        platform = AppPlatform.Tv,
         guideAr =
           """
           ما هو: نسخة التلفاز من Nuvio بواجهة ريموت، مفتوحة المصدر، وتشغّل من مصادر تضيفها أنت بنفسك.
@@ -357,6 +359,7 @@ object FeaturedApps {
         category = "entertainment",
         developer = "TheARCreactorGUY",
         assetPattern = "^Euthopiar-TV-.*\\.apk$",
+        platform = AppPlatform.Tv,
         guideAr =
           """
           ما هو: نسخة التلفاز من Euthopiar بواجهة ريموت، تتزامن مع نسخة الهاتف وإضافاتها.
@@ -400,6 +403,7 @@ object FeaturedApps {
         developer = "fahadalijaved",
         license = "GPL-3.0",
         assetPattern = "Lumora-[0-9.]+\\.apk$",
+        platform = AppPlatform.Both,
         guideAr =
           """
           ما هو: مشغّل مفتوح المصدر يجمع خدمات الفيديو التي تضيفها أنت في واجهة واحدة تعمل باللمس والريموت: M3U وXtream Codes وStalker Portal وJellyfin وPlex وإضافات Stremio.
@@ -443,6 +447,7 @@ object FeaturedApps {
         developer = "yashoncode",
         license = "GPL-3.0",
         assetPattern = "MeeTubeTV_[0-9.]+_standard\\.apk$",
+        platform = AppPlatform.Tv,
         guideAr =
           """
           ما هو: عميل يوتيوب مفتوح المصدر مخصص للتلفاز (Android TV وGoogle TV وFire TV) بواجهة زجاجية أنيقة، بلا إعلانات، مع Shorts وبدء التشغيل الفوري بمجرد الضغط على OK.
@@ -719,6 +724,7 @@ object FeaturedApps {
         developer = "wingedpanther",
         license = "GPL-3.0",
         assetPattern = "^OpenShelf-[0-9.]+\\.apk$",
+        platform = AppPlatform.Tv,
         guideAr =
           """
           ما هو: متجر لشاشات التلفاز يعرض آلاف تطبيقات التلفاز مفتوحة المصدر من GitHub في تصنيفات، مع تثبيت وتحديث بالريموت فقط واختيار ملف APK المناسب لمعالج جهازك، وواجهة عربية RTL. مفتوح المصدر برخصة GPL-3.0.
@@ -836,6 +842,346 @@ object FeaturedApps {
           Common problems: an update refusing to install usually means the tool was installed from another source — install tools through this launcher only. A missing font or component means re-download the tool from the launcher.
 
           Note: this is an independent unofficial project, not affiliated with ArtCraft/Storytold, licensed MIT, and ships locally built packages from official repositories. The launcher's own certificate is stable across the last three releases (verified 2026-12-23), but suite apps' signatures can change between versions; if a tool update fails, uninstall it and reinstall it through the launcher.
+          """.trimIndent(),
+      ),
+      AppEntry(
+        "meetube",
+        "yashoncode/meetube",
+        "io.yash.meetube",
+        listOf("b2f94a9a0952648553928649b71855c46053941fd02b7275e9920a48aeb4da29"),
+        "MeeTube",
+        "عميل يوتيوب ويوتيوب ميوزيك للجوال بواجهة زجاجية · YouTube and YouTube Music client for phone with a liquid glass UI",
+        featured = true,
+        category = "entertainment",
+        developer = "yashoncode",
+        license = "GPL-3.0",
+        assetPattern = "MeeTube_[0-9.]+_universal\\.apk$",
+        platform = AppPlatform.Phone,
+        guideAr =
+          """
+          ما هو: عميل مفتوح المصدر ليوتيوب ويوتيوب ميوزيك في تطبيق واحد بواجهة زجاجية أنيقة، بلا إعلانات.
+
+          أول إعداد:
+          1. ثبّته من هنا وافتحه واختر لغتك.
+          2. سجّل الدخول بحسابك إن أردت اشتراكاتك وسجلّك، أو استخدمه دون حساب.
+          3. اضبط جودة التشغيل الافتراضية والتنزيل من الإعدادات.
+
+          الاستخدام: تصفّح الرئيسية والاشتراكات والبحث، شغّل الصوتيات في الخلفية مع كلمات الأغاني المزامنة، ونزّل الفيديو للاستخدام دون إنترنت.
+
+          مشاكل شائعة: إن توقف التشغيل فحدّث التطبيق أولًا لأن يوتيوب يغيّر واجهاته باستمرار. لشاشة التلفاز ثبّت بطاقة MeeTube TV.
+
+          تنبيه: التطبيق لا يقدّم محتوى؛ يعرض ما هو متاح علنًا على يوتيوب، وأنت مسؤول عن حسابك واستخدامك.
+          """.trimIndent(),
+        guideEn =
+          """
+          What it is: an open-source client that combines YouTube and YouTube Music in one app with a clean liquid-glass UI and no ads.
+
+          First setup:
+          1. Install it here, open it and pick your language.
+          2. Sign in with your account for subscriptions and history, or use it signed out.
+          3. Set default playback quality and downloads in Settings.
+
+          Use: browse Home, Subscriptions and Search; play audio in the background with synced lyrics; download videos for offline use.
+
+          Common problems: if playback stops, update the app first because YouTube changes its interfaces often. For TV screens install the MeeTube TV card.
+
+          Note: the app provides no content; it shows only what is publicly available on YouTube, and you are responsible for your account and use.
+          """.trimIndent(),
+      ),
+      AppEntry(
+        "jellyfin-androidtv",
+        "jellyfin/jellyfin-androidtv",
+        "org.jellyfin.androidtv",
+        listOf("d881796ed2a67ff6ef9f676828723c6b1fa18e09388962cba4abc4a594a69131"),
+        "Jellyfin for Android TV",
+        "عميل Jellyfin الرسمي للتلفاز لبثّ مكتبتك من سيرفرك · Official Jellyfin client for Android TV, streaming your own server library",
+        featured = true,
+        category = "entertainment",
+        developer = "Jellyfin",
+        license = "GPL-2.0",
+        assetPattern = "jellyfin-androidtv-v[0-9.]+-release\\.apk$",
+        platform = AppPlatform.Tv,
+        guideAr =
+          """
+          ما هو: عميل Jellyfin الرسمي لشاشات التلفاز، يشغّل مكتبتك الخاصة من أفلام ومسلسلات وموسيقى من سيرفر Jellyfin الذي تديره أنت.
+
+          أول إعداد:
+          1. ثبّته على التلفاز وافتحه.
+          2. أدخل عنوان سيرفر Jellyfin على شبكتك المنزلية.
+          3. سجّل الدخول بحساب السيرفر واختر المكتبة، أو استخدم الدخول السريع برمز من المتصفح.
+
+          الاستخدام: تنقّل بالريموت بين المكتبات وأكمل ما توقّفت عنده، واختر الصوت والترجمة قبل التشغيل.
+
+          مشاكل شائعة: إن لم يتصل بالسيرفر فتأكد أن التلفاز والسيرفر على الشبكة نفسها وأن العنوان والمنفذ صحيحان. مشاكل الصوت أو الترجمة غالبًا من إعدادات السيرفر لا التطبيق.
+
+          تنبيه: التطبيق مشغّل فقط؛ لا يوفّر أي محتوى. هذا الإصدار للتلفاز فقط.
+          """.trimIndent(),
+        guideEn =
+          """
+          What it is: the official Jellyfin client for Android TV. It plays your own movie, series and music library from the Jellyfin server you run.
+
+          First setup:
+          1. Install it on the TV and open it.
+          2. Enter your Jellyfin server address on the home network.
+          3. Sign in with the server account and pick a library, or use quick connect with a code from your browser.
+
+          Use: move between libraries with the remote and resume where you stopped; pick audio and subtitles before playback.
+
+          Common problems: if the server is not reachable, check that the TV and the server share the network and that the address and port are right. Audio or subtitle issues usually come from the server settings, not the app.
+
+          Note: the app is a player only and provides no content. This build is for TV only.
+          """.trimIndent(),
+      ),
+      AppEntry(
+        "moonlight",
+        "moonlight-stream/moonlight-android",
+        "com.limelight",
+        listOf("d6ce3a4df15060fe488fe52441a549dee4ba199b36e2cb1ed9085cca8bfa1aca"),
+        "Moonlight",
+        "بث ألعاب الكمبيوتر إلى الجوال والتلفاز بجودة عالية · Stream your PC games to phone and TV at high quality",
+        featured = true,
+        category = "entertainment",
+        developer = "Moonlight Stream",
+        license = "GPL-3.0",
+        assetPattern = "^app-nonRoot-release\\.apk$",
+        platform = AppPlatform.Both,
+        guideAr =
+          """
+          ما هو: عميل بثّ ألعاب مفتوح المصدر يستقبل شاشة الكمبيوتر وألعابه على الجوال والتلفاز عبر Sunshine أو NVIDIA GameStream، بجودة عالية وزمن استجابة منخفض.
+
+          أول إعداد:
+          1. ثبّت Sunshine على الكمبيوتر (أو استخدم GameStream على كروت NVIDIA المدعومة).
+          2. ثبّته هنا واتركه يبحث عن الكمبيوتر على الشبكة نفسها.
+          3. اربط الجهاز برقم PIN يظهر على الشاشة في الطرفين.
+
+          الاستخدام: اختر سطح المكتب أو أي لعبة من قائمة الكمبيوتر، وأضف أزرار تحكّم لمسية أو اربط يدًا أو جهاز تحكم.
+
+          مشاكل شائعة: إن لم يظهر الكمبيوتر فتأكد من الشبكة نفسها ومن إذن جدار الحماية لـSunshine. معالج الضعيف في التلفاز قد يحتاج تقليل الدقة أو معدل البت.
+          """.trimIndent(),
+        guideEn =
+          """
+          What it is: an open-source game-streaming client that shows your PC screen and games on phone and TV through Sunshine or NVIDIA GameStream, at high quality and low latency.
+
+          First setup:
+          1. Install Sunshine on the PC (or use GameStream on supported NVIDIA cards).
+          2. Install it here and let it find the PC on the same network.
+          3. Pair the device with the PIN shown on screen on both sides.
+
+          Use: pick the desktop or any game from the PC list, and add on-screen touch controls or pair a controller.
+
+          Common problems: if the PC is not listed, check that both devices share the network and allow Sunshine through the firewall. A weak TV chip may need lower resolution or bitrate.
+          """.trimIndent(),
+      ),
+      AppEntry(
+        "voice",
+        "PaulWoitaschek/Voice",
+        "de.ph1b.audiobook",
+        listOf("11a4caee0ba3eb5a352d1125abd32925209e896015a5d9ca0fd9f82dae204faa"),
+        "Voice",
+        "مشغّل كتب صوتية هادئ بلا إعلانات لملفاتك · Calm ad-free audiobook player for your own files",
+        featured = true,
+        category = "entertainment",
+        developer = "Paul Woitaschek",
+        license = "GPL-3.0",
+        assetPattern = "^voice-foss-release\\.apk$",
+        platform = AppPlatform.Phone,
+        guideAr =
+          """
+          ما هو: مشغّل كتب صوتية هادئ وبسيط بلا إعلانات، يشغّل ملفاتك الصوتية المحفوظة على جهازك مباشرة.
+
+          أول إعداد:
+          1. ثبّته وافتحه ووافق على إذن الوصول للملفات.
+          2. اختر المجلدات التي تحفظ فيها كتبك الصوتية.
+          3. اضبط سرعة القراءة ومؤقّت النوم وباقي الخيارات من الإعدادات.
+
+          الاستخدام: يستأنف من حيث توقّفت تلقائيًا، ويدعم الفصول والعلامات وسرعات القراءة، ويعمل مع سماعاتك وAndroid Auto.
+
+          تنبيه: هذه هي النسخة المفتوحة المصدر (FOSS) بلا أي مكوّن غير حر.
+          """.trimIndent(),
+        guideEn =
+          """
+          What it is: a calm, simple audiobook player with no ads that plays DRM-free audio files already saved on your device.
+
+          First setup:
+          1. Install and open it, then allow file access.
+          2. Pick the folders where you keep your audiobooks.
+          3. Set playback speed, sleep timer and other options in Settings.
+
+          Use: it resumes automatically where you stopped, and supports chapters, bookmarks and speed control, and works with headphones and Android Auto.
+
+          Note: this is the free open-source (FOSS) build with no non-free components.
+          """.trimIndent(),
+      ),
+      AppEntry(
+        "k9mail",
+        "thunderbird/thunderbird-android",
+        "com.fsck.k9",
+        listOf("55c8a523b97335f5bf60dfe8a9f3e1dde744516d9357e80a925b7b22e4f55524"),
+        "K-9 Mail",
+        "بريد إلكتروني مفتوح المصدر لحسابات متعددة · Open-source email client for multiple accounts",
+        featured = true,
+        category = "tools",
+        developer = "Thunderbird",
+        license = "Apache-2.0",
+        assetPattern = "^k9mail-[0-9][0-9.]*\\.apk$",
+        platform = AppPlatform.Phone,
+        guideAr =
+          """
+          ما هو: تطبيق بريد إلكتروني مفتوح المصدر من عائلة Thunderbird، يدعم عدة حسابات IMAP وPOP3.
+
+          أول إعداد:
+          1. ثبّته وأضف بريدك؛ يكتشف الإعدادات تلقائيًا في أغلب المزوّدين.
+          2. اسمح بالإشعارات إن أردت تنبيهات فورية.
+          3. اختر الصناديق التي تريد مزامنتها.
+
+          الاستخدام: صندوق موحّد لكل حساباتك، وبحث سريع، وتصوّر HTML، وتوقيع وتنظيم بالوسوم.
+
+          مشاكل شائعة: فشل الدخول مع Gmail أو Yahoo أو غيرهما يحتاج كلمة مرور تطبيق أو موافقة OAuth من المزوّد.
+          """.trimIndent(),
+        guideEn =
+          """
+          What it is: an open-source email client from the Thunderbird family that supports several IMAP and POP3 accounts.
+
+          First setup:
+          1. Install it and add your email; setup is detected automatically for most providers.
+          2. Allow notifications if you want instant alerts.
+          3. Choose which folders to sync.
+
+          Use: one unified inbox for all accounts, fast search, HTML view, signatures and tag-based organization.
+
+          Common problems: sign-in failures with Gmail, Yahoo or others usually need an app password or OAuth approval from the provider.
+          """.trimIndent(),
+      ),
+      AppEntry(
+        "gentv",
+        "Elaine-Lynn/GenTV",
+        "com.gentv.tv",
+        listOf("8d5b5378f9056880f3036d44bc2f4a48322141fbb8d8bc91951d61a4652d997f"),
+        "GenTV",
+        "لانشر تلفاز بلا إعلانات مع رفيق جوال · Ad-free Android TV launcher with a phone companion",
+        featured = true,
+        category = "entertainment",
+        developer = "Elaine-Lynn",
+        license = "MIT",
+        assetPattern = "^gentv-tv-v[0-9.]+-code[0-9]+\\.apk$",
+        platform = AppPlatform.Tv,
+        guideAr =
+          """
+          ما هو: لانشر بديل لشاشات Android TV وGoogle TV بلا إعلانات، مع رفيق جوال اختياري للتثبيت والتنظيف والتحكم.
+
+          أول إعداد:
+          1. ثبّته على التلفاز وافتحه.
+          2. اجعله الشاشة الرئيسية الافتراضية عند طلب النظام.
+          3. رتّب تطبيقاتك وخلفياتك من الإعدادات أو من التطبيق الرفيق على الجوال.
+
+          الاستخدام: شاشة رئيسية بصفوف تطبيقات منسّقة وخلفيات حيّة، مع دعم كامل للريموت ومدخلات المصادر.
+
+          مشاكل شائعة: إن لم يظهر كخيار رئيسية فافتح إعدادات التلفاز ثم التطبيقات الافتراضية واختر GenTV. رفيق الجوال متاح من موقع المشروع الرسمي.
+
+          تنبيه: التطبيق لا يوفّر محتوى، وأي تغيير في تطبيقات النظام يتم بتأكيدك ويمكن التراجع عنه.
+          """.trimIndent(),
+        guideEn =
+          """
+          What it is: an ad-free alternative launcher for Android TV and Google TV, with an optional phone companion for setup, cleanup and remote control.
+
+          First setup:
+          1. Install it on the TV and open it.
+          2. Make it the default home when the system asks.
+          3. Arrange your apps and wallpapers from its settings or from the companion app on your phone.
+
+          Use: a clean home with tidy app rows and live wallpapers, fully remote-friendly, plus input-source switching.
+
+          Common problems: if it is not offered as home, open TV settings, then default apps, and pick GenTV. The phone companion is available from the project's official site.
+
+          Note: the app provides no content; any change to system apps is made with your confirmation and can be reverted.
+          """.trimIndent(),
+      ),
+      AppEntry(
+        "oneplay",
+        "xskysharma/1-play",
+        "app.bbmtube.player",
+        listOf("ffa386eedfb46e2431ec1b3be727c57a66ee3ecbf636c5b4039051adb5edb5ba"),
+        "1-play",
+        "عميل يوتيوب بديل بلا حساب جوجل · Independent YouTube player without a Google account",
+        featured = true,
+        category = "entertainment",
+        developer = "Aakash Sharma",
+        license = "GPL-3.0",
+        assetPattern = "^1-play-[0-9.]+\\.apk$",
+        platform = AppPlatform.Phone,
+        guideAr =
+          """
+          ما هو: عميل يوتيوب بديل (BBM-Tube سابقًا) يعمل دون حساب جوجل: تتابع القنوات من قائمة محلية وتشغّل الصوت والفيديو في الخلفية.
+
+          أول إعداد:
+          1. ثبّته وافتحه واختر لغتك.
+          2. انقل اشتراكاتك من نسخة احتياطية إن كانت لديك.
+          3. اضبط الجودة الافتراضية من الإعدادات.
+
+          الاستخدام: تابع القنوات دون حساب، شغّل في الخلفية، ارجع بالبث المباشر، وانقل اشتراكاتك بين أجهزتك عبر رمز QR على شبكتك.
+
+          مشاكل شائعة: إن توقف التشغيل فحدّث التطبيق أولًا. لشاشة التلفاز ثبّت بطاقة 1-play TV.
+
+          تنبيه: التطبيق لا يقدّم محتوى؛ يعرض ما هو متاح علنًا على يوتيوب.
+          """.trimIndent(),
+        guideEn =
+          """
+          What it is: an independent YouTube player (formerly BBM-Tube) that works without a Google account: follow channels from a local list and play audio and video in the background.
+
+          First setup:
+          1. Install it, open it and pick your language.
+          2. Bring your subscriptions over from a backup if you have one.
+          3. Set default quality in Settings.
+
+          Use: follow channels without an account, play in the background, rewind live streams, and move subscriptions between devices by QR code on your own network.
+
+          Common problems: if playback stops, update the app first. For TV screens install the 1-play TV card.
+
+          Note: the app provides no content; it shows only what is publicly available on YouTube.
+          """.trimIndent(),
+      ),
+      AppEntry(
+        "oneplay-tv",
+        "xskysharma/1-play",
+        "app.bbmtube.tv",
+        listOf("ffa386eedfb46e2431ec1b3be727c57a66ee3ecbf636c5b4039051adb5edb5ba"),
+        "1-play TV",
+        "نسخة 1-play لشاشات التلفاز بلا حساب جوجل · The 1-play build for Android TV screens, no Google account",
+        featured = true,
+        category = "entertainment",
+        developer = "Aakash Sharma",
+        license = "GPL-3.0",
+        assetPattern = "^1-play-Android-TV-[0-9.]+\\.apk$",
+        platform = AppPlatform.Tv,
+        guideAr =
+          """
+          ما هو: نسخة 1-play لشاشات Android TV من عميل يوتيوب البديل (BBM-Tube سابقًا)، تعمل دون حساب جوجل وبريموت التحكم.
+
+          أول إعداد:
+          1. ثبّته على التلفاز وافتحه واختر لغتك.
+          2. تابع قنواتك من قائمة محلية، أو امسح رمز QR لنقل اشتراكاتك من تطبيق 1-play على جوالك.
+          3. اضبط الجودة الافتراضية من الإعدادات.
+
+          الاستخدام: تنقّل بالريموت بين الرئيسية والاشتراكات والبحث، وشغّل الفيديو وارجع بالبث المباشر.
+
+          مشاكل شائعة: إن توقف التشغيل فحدّث التطبيق أولًا لأن يوتيوب يغيّر واجهاته باستمرار.
+
+          تنبيه: التطبيق لا يقدّم محتوى؛ يعرض ما هو متاح علنًا على يوتيوب. هذا الإصدار للتلفاز فقط.
+          """.trimIndent(),
+        guideEn =
+          """
+          What it is: the Android TV build of the independent YouTube player 1-play (formerly BBM-Tube), working without a Google account and built for the remote.
+
+          First setup:
+          1. Install it on the TV, open it and pick your language.
+          2. Follow channels from a local list, or scan the QR code to move subscriptions from 1-play on your phone.
+          3. Set default quality in Settings.
+
+          Use: browse Home, Subscriptions and Search with the remote, play videos and rewind live streams.
+
+          Common problems: if playback stops, update the app first because YouTube changes its interfaces often.
+
+          Note: the app provides no content; it shows only what is publicly available on YouTube. This build is for TV only.
           """.trimIndent(),
       ),
     )
