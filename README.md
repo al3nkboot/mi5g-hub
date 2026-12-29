@@ -22,9 +22,14 @@
 
 ## التحميل
 
-- أحدث إصدار رسمي (v1.4.4 حاليًا): [صفحة الإصدارات](https://github.com/al3nkboot/mi5g-hub/releases/latest) — نزّل ملف APK من قسم Assets وثبّته، وبعدها يتولى التطبيق فحص تحديثاته بنفسه.
+- أحدث إصدار رسمي (v1.4.5 حاليًا): [صفحة الإصدارات](https://github.com/al3nkboot/mi5g-hub/releases/latest) — نزّل ملف APK من قسم Assets وثبّته، وبعدها يتولى التطبيق فحص تحديثاته بنفسه.
 - يتطلب Android 8.0 أو أحدث، ويدعم الهاتف والتلفاز بواجهة ريموت.
 - التطبيق مجاني ومفتوح المصدر، بلا إعلانات وبلا تتبّع وبلا حساب.
+
+## الجديد في v1.4.5
+
+- **إصلاح عرض اسم 1-play:** يظهر الاسم كاملًا في بطاقته وصفحة تفاصيله بدل ظهوره مقصوصًا.
+- **إصلاح عرض إصدار Voice:** يظهر الرقم النظيف 26.12.5 بدل الظهور المشوّه بذيل بناء طويل.
 
 ## الجديد في v1.4.4
 
@@ -130,6 +135,11 @@ MIT — انظر [LICENSE](LICENSE).
 ### Download
 
 Get the latest APK from the [releases page](https://github.com/al3nkboot/mi5g-hub/releases/latest) (Assets section). Requires Android 8.0+. Free and open source, no ads, no tracking, no account.
+
+### What's new in v1.4.5
+
+- **1-play name display fix:** the full name now shows on its card and details page instead of being truncated.
+- **Voice version display fix:** the clean 26.12.5 number now shows instead of a garbled long build suffix.
 
 ### What's new in v1.4.4
 
