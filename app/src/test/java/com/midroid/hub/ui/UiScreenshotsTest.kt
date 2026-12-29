@@ -271,7 +271,7 @@ private fun listsPreview(rtl: Boolean, fontScale: Float) {
           StoreCategoryList(
             selected = StoreCategory.Entertainment,
             onSelect = {},
-            counts = mapOf(StoreCategory.All to apps.size, StoreCategory.Favorites to 1),
+            counts = mapOf(StoreCategory.Entertainment to apps.size, StoreCategory.Tv to 1),
           )
           StoreMenuItems(onSelect = {})
         }
