@@ -22,9 +22,17 @@
 
 ## التحميل
 
-- أحدث إصدار رسمي (v1.4.5 حاليًا): [صفحة الإصدارات](https://github.com/al3nkboot/mi5g-hub/releases/latest) — نزّل ملف APK من قسم Assets وثبّته، وبعدها يتولى التطبيق فحص تحديثاته بنفسه.
+- أحدث إصدار رسمي (v1.5.0 حاليًا): [صفحة الإصدارات](https://github.com/al3nkboot/mi5g-hub/releases/latest) — نزّل ملف APK من قسم Assets وثبّته، وبعدها يتولى التطبيق فحص تحديثاته بنفسه.
 - يتطلب Android 8.0 أو أحدث، ويدعم الهاتف والتلفاز بواجهة ريموت.
 - التطبيق مجاني ومفتوح المصدر، بلا إعلانات وبلا تتبّع وبلا حساب.
+
+## الجديد في v1.5.0
+
+- **تصميم جديد بهوية «واحة عُمانية»:** لون واحد موحّد وخط عربي واحد واضح في كل الشاشات، ووضع فاتح جديد بألوان رملية هادئة إلى جانب الوضع الداكن.
+- **تنقّل أبسط:** شريط سفلي واحد ثابت بأربع وجهات فقط: المتجر والتصنيفات والتحديثات والمفضلة، وعدد التحديثات يظهر شارة على وجهتها.
+- **بطاقات موحّدة:** شكل واحد واضح لكل تطبيق في كل مكان، يعرض الإصدار المثبت والأحدث وزر الإجراء المناسب.
+- **«وصل حديثًا» بمعنى دقيق:** لا يعرض إلا التطبيقات الصادرة خلال آخر أربعة عشر يومًا، بعدّاد يطابق المعروض فعلًا.
+- **بحث أسرع:** صفحة بحث مخصصة بملء الشاشة ونتائج مجمعة بالأقسام، وصفحة «الحاسوب» ضمن التصنيفات.
 
 ## الجديد في v1.4.5
 
@@ -135,6 +143,14 @@ MIT — انظر [LICENSE](LICENSE).
 ### Download
 
 Get the latest APK from the [releases page](https://github.com/al3nkboot/mi5g-hub/releases/latest) (Assets section). Requires Android 8.0+. Free and open source, no ads, no tracking, no account.
+
+### What's new in v1.5.0
+
+- **A new Oasis design:** one unified color and one clear Arabic font across every screen, plus a new light theme on warm sand surfaces next to the dark theme.
+- **Simpler navigation:** one fixed bottom bar with four destinations only — Store, Categories, Updates and Favorites — with the update count as a badge on its destination.
+- **One card family:** a single clear card shape for every app everywhere, showing the installed and latest versions and the right action.
+- **An honest "New arrivals":** only apps released within the last fourteen days, with a counter that always matches what is shown.
+- **Faster search:** a dedicated full-screen search page with results grouped by section, and a Computer page inside Categories.
 
 ### What's new in v1.4.5
 

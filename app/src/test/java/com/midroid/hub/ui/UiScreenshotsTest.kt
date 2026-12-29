@@ -475,3 +475,36 @@ class OasisDestinationsShots {
     }
   }
 }
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [35], qualifiers = "ar-w411dp-h2600dp-xxhdpi")
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+class OasisDetailsLightShot {
+  @Test
+  fun detailsArabicLight() {
+    val app = fixture().apps.first { it.entry.id == "lumora" }
+    captureRoboImage("build/screens/oasis_details_ar_light.png", roborazziComposeOptions = detailsTallOptions()) {
+      destPreview(dark = false) { AppDetailsScreen(app, { _, _ -> }) }
+    }
+  }
+
+  @Test
+  fun settingsArabicLight() {
+    captureRoboImage("build/screens/oasis_settings_ar_light.png", roborazziComposeOptions = detailsTallOptions()) {
+      destPreview(dark = false) {
+        HubScreen(
+          fixture().copy(screen = "settings"),
+          onRefresh = {},
+          onAction = { _, _ -> },
+          onAuto = {},
+          onWifi = {},
+          onInterval = {},
+          onDismissBanner = {},
+          language = "ar",
+          onUpdateAll = {},
+          onInstallSettings = {},
+        )
+      }
+    }
+  }
+}
