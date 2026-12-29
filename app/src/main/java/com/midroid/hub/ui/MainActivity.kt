@@ -64,36 +64,16 @@ import com.midroid.hub.R
 import com.midroid.hub.worker.HubNotifier
 import com.midroid.hub.data.*
 
-private val ManagerBg = Color(0xFF121417)
-private val ManagerSurface = Color(0xFF1C1F24)
-internal val ManagerCard = Color(0xFF23272E)
-internal val ManagerTeal = Color(0xFF70D7B4)
+private val ManagerBg = Color(0xFF101614)
+private val ManagerSurface = Color(0xFF171D1B)
+internal val ManagerCard = Color(0xFF232B29)
+internal val ManagerTeal = Color(0xFF5FBAC2)
 private val ManagerBlue = Color(0xFF4C8DFF)
 private val ManagerGreen = Color(0xFF3DDC84)
 private val ManagerAmber = Color(0xFFF9A825)
 private val ManagerAmberBg = Color(0xFF3A2E12)
 private val ManagerRed = Color(0xFFFF6B6B)
-internal val ManagerMuted = Color(0xFF9AA3AF)
-
-private fun managerDarkScheme() =
-  darkColorScheme(
-    primary = ManagerTeal,
-    onPrimary = Color(0xFF00382A),
-    secondary = ManagerBlue,
-    onSecondary = Color.White,
-    tertiary = ManagerAmber,
-    background = ManagerBg,
-    surface = ManagerSurface,
-    surfaceVariant = ManagerCard,
-    onBackground = Color(0xFFE8EAED),
-    onSurface = Color(0xFFE8EAED),
-    onSurfaceVariant = ManagerMuted,
-    error = ManagerRed,
-    errorContainer = Color(0xFF4A1C1C),
-    onErrorContainer = Color(0xFFFFDAD6),
-    secondaryContainer = ManagerAmberBg,
-    onSecondaryContainer = ManagerAmber,
-  )
+internal val ManagerMuted = Color(0xFFA9B4AC)
 
 class MainActivity : ComponentActivity() {
   private lateinit var controller: HubController
@@ -141,7 +121,10 @@ class MainActivity : ComponentActivity() {
     }
     setContent {
       val state by controller.state.collectAsState()
-      MaterialTheme(colorScheme = managerDarkScheme()) {
+      // Phase 0 of the Oasis redesign: the new foundation (Oasis schemes +
+      // Noto typography) drives the root; screens still consume it through the
+      // existing dark palette until their phase reworks them onto the scheme.
+      HubTheme(darkTheme = true) {
         Surface(color = MaterialTheme.colorScheme.background) {
           HubScreen(
             state,
