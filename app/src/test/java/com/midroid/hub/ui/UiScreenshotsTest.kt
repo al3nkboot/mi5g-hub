@@ -6,6 +6,9 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -262,7 +265,9 @@ private fun listsPreview(rtl: Boolean, fontScale: Float) {
             .verticalScroll(rememberScrollState()),
           verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp),
         ) {
-          CategoriesScreen(fixture()) {}
+          Box(Modifier.fillMaxWidth().height(900.dp)) {
+            CategoriesScreen(fixture()) {}
+          }
           fixture().apps.take(3).forEach { app ->
             AppRowCard(app, onAction = { _, _ -> }, onDetails = {})
           }
