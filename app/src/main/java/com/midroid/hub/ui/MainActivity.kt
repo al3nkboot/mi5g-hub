@@ -930,18 +930,18 @@ private fun DownloaderCodes() {
       stringResource(R.string.downloader_codes),
       style = MaterialTheme.typography.titleMedium,
       fontWeight = FontWeight.Bold,
-      color = ManagerTeal,
+      color = MaterialTheme.colorScheme.primary,
       modifier = Modifier.padding(top = 10.dp),
     )
     Text(
       stringResource(R.string.downloader_instructions),
       style = MaterialTheme.typography.bodySmall,
-      color = ManagerMuted,
+      color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
     downloaderCodes.forEach { item ->
       Surface(
-        shape = RoundedCornerShape(14.dp),
-        color = ManagerCard,
+        shape = Oasis.shapeMd,
+        color = MaterialTheme.colorScheme.surfaceVariant,
         modifier =
           Modifier.fillMaxWidth().clickable {
             clipboard.setText(AnnotatedString(item.code))
@@ -958,14 +958,14 @@ private fun DownloaderCodes() {
             Text(
               if (arabic) item.noteAr else item.noteEn,
               style = MaterialTheme.typography.bodySmall,
-              color = ManagerMuted,
+              color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
           }
           Text(
             item.code,
             style = MaterialTheme.typography.headlineSmall,
             fontWeight = FontWeight.Bold,
-            color = ManagerTeal,
+            color = MaterialTheme.colorScheme.primary,
           )
         }
       }

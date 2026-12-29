@@ -259,28 +259,19 @@ private fun listsPreview(rtl: Boolean, fontScale: Float) {
       Surface(color = MaterialTheme.colorScheme.background) {
         androidx.compose.foundation.layout.Column(
           Modifier.padding(12.dp)
-            .verticalScroll(rememberScrollState())
+            .verticalScroll(rememberScrollState()),
+          verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp),
         ) {
-          val apps = fixture().apps
-          StoreIconShelf(
-            title = "مختارات Mi5G",
-            apps = apps.take(5),
-            onDetails = {},
-          )
-          StoreOrderedList(apps = apps.take(3), onDetails = {})
-          StoreCategoryList(
-            selected = StoreCategory.Entertainment,
-            onSelect = {},
-            counts = mapOf(StoreCategory.All to apps.size, StoreCategory.Favorites to 1),
-          )
-          StoreMenuItems(onSelect = {})
+          CategoriesScreen(fixture()) {}
+          fixture().apps.take(3).forEach { app ->
+            AppRowCard(app, onAction = { _, _ -> }, onDetails = {})
+          }
         }
       }
     }
   }
 }
 
-@RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], qualifiers = "ar-w411dp-h2400dp-night-xxhdpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class StoreListsShots {
