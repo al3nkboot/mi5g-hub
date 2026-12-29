@@ -68,17 +68,6 @@ import com.midroid.hub.R
 import com.midroid.hub.worker.HubNotifier
 import com.midroid.hub.data.*
 
-private val ManagerBg = Color(0xFF101614)
-private val ManagerSurface = Color(0xFF171D1B)
-internal val ManagerCard = Color(0xFF232B29)
-internal val ManagerTeal = Color(0xFF5FBAC2)
-private val ManagerBlue = Color(0xFF4C8DFF)
-private val ManagerGreen = Color(0xFF3DDC84)
-private val ManagerAmber = Color(0xFFF9A825)
-private val ManagerAmberBg = Color(0xFF3A2E12)
-private val ManagerRed = Color(0xFFFF6B6B)
-internal val ManagerMuted = Color(0xFFA9B4AC)
-
 class MainActivity : ComponentActivity() {
   private lateinit var controller: HubController
   private val prefs by lazy { getPreferences(0) }
@@ -125,10 +114,7 @@ class MainActivity : ComponentActivity() {
     }
     setContent {
       val state by controller.state.collectAsState()
-      // Phase 0 of the Oasis redesign: the new foundation (Oasis schemes +
-      // Noto typography) drives the root; screens still consume it through the
-      // existing dark palette until their phase reworks them onto the scheme.
-      HubTheme(darkTheme = true) {
+      HubTheme(darkTheme = androidx.compose.foundation.isSystemInDarkTheme()) {
         Surface(color = MaterialTheme.colorScheme.background) {
           HubScreen(
             state,
@@ -1062,7 +1048,7 @@ fun SettingsScreen(
             else R.string.notifications_status_off
           ),
           style = MaterialTheme.typography.bodySmall,
-          color = if (state.notificationsAllowed) ManagerGreen else ManagerRed,
+          color = if (state.notificationsAllowed) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
         )
       }
       OutlinedButton(onClick = onNotifications) {
@@ -1210,44 +1196,24 @@ internal fun AppDetailsScreen(app: AppUi, onAction: (AppEntry, String) -> Unit) 
       Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(displayAppName(entry.name), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
         if (entry.description.isNotBlank())
-          Text(entry.description, style = MaterialTheme.typography.bodyMedium, color = ManagerMuted)
+          Text(entry.description, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         if (entry.platform == AppPlatform.Tv) TvOnlyBadge()
       }
-    }
-
-    OutlinedButton(onClick = { onAction(entry, "favorite") }, modifier = Modifier.fillMaxWidth()) {
-      Icon(
-        Icons.Filled.Star,
-        contentDescription = null,
-        tint = if (app.favorite) ManagerAmber else ManagerMuted,
-      )
-      Spacer(Modifier.width(8.dp))
-      Text(
-        stringResource(
-          if (app.favorite) R.string.details_unfavorite else R.string.details_favorite
-        )
-      )
-    }
-
-    if (app.signatureMismatch) {
-      Surface(shape = RoundedCornerShape(8.dp), color = MaterialTheme.colorScheme.errorContainer) {
-        Text(
-          stringResource(R.string.signature_warning),
-          Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-          color = MaterialTheme.colorScheme.onErrorContainer,
-          style = MaterialTheme.typography.labelMedium,
-        )
-      }
-    } else if (app.error != null) {
-      Surface(shape = RoundedCornerShape(8.dp), color = MaterialTheme.colorScheme.errorContainer) {
-        Text(
-          appErrorText(app.error),
-          Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-          color = MaterialTheme.colorScheme.onErrorContainer,
-          style = MaterialTheme.typography.labelMedium,
+      IconButton(onClick = { onAction(entry, "favorite") }) {
+        Icon(
+          Icons.Filled.Star,
+          contentDescription =
+            stringResource(
+              if (app.favorite) R.string.details_unfavorite else R.string.details_favorite
+            ),
+          tint =
+            if (app.favorite) OasisStar
+            else MaterialTheme.colorScheme.onSurfaceVariant,
         )
       }
     }
+
+    AppWarning(app)
 
     if (app.busy) {
       if (app.progress == null) LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
@@ -1270,7 +1236,6 @@ internal fun AppDetailsScreen(app: AppUi, onAction: (AppEntry, String) -> Unit) 
       Button(
         onClick = { openUrl(context, entry.officialUrl) },
         modifier = Modifier.fillMaxWidth(),
-        colors = ButtonDefaults.buttonColors(containerColor = ManagerBlue, contentColor = Color.White),
       ) {
         Text(stringResource(R.string.official_source))
       }
@@ -1285,8 +1250,6 @@ internal fun AppDetailsScreen(app: AppUi, onAction: (AppEntry, String) -> Unit) 
             onClick = { onAction(entry, "open") },
             enabled = app.installedVersion != null,
             modifier = Modifier.fillMaxWidth(),
-            colors =
-              ButtonDefaults.buttonColors(containerColor = ManagerGreen, contentColor = Color.Black),
           ) {
             Text(stringResource(if (ownPackage) R.string.back_home else R.string.open))
           }
@@ -1295,7 +1258,6 @@ internal fun AppDetailsScreen(app: AppUi, onAction: (AppEntry, String) -> Unit) 
             onClick = { onAction(entry, "update") },
             enabled = primaryEnabled && rel != null,
             modifier = Modifier.fillMaxWidth(),
-            colors = ButtonDefaults.buttonColors(containerColor = ManagerBlue, contentColor = Color.White),
           ) {
             Text(stringResource(R.string.update))
           }
@@ -1304,7 +1266,6 @@ internal fun AppDetailsScreen(app: AppUi, onAction: (AppEntry, String) -> Unit) 
             onClick = { onAction(entry, "install") },
             enabled = primaryEnabled && rel != null,
             modifier = Modifier.fillMaxWidth(),
-            colors = ButtonDefaults.buttonColors(containerColor = ManagerBlue, contentColor = Color.White),
           ) {
             Text(stringResource(R.string.install))
           }
@@ -1312,7 +1273,11 @@ internal fun AppDetailsScreen(app: AppUi, onAction: (AppEntry, String) -> Unit) 
           Button(
             onClick = { onAction(entry, "uninstall") },
             modifier = Modifier.fillMaxWidth(),
-            colors = ButtonDefaults.buttonColors(containerColor = ManagerRed, contentColor = Color.White),
+            colors =
+              ButtonDefaults.buttonColors(
+                containerColor = MaterialTheme.colorScheme.error,
+                contentColor = MaterialTheme.colorScheme.onError,
+              ),
           ) {
             Text(stringResource(R.string.uninstall))
           }
@@ -1320,10 +1285,10 @@ internal fun AppDetailsScreen(app: AppUi, onAction: (AppEntry, String) -> Unit) 
 
     if (app.installedVersion != null && !ownPackage && action != UpdateAction.SignatureMismatch)
       OutlinedButton(onClick = { onAction(entry, "uninstall") }, modifier = Modifier.fillMaxWidth()) {
-        Text(stringResource(R.string.uninstall), color = ManagerRed)
+        Text(stringResource(R.string.uninstall), color = MaterialTheme.colorScheme.error)
       }
 
-    Surface(shape = RoundedCornerShape(14.dp), color = ManagerCard, modifier = Modifier.fillMaxWidth()) {
+    Surface(shape = Oasis.shapeMd, color = MaterialTheme.colorScheme.surfaceVariant, modifier = Modifier.fillMaxWidth()) {
       Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         FactRow(R.string.details_version, rel?.tag?.let(::displayVersion) ?: "—")
         FactRow(
@@ -1344,12 +1309,12 @@ internal fun AppDetailsScreen(app: AppUi, onAction: (AppEntry, String) -> Unit) 
       stringResource(R.string.details_screenshots),
       style = MaterialTheme.typography.titleMedium,
       fontWeight = FontWeight.Bold,
-      color = ManagerTeal,
+      color = MaterialTheme.colorScheme.primary,
     )
     Text(
       stringResource(R.string.details_no_screenshots),
       style = MaterialTheme.typography.bodySmall,
-      color = ManagerMuted,
+      color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
 
     if (rel != null) {
@@ -1357,7 +1322,7 @@ internal fun AppDetailsScreen(app: AppUi, onAction: (AppEntry, String) -> Unit) 
         stringResource(R.string.details_release_notes),
         style = MaterialTheme.typography.titleMedium,
         fontWeight = FontWeight.Bold,
-        color = ManagerTeal,
+        color = MaterialTheme.colorScheme.primary,
       )
       val notes =
         if (rel.body.isBlank()) stringResource(R.string.details_no_notes) else stripReleaseNotes(rel.body)
@@ -1372,7 +1337,7 @@ internal fun AppDetailsScreen(app: AppUi, onAction: (AppEntry, String) -> Unit) 
         stringResource(R.string.guide),
         style = MaterialTheme.typography.titleMedium,
         fontWeight = FontWeight.Bold,
-        color = ManagerTeal,
+        color = MaterialTheme.colorScheme.primary,
       )
       Text(guide, style = MaterialTheme.typography.bodySmall)
     }
@@ -1385,7 +1350,7 @@ private fun FactRow(label: Int, value: String) {
     Text(
       stringResource(label),
       style = MaterialTheme.typography.labelMedium,
-      color = ManagerMuted,
+      color = MaterialTheme.colorScheme.onSurfaceVariant,
       modifier = Modifier.weight(0.38f),
     )
     Text(value, style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(0.62f))
