@@ -115,6 +115,7 @@ internal fun AppActionButton(
   app: AppUi,
   onAction: (AppEntry, String) -> Unit,
   modifier: Modifier = Modifier,
+  contentPadding: PaddingValues = ButtonDefaults.ContentPadding,
 ) {
   val context = LocalContext.current
   val ownPackage = app.entry.packageName == context.packageName
@@ -122,7 +123,11 @@ internal fun AppActionButton(
     UpdateDecision.decide(app.installedVersion, app.release?.tag.orEmpty(), !app.signatureMismatch)
   val primaryEnabled = !app.busy && !app.signatureMismatch
   if (app.entry.officialUrl != null && app.release == null) {
-    Button(onClick = { openUrl(context, app.entry.officialUrl) }, modifier = modifier) {
+    Button(
+      onClick = { openUrl(context, app.entry.officialUrl) },
+      modifier = modifier,
+      contentPadding = contentPadding,
+    ) {
       Text(stringResource(R.string.official_source), maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
     return
@@ -133,6 +138,7 @@ internal fun AppActionButton(
         onClick = { onAction(app.entry, "open") },
         enabled = app.installedVersion != null && !app.busy,
         modifier = modifier,
+        contentPadding = contentPadding,
       ) {
         Text(
           stringResource(if (ownPackage) R.string.back_home else R.string.open),
@@ -145,6 +151,7 @@ internal fun AppActionButton(
         onClick = { onAction(app.entry, "update") },
         enabled = primaryEnabled && app.release != null,
         modifier = modifier,
+        contentPadding = contentPadding,
       ) {
         Text(stringResource(R.string.update), maxLines = 1, overflow = TextOverflow.Ellipsis)
       }
@@ -153,6 +160,7 @@ internal fun AppActionButton(
         onClick = { onAction(app.entry, "install") },
         enabled = primaryEnabled && app.release != null,
         modifier = modifier,
+        contentPadding = contentPadding,
       ) {
         Text(stringResource(R.string.install), maxLines = 1, overflow = TextOverflow.Ellipsis)
       }
@@ -160,6 +168,7 @@ internal fun AppActionButton(
       Button(
         onClick = { onAction(app.entry, "uninstall") },
         modifier = modifier,
+        contentPadding = contentPadding,
         colors =
           ButtonDefaults.buttonColors(
             containerColor = MaterialTheme.colorScheme.error,
@@ -369,7 +378,7 @@ fun AppShelfCard(
     }
   Card(
     modifier =
-      Modifier.width(104.dp)
+      Modifier.width(124.dp)
         .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)
         .onFocusChanged { focused = it.isFocused }
         .focusable()
@@ -408,7 +417,12 @@ fun AppShelfCard(
       if (app.busy) {
         LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
       } else {
-        AppActionButton(app, onAction, Modifier.fillMaxWidth())
+        AppActionButton(
+          app,
+          onAction,
+          Modifier.fillMaxWidth(),
+          PaddingValues(horizontal = 12.dp),
+        )
       }
     }
   }
