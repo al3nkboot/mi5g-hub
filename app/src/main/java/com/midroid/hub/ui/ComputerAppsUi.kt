@@ -81,17 +81,17 @@ fun ComputerAppsSection(apps: List<ComputerApp> = ComputerApps.apps) {
       stringResource(R.string.computer_section_title),
       style = MaterialTheme.typography.titleMedium,
       fontWeight = FontWeight.Bold,
-      color = ManagerTeal,
+      color = MaterialTheme.colorScheme.primary,
     )
     Text(
       stringResource(R.string.computer_section_subtitle),
       style = MaterialTheme.typography.bodySmall,
-      color = ManagerMuted,
+      color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
     apps.forEach { app ->
       Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
+        shape = Oasis.shapeMd,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
       ) {
         Column(
@@ -106,14 +106,14 @@ fun ComputerAppsSection(apps: List<ComputerApp> = ComputerApps.apps) {
               modifier = Modifier.weight(1f),
             )
             Surface(
-              shape = RoundedCornerShape(50),
-              color = ManagerTeal.copy(alpha = 0.18f),
+              shape = Oasis.pill,
+              color = MaterialTheme.colorScheme.primaryContainer,
             ) {
               Text(
                 stringResource(R.string.computer_no_install_badge),
                 style = MaterialTheme.typography.labelSmall,
                 fontWeight = FontWeight.SemiBold,
-                color = ManagerTeal,
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
               )
             }
@@ -122,12 +122,12 @@ fun ComputerAppsSection(apps: List<ComputerApp> = ComputerApps.apps) {
           Text(
             "${app.developer} · ${app.license}",
             style = MaterialTheme.typography.labelSmall,
-            color = ManagerMuted,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
           )
           Text(
             stringResource(R.string.computer_systems, app.systems),
             style = MaterialTheme.typography.labelSmall,
-            color = ManagerMuted,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
           )
           if (app.note.isNotBlank()) {
             Text(
@@ -162,7 +162,7 @@ fun ComputerAppsSection(apps: List<ComputerApp> = ComputerApps.apps) {
           Text(
             stringResource(R.string.computer_qr_hint),
             style = MaterialTheme.typography.bodySmall,
-            color = ManagerMuted,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
           )
         }
       },
