@@ -272,6 +272,7 @@ private fun listsPreview(rtl: Boolean, fontScale: Float) {
   }
 }
 
+@RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], qualifiers = "ar-w411dp-h2400dp-night-xxhdpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class StoreListsShots {
