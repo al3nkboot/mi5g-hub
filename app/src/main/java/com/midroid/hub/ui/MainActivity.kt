@@ -484,7 +484,7 @@ fun HubScreen(
             when {
               detailApp != null ->
                 Text(
-                  detailApp.entry.name,
+                  displayAppName(detailApp.entry.name),
                   maxLines = 1,
                   overflow = TextOverflow.Ellipsis,
                   style = MaterialTheme.typography.titleLarge,
@@ -1136,7 +1136,7 @@ private fun ManagerAppCard(
         AppIcon(installedIcon, placeholder)
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
           Text(
-            label,
+            displayAppName(label),
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.Bold,
             maxLines = 1,
@@ -1148,7 +1148,7 @@ private fun ManagerAppCard(
             stringResource(
               R.string.version_line,
               app.installedVersion ?: stringResource(R.string.not_installed_short),
-              app.release?.tag ?: "—",
+              app.release?.tag?.let(::displayVersion) ?: "—",
             ),
             style = MaterialTheme.typography.bodySmall,
             color = ManagerMuted,
@@ -1551,7 +1551,7 @@ internal fun AppDetailsScreen(app: AppUi, onAction: (AppEntry, String) -> Unit) 
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.Top) {
       AppIcon(installedIcon, appPlaceholderIcon(entry.id))
       Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(entry.name, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+        Text(displayAppName(entry.name), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
         if (entry.description.isNotBlank())
           Text(entry.description, style = MaterialTheme.typography.bodyMedium, color = ManagerMuted)
         if (entry.platform == AppPlatform.Tv) TvOnlyBadge()
@@ -1668,7 +1668,7 @@ internal fun AppDetailsScreen(app: AppUi, onAction: (AppEntry, String) -> Unit) 
 
     Surface(shape = RoundedCornerShape(14.dp), color = ManagerCard, modifier = Modifier.fillMaxWidth()) {
       Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        FactRow(R.string.details_version, rel?.tag ?: "—")
+        FactRow(R.string.details_version, rel?.tag?.let(::displayVersion) ?: "—")
         FactRow(
           R.string.details_installed,
           app.installedVersion ?: stringResource(R.string.not_installed),
