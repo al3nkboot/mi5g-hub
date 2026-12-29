@@ -74,7 +74,7 @@ private fun StoreShelfItem(app: AppUi, onClick: () -> Unit) {
   ) {
     AppIcon(icon, appPlaceholderIcon(app.entry.id), size = 68.dp)
     Text(
-      app.entry.name,
+      displayAppName(app.entry.name),
       style = MaterialTheme.typography.labelMedium,
       textAlign = TextAlign.Center,
       maxLines = 2,
@@ -113,7 +113,7 @@ private fun StoreListRow(app: AppUi, onClick: () -> Unit) {
       AppIcon(icon, appPlaceholderIcon(app.entry.id))
       Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Text(
-          app.entry.name,
+          displayAppName(app.entry.name),
           style = MaterialTheme.typography.titleMedium,
           fontWeight = FontWeight.Bold,
           maxLines = 1,
@@ -130,7 +130,7 @@ private fun StoreListRow(app: AppUi, onClick: () -> Unit) {
         Text(
           stringResource(
             R.string.store_list_facts,
-            app.release?.tag ?: "—",
+            app.release?.tag?.let(::displayVersion) ?: "—",
             app.installedVersion ?: stringResource(R.string.not_installed),
           ),
           style = MaterialTheme.typography.labelMedium,

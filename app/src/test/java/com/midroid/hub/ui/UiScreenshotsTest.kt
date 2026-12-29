@@ -60,6 +60,23 @@ private fun fixture(): HubUiState {
   return HubUiState(apps = apps, favorites = setOf("mi5g-tv"))
 }
 
+/** Fixture with the Voice build-suffixed tag and 1-play's latest release for display checks. */
+private fun displayFixState(): HubUiState {
+  val base = fixture()
+  val apps =
+    listOf("oneplay", "voice").map { id ->
+      val app = base.apps.first { it.entry.id == id }
+      when (id) {
+        "oneplay" -> app.copy(release = release("v3.0.8", "oneplay-v3.0.8.apk", app.entry.repo))
+        else ->
+          app.copy(
+            release = release("26.12.5-5449966", "voice-26.12.5-5449966.apk", app.entry.repo)
+          )
+      }
+    }
+  return base.copy(apps = apps, favorites = emptySet())
+}
+
 /** Roborazzi pins the window to 411x891dp unless a size option is given; the 11-app home needs more. */
 private fun tallOptions() = RoborazziComposeOptions.Builder()
   .addOption(RoborazziComposeSizeOption(411, 3500))
@@ -87,6 +104,26 @@ private fun preview(state: HubUiState) {
         language = "ar",
         onUpdateAll = {},
         onInstallSettings = {},
+      )
+    }
+  }
+}
+
+@androidx.compose.runtime.Composable
+private fun storeCategoryPreview(state: HubUiState, category: StoreCategory) {
+  MaterialTheme(
+    colorScheme =
+      darkColorScheme(
+        primary = Color(0xFF70D7B4),
+        background = Color(0xFF121417),
+        surface = Color(0xFF1C1F24),
+      )
+  ) {
+    Surface(color = Color(0xFF121417)) {
+      HomeScreen(
+        state,
+        onAction = { _, _ -> },
+        category = category,
       )
     }
   }
@@ -285,6 +322,47 @@ class StoreListsShots {
   fun storeListsArabicRtlLargeFont() {
     captureRoboImage("build/screens/ar_manager_store_lists_rtl_font200.png", roborazziComposeOptions = detailsTallOptions()) {
       listsPreview(rtl = true, fontScale = 2f)
+    }
+  }
+}
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [35], qualifiers = "ar-w411dp-h3500dp-night-xxhdpi")
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+class StoreDisplayFixShots {
+  private fun cardOptions() = RoborazziComposeOptions.Builder()
+    .addOption(RoborazziComposeSizeOption(411, 1400))
+    .build()
+
+  @Test
+  fun homeCardsOnePlayAndVoice() {
+    captureRoboImage(
+      "build/screens/ar_manager_card_1play_voice_fix.png",
+      roborazziComposeOptions = cardOptions(),
+    ) {
+      storeCategoryPreview(displayFixState(), StoreCategory.Entertainment)
+    }
+  }
+
+  @Test
+  fun detailsOnePlay() {
+    val app = displayFixState().apps.first { it.entry.id == "oneplay" }
+    captureRoboImage(
+      "build/screens/ar_manager_details_1play_fix.png",
+      roborazziComposeOptions = detailsTallOptions(),
+    ) {
+      detailsPreview(app, rtl = true, fontScale = 1f)
+    }
+  }
+
+  @Test
+  fun detailsVoice() {
+    val app = displayFixState().apps.first { it.entry.id == "voice" }
+    captureRoboImage(
+      "build/screens/ar_manager_details_voice_fix.png",
+      roborazziComposeOptions = detailsTallOptions(),
+    ) {
+      detailsPreview(app, rtl = true, fontScale = 1f)
     }
   }
 }
