@@ -106,10 +106,11 @@ private fun preview(state: HubUiState) {
 private fun storeCategoryPreview(state: HubUiState, category: StoreCategory) {
   HubTheme(darkTheme = true) {
     Surface(color = MaterialTheme.colorScheme.background) {
-      HomeScreen(
+      CategoryPageScreen(
         state,
+        category,
+        AppSort.Name,
         onAction = { _, _ -> },
-        category = category,
       )
     }
   }
@@ -343,7 +344,7 @@ class StoreDisplayFixShots {
 private fun lightPreview(state: HubUiState) {
   HubTheme(darkTheme = false) {
     Surface(color = MaterialTheme.colorScheme.background) {
-      HomeScreen(state, onAction = { _, _ -> })
+      StoreHomeScreen(state, onAction = { _, _ -> })
     }
   }
 }
@@ -376,6 +377,104 @@ class ComputerCardsShot {
           }
         }
       }
+    }
+  }
+}
+
+// ===== «متجر الواحة» destination shots (redesign phases 1-3) =====
+
+@androidx.compose.runtime.Composable
+private fun destPreview(dark: Boolean, fontScale: Float = 1f, content: @androidx.compose.runtime.Composable () -> Unit) {
+  val density = androidx.compose.ui.platform.LocalDensity.current
+  androidx.compose.runtime.CompositionLocalProvider(
+    androidx.compose.ui.platform.LocalDensity provides
+      androidx.compose.ui.unit.Density(density.density, fontScale)
+  ) {
+    HubTheme(darkTheme = dark) {
+      Surface(color = MaterialTheme.colorScheme.background) { content() }
+    }
+  }
+}
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [35], qualifiers = "ar-w411dp-h3500dp-night-xxhdpi")
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+class OasisStoreHomeShots {
+  @Test
+  fun storeHomeArabicDark() {
+    captureRoboImage("build/screens/oasis_store_home_ar_dark.png", roborazziComposeOptions = tallOptions()) {
+      destPreview(dark = true) { StoreHomeScreen(fixture(), onAction = { _, _ -> }) }
+    }
+  }
+
+  @Test
+  fun storeHomeArabicDarkFont200() {
+    captureRoboImage("build/screens/oasis_store_home_ar_dark_font200.png", roborazziComposeOptions = tallOptions()) {
+      destPreview(dark = true, fontScale = 2f) { StoreHomeScreen(fixture(), onAction = { _, _ -> }) }
+    }
+  }
+}
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [35], qualifiers = "ar-w411dp-h3500dp-xxhdpi")
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+class OasisStoreHomeLightShot {
+  @Test
+  fun storeHomeArabicLight() {
+    captureRoboImage("build/screens/oasis_store_home_ar_light.png", roborazziComposeOptions = tallOptions()) {
+      destPreview(dark = false) { StoreHomeScreen(fixture(), onAction = { _, _ -> }) }
+    }
+  }
+}
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [35], qualifiers = "en-w411dp-h3500dp-xxhdpi")
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+class OasisStoreHomeEnglishShot {
+  @Test
+  fun storeHomeEnglishLight() {
+    captureRoboImage("build/screens/oasis_store_home_en_light.png", roborazziComposeOptions = tallOptions()) {
+      destPreview(dark = false) { StoreHomeScreen(fixture(), onAction = { _, _ -> }) }
+    }
+  }
+}
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [35], qualifiers = "ar-w411dp-h1400dp-night-xxhdpi")
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+class OasisDestinationsShots {
+  @Test
+  fun categoriesArabicDark() {
+    captureRoboImage("build/screens/oasis_categories_ar_dark.png", roborazziComposeOptions = detailsTallOptions()) {
+      destPreview(dark = true) { CategoriesScreen(fixture()) {} }
+    }
+  }
+
+  @Test
+  fun categoriesArabicLight() {
+    captureRoboImage("build/screens/oasis_categories_ar_light.png", roborazziComposeOptions = detailsTallOptions()) {
+      destPreview(dark = false) { CategoriesScreen(fixture()) {} }
+    }
+  }
+
+  @Test
+  fun updatesArabicDark() {
+    captureRoboImage("build/screens/oasis_updates_ar_dark.png", roborazziComposeOptions = detailsTallOptions()) {
+      destPreview(dark = true) { UpdatesScreen(fixture(), onAction = { _, _ -> }) }
+    }
+  }
+
+  @Test
+  fun favoritesArabicDark() {
+    captureRoboImage("build/screens/oasis_favorites_ar_dark.png", roborazziComposeOptions = detailsTallOptions()) {
+      destPreview(dark = true) { FavoritesScreen(fixture(), onAction = { _, _ -> }) }
+    }
+  }
+
+  @Test
+  fun searchArabicDark() {
+    captureRoboImage("build/screens/oasis_search_ar_dark.png", roborazziComposeOptions = detailsTallOptions()) {
+      destPreview(dark = true) { SearchScreen(fixture(), "play", onAction = { _, _ -> }) }
     }
   }
 }

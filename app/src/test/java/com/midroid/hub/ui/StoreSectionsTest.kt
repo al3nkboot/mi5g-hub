@@ -6,6 +6,7 @@ import com.midroid.hub.data.AppUi
 import com.midroid.hub.data.Catalog
 import com.midroid.hub.data.ComputerApps
 import com.midroid.hub.data.ReleaseInfo
+import java.time.LocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -19,6 +20,8 @@ class StoreSectionsTest {
       favorite = fav,
     )
 
+  private val today: LocalDate = LocalDate.of(2026, 12, 29)
+
   private val apps =
     listOf(
       app("own-a", fav = true, published = "2026-12-01T00:00:00Z"),
@@ -28,37 +31,64 @@ class StoreSectionsTest {
     )
 
   @Test
-  fun allShowsDiscoveryShelvesRecentFirst() {
-    val sections = storeSections(apps, StoreCategory.All, searching = false)
+  fun homeShelvesFollowTheFixedOrder() {
+    // own-a is 28 days old (outside the strict window); own-b is 9 days old (inside).
+    val sections = storeSections(apps, today)
     assertEquals(
-      listOf(StoreShelf.Recent, StoreShelf.Picks, StoreShelf.Favorites),
+      listOf(StoreShelf.Recent, StoreShelf.Picks, StoreShelf.Entertainment, StoreShelf.Tools),
       sections.map { it.shelf },
     )
-    assertEquals(listOf("own-b", "own-a"), sections[0].apps.map { it.entry.id })
+    assertEquals(listOf("own-b"), sections[0].apps.map { it.entry.id })
+    assertEquals(listOf("own-a", "own-b"), sections[1].apps.map { it.entry.id })
   }
 
   @Test
-  fun categoryShowsOnlyItsShelf() {
-    val sections = storeSections(apps, StoreCategory.Tools, searching = false)
-    assertEquals(listOf("tool"), sections.single().apps.map { it.entry.id })
+  fun recentIsStrictlyTheLast14Days() {
+    val dated =
+      listOf(
+        app("today", published = "2026-12-29T00:00:00Z"),
+        app("edge-in", published = "2026-12-16T00:00:00Z"),
+        app("edge-out", published = "2026-12-15T23:59:59Z"),
+        app("future", published = "2026-12-30T00:00:00Z"),
+        app("no-date"),
+        app("blank", published = ""),
+      )
+    assertEquals(listOf("today", "edge-in"), recentApps(dated, today).map { it.entry.id })
   }
 
   @Test
-  fun searchingGroupsWholeCatalogAndEmptyStaysEmpty() {
-    val sections = storeSections(apps, StoreCategory.All, searching = true)
+  fun recentCapsAtTenNewest() {
+    val many =
+      (1..12).map { app("a$it", published = "2026-12-${(17 + it).toString().padStart(2, '0')}T00:00:00Z") }
+    val recent = recentApps(many, today)
+    assertEquals(10, recent.size)
+    assertEquals("a12", recent.first().entry.id)
+  }
+
+  @Test
+  fun recentCountAndShelfNeverDisagree() {
+    val sections = storeSections(apps, today)
+    val shelfCount = sections.firstOrNull { it.shelf == StoreShelf.Recent }?.apps?.size ?: 0
+    assertEquals(shelfCount, categoryCount(apps, StoreCategory.Recent, today))
+  }
+
+  @Test
+  fun categoryAppsAndCounts() {
+    assertEquals(listOf("own-a", "own-b"), categoryApps(apps, StoreCategory.Own).map { it.entry.id })
+    assertEquals(listOf("tool"), categoryApps(apps, StoreCategory.Tools).map { it.entry.id })
+    assertEquals(2, categoryCount(apps, StoreCategory.Own, today))
+    assertEquals(ComputerApps.apps.size, categoryCount(apps, StoreCategory.Computer, today))
+    assertTrue(storeSections(emptyList(), today).isEmpty())
+  }
+
+  @Test
+  fun searchingGroupsWholeCatalog() {
+    val sections = searchSections(apps)
     assertEquals(
       listOf(StoreShelf.Own, StoreShelf.Entertainment, StoreShelf.Tools),
       sections.map { it.shelf },
     )
-    assertTrue(storeSections(emptyList(), StoreCategory.Favorites, searching = false).isEmpty())
-  }
-
-  @Test
-  fun bottomBarHidesScrollingDownAndReturnsScrollingUp() {
-    assertEquals(false, bottomBarTargetVisible(current = true, deltaY = -40f))
-    assertEquals(true, bottomBarTargetVisible(current = false, deltaY = 40f))
-    assertEquals(true, bottomBarTargetVisible(current = true, deltaY = -4f))
-    assertEquals(false, bottomBarTargetVisible(current = false, deltaY = 4f))
+    assertTrue(searchSections(emptyList()).isEmpty())
   }
 
   @Test
@@ -84,6 +114,7 @@ class StoreSectionsTest {
     val notes = stripReleaseNotes("<div dir=\"rtl\">\n\n## الجديد\n- ميزة\n\n</div>")
     assertEquals("الجديد\n- ميزة", notes)
   }
+
   @Test
   fun tvShelfCollectsTvAndBothCards() {
     val tvApps =
@@ -93,23 +124,22 @@ class StoreSectionsTest {
         app("phone", featured = true, category = "entertainment", published = "2026-12-01T00:00:00Z", platform = AppPlatform.Phone),
         app("own", fav = true, platform = AppPlatform.Phone),
       )
-    val all = storeSections(tvApps, StoreCategory.All, searching = false)
+    val all = storeSections(tvApps, today)
     val tv = all.first { it.shelf == StoreShelf.Tv }
     assertEquals(listOf("tv-only", "both"), tv.apps.map { it.entry.id })
     assertFalse(tv.apps.any { it.entry.id == "phone" || it.entry.id == "own" })
     assertEquals(
-      listOf(StoreShelf.Recent, StoreShelf.Picks, StoreShelf.Tv, StoreShelf.Favorites),
+      listOf(StoreShelf.Picks, StoreShelf.Tv, StoreShelf.Entertainment),
       all.map { it.shelf },
     )
-    val searching = storeSections(tvApps + app("tool", featured = true, category = "tools"), StoreCategory.All, searching = true)
+    val searching = searchSections(tvApps + app("tool", featured = true, category = "tools"))
     assertEquals(
       listOf(StoreShelf.Own, StoreShelf.Entertainment, StoreShelf.Tools, StoreShelf.Tv),
       searching.map { it.shelf },
     )
-    assertTrue(storeSections(listOf(app("phone-only", featured = true, category = "entertainment", platform = AppPlatform.Phone)), StoreCategory.All, searching = false).none { it.shelf == StoreShelf.Tv })
-    assertTrue(storeSections(listOf(app("phone-only", featured = true, category = "entertainment", platform = AppPlatform.Phone)), StoreCategory.All, searching = true).none { it.shelf == StoreShelf.Tv })
+    assertTrue(storeSections(listOf(app("phone-only", featured = true, category = "entertainment", platform = AppPlatform.Phone)), today).none { it.shelf == StoreShelf.Tv })
+    assertTrue(searchSections(listOf(app("phone-only", featured = true, category = "entertainment", platform = AppPlatform.Phone))).none { it.shelf == StoreShelf.Tv })
   }
-
 
   @Test
   fun computerAppsAreLinkOnlyAndNotInstallable() {

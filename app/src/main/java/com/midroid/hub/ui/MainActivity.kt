@@ -23,7 +23,11 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.*
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -323,25 +327,30 @@ internal fun openUrl(context: Context, url: String) {
   }
 }
 
-private fun needsInstallOrUpdate(app: AppUi): Boolean {
-  if (app.signatureMismatch || app.release == null) return false
-  return UpdateDecision.decide(app.installedVersion, app.release.tag, true) in
-    setOf(UpdateAction.Install, UpdateAction.Update)
-}
-
-enum class AppFilter {
-  All,
-  Updates,
-  Installed,
-  NotInstalled,
-  Favorites,
-}
-
 enum class AppSort {
   Name,
   Status,
   Date,
 }
+
+/** Sorts a page list the way the old storefront did: favorites first, then the chosen key. */
+internal fun applySort(apps: List<AppUi>, sort: AppSort): List<AppUi> =
+  apps.sortedWith(
+    compareByDescending<AppUi> { it.favorite }
+      .thenBy {
+        when (sort) {
+          AppSort.Name -> it.entry.name.lowercase()
+          AppSort.Status ->
+            when {
+              it.signatureMismatch -> "0"
+              needsInstallOrUpdate(it) -> "1"
+              it.installedVersion == null -> "2"
+              else -> "3"
+            }
+          AppSort.Date -> it.release?.publishedAt.orEmpty()
+        }
+      }
+  )
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -363,28 +372,16 @@ fun HubScreen(
 ) {
   val context = LocalContext.current
   var page by remember(state.screen) { mutableStateOf(state.screen) }
-  var expanded by remember { mutableStateOf("") }
   var showLicense by remember { mutableStateOf(false) }
   var searchOpen by remember { mutableStateOf(false) }
   var query by remember { mutableStateOf("") }
-  var filter by remember { mutableStateOf(AppFilter.All) }
   var sort by remember { mutableStateOf(AppSort.Name) }
-  var filterMenu by remember { mutableStateOf(false) }
+  var sortMenu by remember { mutableStateOf(false) }
   var detailId by remember { mutableStateOf<String?>(null) }
-  var storeTab by remember { mutableStateOf(StoreTab.ForYou) }
-  var storeDest by remember { mutableStateOf(StoreDest.Apps) }
-  var storeCategory by remember { mutableStateOf(StoreCategory.All) }
-  var bottomBarVisible by remember { mutableStateOf(true) }
-  var storeMenuOpen by remember { mutableStateOf(false) }
-  val hideOnScroll = remember {
-    object : NestedScrollConnection {
-      override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
-        bottomBarVisible = bottomBarTargetVisible(bottomBarVisible, available.y)
-        return Offset.Zero
-      }
-    }
-  }
+  var dest by remember { mutableStateOf(HubDest.Store) }
+  var categoryPage by remember { mutableStateOf<StoreCategory?>(null) }
   val detailApp = detailId?.let { id -> state.apps.firstOrNull { it.entry.id == id } }
+  val updateCount = state.apps.count { needsInstallOrUpdate(it) }
   // Opening Manager itself would relaunch the already-running singleTop activity
   // and visibly do nothing, so its Open button returns to the store home instead.
   val handleAction: (AppEntry, String) -> Unit = { entry, action ->
@@ -393,50 +390,36 @@ fun HubScreen(
       page = "home"
       searchOpen = false
       query = ""
-      filter = AppFilter.All
-      storeDest = StoreDest.Apps
-      storeTab = StoreTab.ForYou
-      storeCategory = StoreCategory.All
+      dest = HubDest.Store
+      categoryPage = null
     } else onAction(entry, action)
   }
 
-  // System Back closes the details page first, then returns to the home list (and closes search).
-  BackHandler(enabled = detailApp != null || page != "home" || searchOpen) {
-    if (detailApp != null) detailId = null
-    else if (page != "home") page = "home"
-    else {
-      searchOpen = false
-      query = ""
+  // System Back unwinds one layer at a time: details, category page, sub-page, search.
+  BackHandler(enabled = detailApp != null || categoryPage != null || page != "home" || searchOpen) {
+    when {
+      detailApp != null -> detailId = null
+      categoryPage != null -> categoryPage = null
+      page != "home" -> page = "home"
+      else -> {
+        searchOpen = false
+        query = ""
+      }
     }
   }
 
   Scaffold(
     containerColor = MaterialTheme.colorScheme.background,
     bottomBar = {
-      AnimatedVisibility(
-        visible = bottomBarVisible && page == "home" && detailApp == null,
-        enter = slideInVertically { it },
-        exit = slideOutVertically { it },
-      ) {
-        StoreBottomBar(
-          selected = storeDest,
-          updateCount = state.apps.count { needsInstallOrUpdate(it) },
-          onSelect = { dest ->
-            storeDest = dest
-            when (dest) {
-              StoreDest.Apps -> { filter = AppFilter.All; storeCategory = StoreCategory.All; storeTab = StoreTab.ForYou }
-              StoreDest.Entertainment -> { filter = AppFilter.All; storeCategory = StoreCategory.Entertainment }
-              StoreDest.Updates -> filter = AppFilter.Updates
-            }
+      if (page == "home" && detailApp == null && !searchOpen)
+        HubBottomBar(
+          selected = dest,
+          updateCount = updateCount,
+          onSelect = {
+            dest = it
+            categoryPage = null
           },
         )
-      }
-    },
-    floatingActionButton = {
-      if (page == "home" && detailApp == null && !searchOpen)
-        FloatingActionButton(onClick = { searchOpen = true }) {
-          Icon(Icons.Default.Search, stringResource(R.string.search))
-        }
     },
     topBar = {
       // Fixed opaque header sized to its content: the two-line title used to
@@ -448,6 +431,10 @@ fun HubScreen(
         ) {
           if (detailApp != null)
             IconButton(onClick = { detailId = null }) {
+              Icon(Icons.AutoMirrored.Filled.ArrowBack, null)
+            }
+          else if (categoryPage != null)
+            IconButton(onClick = { categoryPage = null }) {
               Icon(Icons.AutoMirrored.Filled.ArrowBack, null)
             }
           else if (page != "home")
@@ -468,6 +455,13 @@ fun HubScreen(
               detailApp != null ->
                 Text(
                   displayAppName(detailApp.entry.name),
+                  maxLines = 1,
+                  overflow = TextOverflow.Ellipsis,
+                  style = MaterialTheme.typography.titleLarge,
+                )
+              categoryPage != null ->
+                Text(
+                  storeCategoryTitle(categoryPage!!),
                   maxLines = 1,
                   overflow = TextOverflow.Ellipsis,
                   style = MaterialTheme.typography.titleLarge,
@@ -511,51 +505,15 @@ fun HubScreen(
                   Text(
                     stringResource(R.string.app_subtitle),
                     style = MaterialTheme.typography.labelMedium,
-                    color = ManagerMuted,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                   )
                 }
             }
           }
-          if (page == "home" && detailApp == null && !searchOpen) {
-            IconButton(onClick = { storeMenuOpen = true }) {
-              Icon(Icons.AutoMirrored.Filled.List, stringResource(R.string.store_menu_title))
-            }
-            Box {
-              IconButton(onClick = { filterMenu = true }) {
-                Icon(Icons.Default.MoreVert, stringResource(R.string.filter))
-              }
-              DropdownMenu(expanded = filterMenu, onDismissRequest = { filterMenu = false }) {
-                DropdownMenuItem(
-                  text = { Text(stringResource(R.string.filter), fontWeight = FontWeight.Bold) },
-                  onClick = {},
-                  enabled = false,
-                )
-                AppFilter.entries.forEach { f ->
-                  DropdownMenuItem(
-                    text = { Text(filterLabel(f)) },
-                    onClick = {
-                      filter = f
-                      filterMenu = false
-                    },
-                  )
-                }
-                HorizontalDivider()
-                DropdownMenuItem(
-                  text = { Text(stringResource(R.string.sort), fontWeight = FontWeight.Bold) },
-                  onClick = {},
-                  enabled = false,
-                )
-                AppSort.entries.forEach { s ->
-                  DropdownMenuItem(
-                    text = { Text(sortLabel(s)) },
-                    onClick = {
-                      sort = s
-                      filterMenu = false
-                    },
-                  )
-                }
-              }
+          if (page == "home" && detailApp == null && categoryPage == null && !searchOpen) {
+            IconButton(onClick = { searchOpen = true }) {
+              Icon(Icons.Default.Search, stringResource(R.string.search))
             }
             IconButton(onClick = onRefresh) {
               Icon(Icons.Default.Refresh, stringResource(R.string.refresh))
@@ -567,11 +525,34 @@ fun HubScreen(
               Icon(Icons.Default.Info, stringResource(R.string.about))
             }
           }
+          if (categoryPage != null && categoryPage != StoreCategory.Computer && detailApp == null) {
+            Box {
+              IconButton(onClick = { sortMenu = true }) {
+                Icon(Icons.Default.MoreVert, stringResource(R.string.sort))
+              }
+              DropdownMenu(expanded = sortMenu, onDismissRequest = { sortMenu = false }) {
+                DropdownMenuItem(
+                  text = { Text(stringResource(R.string.sort), fontWeight = FontWeight.Bold) },
+                  onClick = {},
+                  enabled = false,
+                )
+                AppSort.entries.forEach { s ->
+                  DropdownMenuItem(
+                    text = { Text(sortLabel(s)) },
+                    onClick = {
+                      sort = s
+                      sortMenu = false
+                    },
+                  )
+                }
+              }
+            }
+          }
         }
       }
     },
   ) { pad ->
-    Column(Modifier.padding(pad).fillMaxSize().nestedScroll(hideOnScroll)) {
+    Column(Modifier.padding(pad).fillMaxSize()) {
       if (state.notificationBanner)
         Row(
           Modifier.fillMaxWidth()
@@ -608,43 +589,32 @@ fun HubScreen(
             onTestNotification = onTestNotification,
           )
         "about" -> AboutScreen(onLicense = { showLicense = true })
-        else -> {
-          if (!searchOpen)
-            StoreTopTabs(selected = storeTab) { tab ->
-              storeTab = tab
-              storeDest = StoreDest.Apps
-              filter = AppFilter.All
-              storeCategory =
-                when (tab) {
-                  StoreTab.ForYou -> StoreCategory.All
-                  StoreTab.Top -> StoreCategory.Recent
-                  StoreTab.Categories -> storeCategory
-                }
-            }
-          HomeScreen(
-            state,
-            handleAction,
-            expanded,
-            onExpand = { expanded = it },
-            query = query,
-            filter = filter,
-            sort = sort,
-            onUpdateAll = onUpdateAll,
-            onDetails = { detailId = it.id },
-            category = storeCategory,
-            onCategory = { storeCategory = it },
-            tab = storeTab,
-          )
-        }
+        else ->
+          when {
+            searchOpen -> SearchScreen(state, query, handleAction, onDetails = { detailId = it.id })
+            categoryPage != null ->
+              CategoryPageScreen(
+                state,
+                categoryPage!!,
+                sort,
+                handleAction,
+                onDetails = { detailId = it.id },
+              )
+            else ->
+              when (dest) {
+                HubDest.Store ->
+                  StoreHomeScreen(state, handleAction, onDetails = { detailId = it.id }) {
+                    dest = HubDest.Categories
+                    categoryPage = it
+                  }
+                HubDest.Categories -> CategoriesScreen(state) { categoryPage = it }
+                HubDest.Updates ->
+                  UpdatesScreen(state, handleAction, onUpdateAll, onDetails = { detailId = it.id })
+                HubDest.Favorites ->
+                  FavoritesScreen(state, handleAction, onDetails = { detailId = it.id })
+              }
+          }
       }
-    }
-  }
-  StoreMenuSheet(visible = storeMenuOpen, onDismiss = { storeMenuOpen = false }) { item ->
-    when (item) {
-      StoreMenuItem.Own -> { filter = AppFilter.All; storeCategory = StoreCategory.Own; storeTab = StoreTab.Categories }
-      StoreMenuItem.Favorites -> { filter = AppFilter.All; storeCategory = StoreCategory.Favorites; storeTab = StoreTab.Categories }
-      StoreMenuItem.Settings -> page = "settings"
-      StoreMenuItem.About -> page = "about"
     }
   }
   if (showLicense)
@@ -670,18 +640,6 @@ fun HubScreen(
 }
 
 @Composable
-private fun filterLabel(f: AppFilter): String =
-  stringResource(
-    when (f) {
-      AppFilter.All -> R.string.filter_all
-      AppFilter.Updates -> R.string.filter_updates
-      AppFilter.Installed -> R.string.filter_installed
-      AppFilter.NotInstalled -> R.string.filter_not_installed
-      AppFilter.Favorites -> R.string.filter_favorites
-    }
-  )
-
-@Composable
 private fun sortLabel(s: AppSort): String =
   stringResource(
     when (s) {
@@ -691,164 +649,257 @@ private fun sortLabel(s: AppSort): String =
     }
   )
 
+/** Store destination: the hero (here only) plus the discovery shelves, in fixed order. */
 @Composable
-fun HomeScreen(
+fun StoreHomeScreen(
   state: HubUiState,
   onAction: (AppEntry, String) -> Unit,
-  expanded: String = "",
-  onExpand: (String) -> Unit = {},
-  query: String = "",
-  filter: AppFilter = AppFilter.All,
-  sort: AppSort = AppSort.Name,
-  onUpdateAll: () -> Unit = {},
   onDetails: (AppEntry) -> Unit = {},
-  category: StoreCategory = StoreCategory.All,
-  onCategory: (StoreCategory) -> Unit = {},
-  tab: StoreTab = StoreTab.ForYou,
+  onSeeAll: (StoreCategory) -> Unit = {},
 ) {
-  val context = LocalContext.current
-  val cols = if (LocalConfiguration.current.screenWidthDp >= 840) 2 else 1
   val isTv =
     (LocalConfiguration.current.uiMode and Configuration.UI_MODE_TYPE_MASK) ==
       Configuration.UI_MODE_TYPE_TELEVISION
-
-  val updateCount = state.apps.count { needsInstallOrUpdate(it) }
-  val filtered =
-    remember(state.apps, query, filter, sort) {
-      state.apps
-        .filter { app ->
-          val name = app.entry.name
-          val desc = app.entry.description
-          val q = query.trim()
-          (q.isEmpty() ||
-            name.contains(q, true) ||
-            desc.contains(q, true) ||
-            app.entry.id.contains(q, true)) &&
-            when (filter) {
-              AppFilter.All -> true
-              AppFilter.Updates -> needsInstallOrUpdate(app) || app.signatureMismatch
-              AppFilter.Installed -> app.installedVersion != null
-              AppFilter.NotInstalled -> app.installedVersion == null
-              AppFilter.Favorites -> app.favorite
-            }
-        }
-        .sortedWith(
-          compareByDescending<AppUi> { it.favorite }
-            .thenBy {
-              when (sort) {
-                AppSort.Name -> it.entry.name.lowercase()
-                AppSort.Status ->
-                  when {
-                    it.signatureMismatch -> "0"
-                    needsInstallOrUpdate(it) -> "1"
-                    it.installedVersion == null -> "2"
-                    else -> "3"
-                  }
-                AppSort.Date -> it.release?.publishedAt.orEmpty()
-              }
-            }
-        )
-    }
-
-  // Play-style storefront: hero + category chips + discovery shelves.
-  // Searching looks across the whole catalog, grouped by section.
-  Column(Modifier.fillMaxSize()) {
-    if (query.isBlank()) {
-      Column(
-        Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
-      ) {
-        StoreHero(state.apps.size)
-        if (tab != StoreTab.Categories) StoreCategoryChips(category, onCategory)
-      }
-    }
-  LazyVerticalGrid(
-    columns = GridCells.Fixed(cols),
-    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
-    modifier = Modifier.weight(1f),
-    horizontalArrangement = Arrangement.spacedBy(10.dp),
-    verticalArrangement = Arrangement.spacedBy(10.dp),
+  val today = remember { java.time.LocalDate.now() }
+  val sections = remember(state.apps, today) { storeSections(state.apps, today) }
+  val firstRequester = remember { FocusRequester() }
+  LaunchedEffect(isTv) { if (isTv) runCatching { firstRequester.requestFocus() } }
+  LazyColumn(
+    contentPadding = PaddingValues(horizontal = Oasis.gapMd, vertical = Oasis.gapSm),
+    verticalArrangement = Arrangement.spacedBy(Oasis.gapMd),
+    modifier = Modifier.fillMaxSize(),
   ) {
-    if (updateCount > 0) {
-      item(span = { GridItemSpan(cols) }) {
-        UpdatesBanner(count = updateCount, onUpdateAll = onUpdateAll)
-      }
-    }
-    if (query.isBlank() && tab == StoreTab.Categories) {
-      item(span = { GridItemSpan(cols) }, key = "store-categories") {
-        StoreCategoryList(
-          selected = category,
-          onSelect = onCategory,
-          counts =
-            mapOf(
-              StoreCategory.All to state.apps.size,
-              StoreCategory.Own to state.apps.count { !it.entry.featured },
-              StoreCategory.Entertainment to
-                state.apps.count { it.entry.featured && it.entry.category == "entertainment" },
-              StoreCategory.Tools to
-                state.apps.count { it.entry.featured && it.entry.category == "tools" },
-              StoreCategory.Favorites to state.apps.count { it.favorite },
-              StoreCategory.Recent to state.apps.count { !it.release?.publishedAt.isNullOrBlank() },
-            ),
-        )
-      }
-    }
-    val sections = storeSections(filtered, category, query.isNotBlank())
-    if (sections.isEmpty()) {
-      item(span = { GridItemSpan(cols) }, key = "store-empty") { StoreEmptyState() }
-    }
-    var cardIndex = 0
-    sections.forEach { section ->
-      val sectionApps = section.apps
-      if (query.isBlank() && tab == StoreTab.ForYou && category == StoreCategory.All &&
-          section.shelf == StoreShelf.Recent) {
-        item(span = { GridItemSpan(cols) }, key = "shelf-${section.shelf}") {
-          StoreIconShelf(storeShelfTitle(section.shelf), sectionApps, onDetails)
+    item(key = "hero") { StoreHero(state.apps.size) }
+    if (sections.isEmpty()) item(key = "store-empty") { StoreEmptyState() }
+    sections.forEachIndexed { sectionIndex, section ->
+      item(key = "shelf-${section.shelf}") {
+        Column(verticalArrangement = Arrangement.spacedBy(Oasis.gapSm)) {
+          Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+              storeShelfTitle(section.shelf),
+              style = MaterialTheme.typography.titleMedium,
+              fontWeight = FontWeight.Bold,
+              color = MaterialTheme.colorScheme.primary,
+              modifier = Modifier.weight(1f),
+            )
+            val target =
+              when (section.shelf) {
+                StoreShelf.Picks -> StoreCategory.Own
+                StoreShelf.Tv -> StoreCategory.Tv
+                StoreShelf.Entertainment -> StoreCategory.Entertainment
+                StoreShelf.Tools -> StoreCategory.Tools
+                else -> null
+              }
+            if (target != null)
+              TextButton(onClick = { onSeeAll(target) }) {
+                Text(stringResource(R.string.store_see_all))
+              }
+          }
+          LazyRow(horizontalArrangement = Arrangement.spacedBy(Oasis.gapSm)) {
+            itemsIndexed(section.apps, key = { _, it -> it.entry.id }) { appIndex, app ->
+              AppShelfCard(
+                app = app,
+                onAction = onAction,
+                onDetails = { onDetails(app.entry) },
+                focusRequester = if (sectionIndex == 0 && appIndex == 0) firstRequester else null,
+              )
+            }
+          }
         }
-        return@forEach
       }
-      item(span = { GridItemSpan(cols) }, key = "shelf-${section.shelf}") {
+    }
+  }
+}
+
+/** Dedicated full-screen search: grouped results in the one row-card form. */
+@Composable
+fun SearchScreen(
+  state: HubUiState,
+  query: String,
+  onAction: (AppEntry, String) -> Unit,
+  onDetails: (AppEntry) -> Unit = {},
+) {
+  val filtered =
+    remember(state.apps, query) {
+      val q = query.trim()
+      if (q.isEmpty()) state.apps
+      else
+        state.apps.filter { app ->
+          app.entry.name.contains(q, true) ||
+            app.entry.description.contains(q, true) ||
+            app.entry.id.contains(q, true)
+        }
+    }
+  val sections = remember(filtered) { searchSections(filtered) }
+  LazyColumn(
+    contentPadding = PaddingValues(horizontal = Oasis.gapMd, vertical = Oasis.gapSm),
+    verticalArrangement = Arrangement.spacedBy(Oasis.gapSm),
+    modifier = Modifier.fillMaxSize(),
+  ) {
+    if (sections.isEmpty()) item(key = "search-empty") { StoreEmptyState() }
+    sections.forEach { section ->
+      item(key = "search-title-${section.shelf}") {
         Text(
           storeShelfTitle(section.shelf),
           style = MaterialTheme.typography.titleMedium,
           fontWeight = FontWeight.Bold,
-          color = ManagerTeal,
-          modifier = Modifier.padding(top = 6.dp),
+          color = MaterialTheme.colorScheme.primary,
+          modifier = Modifier.padding(top = Oasis.gapXs),
         )
       }
-      if (query.isBlank() && tab == StoreTab.Top) {
-        item(span = { GridItemSpan(cols) }, key = "ordered-${section.shelf}") {
-          StoreOrderedList(sectionApps, onDetails)
-        }
-        return@forEach
+      items(section.apps, key = { "${section.shelf}-${it.entry.id}" }) { app ->
+        AppRowCard(app, onAction, onDetails = { onDetails(app.entry) })
       }
-      itemsIndexed(sectionApps, key = { _, it -> "${section.shelf}-${it.entry.id}" }) { _, app ->
-        val index = cardIndex++
-        val requester = remember { FocusRequester() }
-        LaunchedEffect(isTv, index) {
-          if (isTv && index == 0) runCatching { requester.requestFocus() }
-        }
-        ManagerAppCard(
-          app = app,
-          expanded = expanded == app.entry.id,
-          guideExpanded = expanded == "guide:" + app.entry.id,
-          onExpand = { onExpand(if (expanded == app.entry.id) "" else app.entry.id) },
-          onGuideExpand = {
-            onExpand(if (expanded == "guide:" + app.entry.id) "" else "guide:" + app.entry.id)
-          },
-          onAction = onAction,
-          focusRequester = requester,
-          onDetails = { onDetails(app.entry) },
-        )
-      }
-    }
-    if (query.isBlank() && category == StoreCategory.All) {
-      item(span = { GridItemSpan(cols) }, key = "computer-apps") { ComputerAppsSection() }
-    }
-    if (query.isBlank() && category in setOf(StoreCategory.All, StoreCategory.Entertainment)) {
-      item(span = { GridItemSpan(cols) }, key = "downloader-codes") { DownloaderCodes() }
     }
   }
+}
+
+/** Categories destination: the category list with honest counts from the shared functions. */
+@Composable
+fun CategoriesScreen(state: HubUiState, onOpen: (StoreCategory) -> Unit) {
+  val today = remember { java.time.LocalDate.now() }
+  LazyColumn(
+    contentPadding = PaddingValues(horizontal = Oasis.gapMd, vertical = Oasis.gapSm),
+    verticalArrangement = Arrangement.spacedBy(Oasis.gapSm),
+    modifier = Modifier.fillMaxSize(),
+  ) {
+    items(StoreCategory.entries, key = { it.name }) { category ->
+      Surface(
+        shape = Oasis.shapeMd,
+        color = MaterialTheme.colorScheme.surfaceVariant,
+        modifier = Modifier.fillMaxWidth().clickable { onOpen(category) },
+      ) {
+        Row(
+          Modifier.padding(horizontal = Oasis.gapLg, vertical = Oasis.gapMd),
+          horizontalArrangement = Arrangement.spacedBy(Oasis.gapMd),
+          verticalAlignment = Alignment.CenterVertically,
+        ) {
+          Icon(
+            storeCategoryIcon(category),
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.primary,
+          )
+          Text(
+            storeCategoryTitle(category),
+            style = MaterialTheme.typography.titleMedium,
+            modifier = Modifier.weight(1f),
+          )
+          Text(
+            stringResource(
+              R.string.store_category_count,
+              categoryCount(state.apps, category, today),
+            ),
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+          )
+        }
+      }
+    }
+  }
+}
+
+/** One category page. TV also carries the Downloader codes; Computer is its own section. */
+@Composable
+fun CategoryPageScreen(
+  state: HubUiState,
+  category: StoreCategory,
+  sort: AppSort,
+  onAction: (AppEntry, String) -> Unit,
+  onDetails: (AppEntry) -> Unit = {},
+) {
+  if (category == StoreCategory.Computer) {
+    Column(
+      Modifier.fillMaxSize().verticalScroll(rememberScrollState())
+        .padding(horizontal = Oasis.gapMd, vertical = Oasis.gapSm)
+    ) {
+      ComputerAppsSection()
+    }
+    return
+  }
+  val today = remember { java.time.LocalDate.now() }
+  val apps =
+    remember(state.apps, category, sort, today) {
+      if (category == StoreCategory.Recent) recentApps(state.apps, today)
+      else applySort(categoryApps(state.apps, category), sort)
+    }
+  LazyColumn(
+    contentPadding = PaddingValues(horizontal = Oasis.gapMd, vertical = Oasis.gapSm),
+    verticalArrangement = Arrangement.spacedBy(Oasis.gapSm),
+    modifier = Modifier.fillMaxSize(),
+  ) {
+    if (apps.isEmpty()) item(key = "category-empty") { StoreEmptyState() }
+    items(apps, key = { it.entry.id }) { app ->
+      AppRowCard(app, onAction, onDetails = { onDetails(app.entry) })
+    }
+    if (category == StoreCategory.Tv)
+      item(key = "downloader-codes") { DownloaderCodes() }
+  }
+}
+
+/** Updates destination: only what needs action, with the single «update all» at its top. */
+@Composable
+fun UpdatesScreen(
+  state: HubUiState,
+  onAction: (AppEntry, String) -> Unit,
+  onUpdateAll: () -> Unit = {},
+  onDetails: (AppEntry) -> Unit = {},
+) {
+  val updates = remember(state.apps) { state.apps.filter { needsInstallOrUpdate(it) } }
+  LazyColumn(
+    contentPadding = PaddingValues(horizontal = Oasis.gapMd, vertical = Oasis.gapSm),
+    verticalArrangement = Arrangement.spacedBy(Oasis.gapSm),
+    modifier = Modifier.fillMaxSize(),
+  ) {
+    if (updates.isEmpty()) {
+      item(key = "updates-empty") {
+        StoreEmptyState(
+          title = stringResource(R.string.updates_empty_title),
+          subtitle = stringResource(R.string.updates_empty_subtitle),
+        )
+      }
+    } else {
+      item(key = "updates-head") {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+          Text(
+            stringResource(R.string.updates_banner, updates.size),
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier.weight(1f),
+          )
+          Button(onClick = onUpdateAll) { Text(stringResource(R.string.update_all)) }
+        }
+      }
+      items(updates, key = { it.entry.id }) { app ->
+        AppRowCard(app, onAction, onDetails = { onDetails(app.entry) })
+      }
+    }
+  }
+}
+
+/** Favorites destination: the starred apps only, in the one row-card form. */
+@Composable
+fun FavoritesScreen(
+  state: HubUiState,
+  onAction: (AppEntry, String) -> Unit,
+  onDetails: (AppEntry) -> Unit = {},
+) {
+  val favorites = remember(state.apps) { state.apps.filter { it.favorite } }
+  LazyColumn(
+    contentPadding = PaddingValues(horizontal = Oasis.gapMd, vertical = Oasis.gapSm),
+    verticalArrangement = Arrangement.spacedBy(Oasis.gapSm),
+    modifier = Modifier.fillMaxSize(),
+  ) {
+    if (favorites.isEmpty()) {
+      item(key = "favorites-empty") {
+        StoreEmptyState(
+          title = stringResource(R.string.favorites_empty_title),
+          subtitle = stringResource(R.string.favorites_empty_subtitle),
+        )
+      }
+    }
+    items(favorites, key = { it.entry.id }) { app ->
+      AppRowCard(app, onAction, onDetails = { onDetails(app.entry) })
+    }
   }
 }
 
@@ -922,42 +973,6 @@ private fun DownloaderCodes() {
   }
 }
 
-@Composable
-private fun UpdatesBanner(count: Int, onUpdateAll: () -> Unit) {
-  Surface(
-    shape = RoundedCornerShape(14.dp),
-    color = ManagerAmberBg,
-    border = BorderStroke(1.dp, ManagerAmber.copy(alpha = 0.45f)),
-    modifier = Modifier.fillMaxWidth(),
-  ) {
-    Row(
-      Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
-      verticalAlignment = Alignment.CenterVertically,
-      horizontalArrangement = Arrangement.spacedBy(10.dp),
-    ) {
-      Column(Modifier.weight(1f)) {
-        Text(
-          stringResource(R.string.updates_banner, count),
-          color = ManagerAmber,
-          fontWeight = FontWeight.SemiBold,
-        )
-        Text(
-          stringResource(R.string.updates_banner_hint),
-          color = ManagerMuted,
-          style = MaterialTheme.typography.bodySmall,
-        )
-      }
-      Button(
-        onClick = onUpdateAll,
-        colors =
-          ButtonDefaults.buttonColors(containerColor = ManagerAmber, contentColor = Color.Black),
-      ) {
-        Text(stringResource(R.string.update_all))
-      }
-    }
-  }
-}
-
 internal fun appPlaceholderIcon(id: String): Int =
   when (id) {
     "mi5g-manager" -> R.drawable.ic_app_generic
@@ -995,322 +1010,6 @@ internal fun appPlaceholderIcon(id: String): Int =
     else -> R.drawable.ic_app_generic
   }
 
-/** Small pill marking cards that only run on Android TV. */
-@Composable
-private fun TvOnlyBadge(modifier: Modifier = Modifier) {
-  Surface(
-    shape = RoundedCornerShape(50),
-    color = ManagerTeal.copy(alpha = 0.15f),
-    modifier = modifier,
-  ) {
-    Text(
-      stringResource(R.string.tv_only_badge),
-      Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
-      style = MaterialTheme.typography.labelSmall,
-      fontWeight = FontWeight.SemiBold,
-      color = ManagerTeal,
-    )
-  }
-}
-
-@Composable
-private fun ManagerAppCard(
-  app: AppUi,
-  expanded: Boolean,
-  guideExpanded: Boolean = false,
-  onExpand: () -> Unit,
-  onGuideExpand: () -> Unit = {},
-  onAction: (AppEntry, String) -> Unit,
-  focusRequester: FocusRequester,
-  onDetails: () -> Unit = {},
-) {
-  val context = LocalContext.current
-  var focused by remember { mutableStateOf(false) }
-  val action =
-    UpdateDecision.decide(app.installedVersion, app.release?.tag.orEmpty(), !app.signatureMismatch)
-  // Every catalog id needs its own branch here; the else fallbacks use the
-  // entry's own catalog data so a future app never shows as another app.
-  val label =
-    when (app.entry.id) {
-      "mi5g-manager" -> stringResource(R.string.app_manager_name)
-      "mi5g-tv" -> stringResource(R.string.app_tv_name)
-      "mi5g-dl" -> stringResource(R.string.app_dl_name)
-      "masarifi" -> stringResource(R.string.app_masarifi_name)
-      "mawaqiti" -> stringResource(R.string.app_mawaqiti_name)
-      "books-world" -> stringResource(R.string.app_books_name)
-      "mi5g-debloat" -> stringResource(R.string.app_debloat_name)
-      "bitchord-mi5g" -> stringResource(R.string.app_bitchord_name)
-      "smarttube" -> stringResource(R.string.app_smarttube_name)
-      "nuvio-mobile" -> stringResource(R.string.app_nuvio_mobile_name)
-      "nuvio-tv" -> stringResource(R.string.app_nuvio_tv_name)
-      "stremio" -> stringResource(R.string.app_stremio_name)
-      "cloudstream" -> stringResource(R.string.app_cloudstream_name)
-      "stremio-origin" -> stringResource(R.string.app_stremio_origin_name)
-      "stream-goat" -> stringResource(R.string.app_stream_goat_name)
-      "localsend" -> stringResource(R.string.app_localsend_name)
-      "aegis" -> stringResource(R.string.app_aegis_name)
-      "keepassdx" -> stringResource(R.string.app_keepassdx_name)
-      "breezy-weather" -> stringResource(R.string.app_breezy_name)
-      "heliboard" -> stringResource(R.string.app_heliboard_name)
-      "hail" -> stringResource(R.string.app_hail_name)
-      "shizuku" -> stringResource(R.string.app_shizuku_name)
-      else -> app.entry.name
-    }
-  val desc =
-    when (app.entry.id) {
-      "mi5g-manager" -> stringResource(R.string.app_manager_desc)
-      "mi5g-tv" -> stringResource(R.string.app_tv_desc)
-      "mi5g-dl" -> stringResource(R.string.app_dl_desc)
-      "masarifi" -> stringResource(R.string.app_masarifi_desc)
-      "mawaqiti" -> stringResource(R.string.app_mawaqiti_desc)
-      "books-world" -> stringResource(R.string.app_books_desc)
-      "mi5g-debloat" -> stringResource(R.string.app_debloat_desc)
-      "bitchord-mi5g" -> stringResource(R.string.app_bitchord_desc)
-      "smarttube" -> stringResource(R.string.app_smarttube_desc)
-      "nuvio-mobile" -> stringResource(R.string.app_nuvio_mobile_desc)
-      "nuvio-tv" -> stringResource(R.string.app_nuvio_tv_desc)
-      "stremio" -> stringResource(R.string.app_stremio_desc)
-      "cloudstream" -> stringResource(R.string.app_cloudstream_desc)
-      "stremio-origin" -> stringResource(R.string.app_stremio_origin_desc)
-      "stream-goat" -> stringResource(R.string.app_stream_goat_desc)
-      "localsend" -> stringResource(R.string.app_localsend_desc)
-      "aegis" -> stringResource(R.string.app_aegis_desc)
-      "keepassdx" -> stringResource(R.string.app_keepassdx_desc)
-      "breezy-weather" -> stringResource(R.string.app_breezy_desc)
-      "heliboard" -> stringResource(R.string.app_heliboard_desc)
-      "hail" -> stringResource(R.string.app_hail_desc)
-      "shizuku" -> stringResource(R.string.app_shizuku_desc)
-      else -> app.entry.description.substringBefore(" · ")
-    }
-  val ownPackage = app.entry.packageName == context.packageName
-  val placeholder = appPlaceholderIcon(app.entry.id)
-  val installedIcon =
-    remember(app.entry.packageName, app.installedVersion) {
-      runCatching {
-          context.packageManager.getApplicationIcon(app.entry.packageName)
-        }
-        .getOrNull()
-    }
-
-  Card(
-    modifier =
-      Modifier.fillMaxWidth()
-        .focusRequester(focusRequester)
-        .onFocusChanged { focused = it.isFocused }
-        .graphicsLayer {
-          val scale = if (focused) 1.02f else 1f
-          scaleX = scale
-          scaleY = scale
-        }
-        .focusable(),
-    shape = RoundedCornerShape(16.dp),
-    colors = CardDefaults.cardColors(containerColor = ManagerCard),
-    border =
-      BorderStroke(
-        if (focused) 2.dp else 0.dp,
-        if (focused) ManagerTeal else Color.Transparent,
-      ),
-  ) {
-    Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-      Row(
-        verticalAlignment = Alignment.Top,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-      ) {
-        AppIcon(installedIcon, placeholder)
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-          Text(
-            displayAppName(label),
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Bold,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.clickable(onClick = onDetails),
-          )
-          if (app.entry.platform == AppPlatform.Tv) TvOnlyBadge()
-          Text(
-            stringResource(
-              R.string.version_line,
-              app.installedVersion ?: stringResource(R.string.not_installed_short),
-              app.release?.tag?.let(::displayVersion) ?: "—",
-            ),
-            style = MaterialTheme.typography.bodySmall,
-            color = ManagerMuted,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-          )
-          app.release?.publishedAt?.takeIf { it.isNotBlank() }?.let { published ->
-            Text(
-              stringResource(R.string.updated_on, published.take(10)),
-              style = MaterialTheme.typography.labelSmall,
-              color = ManagerMuted,
-            )
-          }
-          Text(
-            desc,
-            style = MaterialTheme.typography.bodySmall,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.85f),
-          )
-          if (app.entry.featured)
-            Text(
-              stringResource(R.string.developer_line, app.entry.developer),
-              style = MaterialTheme.typography.labelSmall,
-              color = ManagerMuted,
-            )
-        }
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-          IconButton(onClick = { onAction(app.entry, "favorite") }) {
-            Icon(
-              if (app.favorite) Icons.Filled.Star else Icons.Filled.Star,
-              stringResource(R.string.favorite),
-              tint = if (app.favorite) ManagerAmber else ManagerMuted,
-            )
-          }
-          if (app.installedVersion != null && app.entry.packageName != context.packageName)
-            IconButton(onClick = { onAction(app.entry, "uninstall") }) {
-              Icon(Icons.Default.Delete, stringResource(R.string.uninstall), tint = ManagerRed)
-            }
-        }
-      }
-
-      if (app.signatureMismatch) {
-        Surface(shape = RoundedCornerShape(8.dp), color = MaterialTheme.colorScheme.errorContainer) {
-          Text(
-            stringResource(R.string.signature_warning),
-            Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-            color = MaterialTheme.colorScheme.onErrorContainer,
-            style = MaterialTheme.typography.labelMedium,
-          )
-        }
-      } else if (app.error != null) {
-        Surface(shape = RoundedCornerShape(8.dp), color = MaterialTheme.colorScheme.errorContainer) {
-          Text(
-            errorText(app.error),
-            Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-            color = MaterialTheme.colorScheme.onErrorContainer,
-            style = MaterialTheme.typography.labelMedium,
-          )
-        }
-      }
-
-      if (app.busy) {
-        if (app.progress == null) LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
-        else
-          LinearProgressIndicator(
-            progress = { app.progress / 100f },
-            modifier = Modifier.fillMaxWidth(),
-          )
-        Text(
-          if (app.progress == null || app.progress >= 100) stringResource(R.string.verifying)
-          else stringResource(R.string.downloading_pct, app.progress),
-          style = MaterialTheme.typography.bodySmall,
-        )
-        TextButton(onClick = { onAction(app.entry, "cancel") }) {
-          Text(stringResource(R.string.download_cancel))
-        }
-      }
-
-      val primaryEnabled = !app.busy && !app.signatureMismatch
-      if (app.entry.officialUrl != null && app.release == null) {
-        // No GitHub releases (e.g. Stremio): official download page + open if installed.
-        Button(
-          onClick = { openUrl(context, app.entry.officialUrl) },
-          modifier = Modifier.fillMaxWidth(),
-          colors =
-            ButtonDefaults.buttonColors(containerColor = ManagerBlue, contentColor = Color.White),
-        ) {
-          Text(stringResource(R.string.official_source))
-        }
-        if (app.installedVersion != null)
-          OutlinedButton(
-            onClick = { onAction(app.entry, "open") },
-            modifier = Modifier.fillMaxWidth(),
-          ) {
-            Text(stringResource(if (ownPackage) R.string.back_home else R.string.open))
-          }
-      } else when (action) {
-        UpdateAction.UpToDate ->
-          Button(
-            onClick = { onAction(app.entry, "open") },
-            enabled = app.installedVersion != null,
-            modifier = Modifier.fillMaxWidth(),
-            colors =
-              ButtonDefaults.buttonColors(
-                containerColor = ManagerGreen,
-                contentColor = Color.Black,
-              ),
-          ) {
-            Text(stringResource(if (ownPackage) R.string.back_home else R.string.open))
-          }
-        UpdateAction.Update ->
-          Button(
-            onClick = { onAction(app.entry, "update") },
-            enabled = primaryEnabled && app.release != null,
-            modifier = Modifier.fillMaxWidth(),
-            colors =
-              ButtonDefaults.buttonColors(
-                containerColor = ManagerBlue,
-                contentColor = Color.White,
-              ),
-          ) {
-            Text(stringResource(R.string.update))
-          }
-        UpdateAction.Install ->
-          Button(
-            onClick = { onAction(app.entry, "install") },
-            enabled = primaryEnabled && app.release != null,
-            modifier = Modifier.fillMaxWidth(),
-            colors =
-              ButtonDefaults.buttonColors(
-                containerColor = ManagerBlue,
-                contentColor = Color.White,
-              ),
-          ) {
-            Text(stringResource(R.string.install))
-          }
-        UpdateAction.SignatureMismatch ->
-          Button(
-            onClick = { onAction(app.entry, "uninstall") },
-            modifier = Modifier.fillMaxWidth(),
-            colors =
-              ButtonDefaults.buttonColors(
-                containerColor = ManagerRed,
-                contentColor = Color.White,
-              ),
-          ) {
-            Text(stringResource(R.string.uninstall))
-          }
-      }
-
-      app.release?.let { rel ->
-        Row(
-          horizontalArrangement = Arrangement.spacedBy(4.dp),
-          verticalAlignment = Alignment.CenterVertically,
-        ) {
-          TextButton(onClick = onExpand) { Text(stringResource(R.string.changes)) }
-          TextButton(
-            onClick = { openUrl(context, rel.url) }
-          ) {
-            Text(stringResource(R.string.github))
-          }
-        }
-        if (expanded) Text(stripReleaseNotes(rel.body).take(1800), style = MaterialTheme.typography.bodySmall)
-      }
-
-      if (app.entry.featured) {
-        TextButton(onClick = onGuideExpand) { Text(stringResource(R.string.guide)) }
-        if (guideExpanded)
-          Text(
-            if (LocalConfiguration.current.locales[0].language == "en") app.entry.guideEn
-            else app.entry.guideAr,
-            style = MaterialTheme.typography.bodySmall,
-          )
-      }
-    }
-  }
-}
-
 @Composable
 internal fun AppIcon(installed: Drawable?, placeholder: Int, size: Dp = 52.dp) {
   val bitmap =
@@ -1329,31 +1028,6 @@ internal fun AppIcon(installed: Drawable?, placeholder: Int, size: Dp = 52.dp) {
       )
   }
 }
-
-@Composable
-private fun errorText(error: String?): String =
-  when {
-    error == null -> ""
-    error == "network" -> stringResource(R.string.network_error)
-    error == "no_release" -> stringResource(R.string.no_release)
-    error == "no_apk" -> stringResource(R.string.no_apk)
-    error == "no_compatible" -> stringResource(R.string.no_compatible)
-    error.startsWith("rate_limit:") ->
-      stringResource(
-        R.string.rate_limit,
-        error.substringAfter(':').toLongOrNull()?.takeIf { it > 0 }?.let {
-          java.text.DateFormat.getDateTimeInstance().format(java.util.Date(it * 1000))
-        } ?: "—",
-      )
-    error.startsWith("http:") ->
-      stringResource(R.string.http_error, error.substringAfter(':').toIntOrNull() ?: 0)
-    error.contains("signature_mismatch") -> stringResource(R.string.verify_signature_failed)
-    error.contains("package_mismatch") -> stringResource(R.string.verify_package_failed)
-    error.contains("digest_mismatch") -> stringResource(R.string.verify_digest_failed)
-    error.contains("incomplete_download") -> stringResource(R.string.verify_incomplete)
-    error.contains("size_mismatch") -> stringResource(R.string.verify_size_failed)
-    else -> stringResource(R.string.download_error)
-  }
 
 @Composable
 fun SettingsScreen(
@@ -1567,7 +1241,7 @@ internal fun AppDetailsScreen(app: AppUi, onAction: (AppEntry, String) -> Unit) 
     } else if (app.error != null) {
       Surface(shape = RoundedCornerShape(8.dp), color = MaterialTheme.colorScheme.errorContainer) {
         Text(
-          errorText(app.error),
+          appErrorText(app.error),
           Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
           color = MaterialTheme.colorScheme.onErrorContainer,
           style = MaterialTheme.typography.labelMedium,

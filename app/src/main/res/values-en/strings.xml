@@ -179,10 +179,10 @@
     <string name="store_hero_subtitle">%1$d selected apps, signature-verified</string>
     <string name="store_shelf_tv">For TV</string>
     <string name="tv_only_badge">TV only</string>
-    <string name="store_recent">Recently updated</string>
+    <string name="store_recent">New arrivals</string>
     <string name="store_picks">Mi5G picks</string>
     <string name="store_empty_title">No apps here yet</string>
-    <string name="store_empty_subtitle">Try another category, or adjust search and filters.</string>
+    <string name="store_empty_subtitle">Try another word, or browse the categories.</string>
     <string name="store_tab_for_you">For you</string>
     <string name="store_tab_top">Top charts</string>
     <string name="store_tab_categories">Categories</string>
@@ -199,4 +199,10 @@
     <string name="computer_qr_hint">Scan the code on your PC to open the official download page.</string>
     <string name="computer_systems">Runs on: %1$s</string>
     <string name="computer_close">Close</string>
+    <string name="store_dest_store">Store</string>
+    <string name="store_see_all">See all</string>
+    <string name="updates_empty_title">All your apps are up to date</string>
+    <string name="updates_empty_subtitle">No updates are available right now.</string>
+    <string name="favorites_empty_title">No favorites yet</string>
+    <string name="favorites_empty_subtitle">Tap the star on any app to pin it here.</string>
 </resources>
