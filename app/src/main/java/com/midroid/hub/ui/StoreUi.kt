@@ -1,12 +1,18 @@
 package com.midroid.hub.ui
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.List
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -15,74 +21,127 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import com.midroid.hub.R
 import com.midroid.hub.data.AppPlatform
 import com.midroid.hub.data.AppUi
+import com.midroid.hub.data.ComputerApps
+import com.midroid.hub.data.UpdateAction
+import com.midroid.hub.data.UpdateDecision
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneOffset
 
-/** Storefront shelves, Play-style: discovery first, full catalogs by category. */
+/**
+ * «متجر الواحة» — بنية المعلومات المعتمدة: نموذج تنقّل واحد (شريط سفلي رباعي
+ * ثابت)، وتعريف واحد صارم لـ«وصل حديثًا»، ودوال نقية قابلة للاختبار تستهلكها
+ * الأرفف والعدّادات معًا فلا يتناقض موضعان أبدًا.
+ */
+
+/** The four bottom-bar destinations — the only navigation model in the app. */
+enum class HubDest {
+  Store,
+  Categories,
+  Updates,
+  Favorites,
+}
+
+/** Category pages reachable from the Categories destination. */
 enum class StoreCategory {
-  All,
   Own,
   Entertainment,
   Tools,
-  Favorites,
+  Tv,
   Recent,
+  Computer,
 }
 
 enum class StoreShelf {
   Recent,
   Picks,
-  Favorites,
-  Own,
+  Tv,
   Entertainment,
   Tools,
-  Tv,
+  Own,
 }
 
 data class StoreSection(val shelf: StoreShelf, val apps: List<AppUi>)
 
-/**
- * Pure shelf logic so it is unit-testable without Compose. [apps] is already
- * search/filter/sort applied by the caller; searching shows the full catalogs
- * grouped, browsing shows discovery shelves on All and one shelf per category.
- */
-fun storeSections(apps: List<AppUi>, category: StoreCategory, searching: Boolean): List<StoreSection> {
-  val own = apps.filter { !it.entry.featured }
-  val entertainment = apps.filter { it.entry.featured && it.entry.category == "entertainment" }
-  val tools = apps.filter { it.entry.featured && it.entry.category == "tools" }
-  val tv = apps.filter { it.entry.featured && it.entry.platform != AppPlatform.Phone }
-  val favorites = apps.filter { it.favorite }
-  val recent =
-    apps
-      .filter { !it.release?.publishedAt.isNullOrBlank() }
-      .sortedByDescending { it.release?.publishedAt }
-      .take(6)
-  val sections =
-    when {
-      searching ->
-        listOf(
-          StoreSection(StoreShelf.Own, own),
-          StoreSection(StoreShelf.Entertainment, entertainment),
-          StoreSection(StoreShelf.Tools, tools),
-          StoreSection(StoreShelf.Tv, tv),
-        )
-      category == StoreCategory.All ->
-        listOf(
-          StoreSection(StoreShelf.Recent, recent),
-          StoreSection(StoreShelf.Picks, own),
-          StoreSection(StoreShelf.Tv, tv),
-          StoreSection(StoreShelf.Favorites, favorites),
-        )
-      category == StoreCategory.Own -> listOf(StoreSection(StoreShelf.Own, own))
-      category == StoreCategory.Entertainment ->
-        listOf(StoreSection(StoreShelf.Entertainment, entertainment))
-      category == StoreCategory.Tools -> listOf(StoreSection(StoreShelf.Tools, tools))
-      category == StoreCategory.Favorites -> listOf(StoreSection(StoreShelf.Favorites, favorites))
-      else -> listOf(StoreSection(StoreShelf.Recent, recent))
-    }
-  return sections.filter { it.apps.isNotEmpty() }
+/** True when an installed app has a newer release (or a signature conflict to resolve). */
+internal fun needsInstallOrUpdate(app: AppUi): Boolean {
+  if (app.signatureMismatch) return true
+  if (app.release == null) return false
+  return UpdateDecision.decide(app.installedVersion, app.release.tag, true) in
+    setOf(UpdateAction.Install, UpdateAction.Update)
 }
+
+/** The strict «وصل حديثًا» window: the last 14 days, newest first. */
+const val RECENT_WINDOW_DAYS = 13L
+const val RECENT_MAX = 10
+
+/**
+ * The single «وصل حديثًا» definition for the whole app: apps whose latest
+ * release was published within the last 14 days (today included), newest
+ * first, at most [RECENT_MAX]. The home shelf and the Categories counter both
+ * consume this function, so they can never disagree. An empty window yields
+ * an empty list — the shelf hides itself instead of stretching the window.
+ */
+fun recentApps(apps: List<AppUi>, today: LocalDate): List<AppUi> {
+  val from = today.minusDays(RECENT_WINDOW_DAYS)
+  return apps
+    .filter { app ->
+      val date = releaseDate(app) ?: return@filter false
+      !date.isBefore(from) && !date.isAfter(today)
+    }
+    .sortedByDescending { it.release?.publishedAt }
+    .take(RECENT_MAX)
+}
+
+private fun releaseDate(app: AppUi): LocalDate? {
+  val raw = app.release?.publishedAt?.takeIf { it.isNotBlank() } ?: return null
+  return runCatching { Instant.parse(raw).atZone(ZoneOffset.UTC).toLocalDate() }.getOrNull()
+    ?: runCatching { LocalDate.parse(raw.take(10)) }.getOrNull()
+}
+
+/** Apps of one AppUi-backed category page (Recent and Computer are special-cased by callers). */
+fun categoryApps(apps: List<AppUi>, category: StoreCategory): List<AppUi> =
+  when (category) {
+    StoreCategory.Own -> apps.filter { !it.entry.featured }
+    StoreCategory.Entertainment ->
+      apps.filter { it.entry.featured && it.entry.category == "entertainment" }
+    StoreCategory.Tools -> apps.filter { it.entry.featured && it.entry.category == "tools" }
+    StoreCategory.Tv -> apps.filter { it.entry.featured && it.entry.platform != AppPlatform.Phone }
+    StoreCategory.Recent,
+    StoreCategory.Computer -> emptyList()
+  }
+
+/** Honest counts for the Categories list — every number comes from the same functions the pages use. */
+fun categoryCount(apps: List<AppUi>, category: StoreCategory, today: LocalDate): Int =
+  when (category) {
+    StoreCategory.Recent -> recentApps(apps, today).size
+    StoreCategory.Computer -> ComputerApps.apps.size
+    else -> categoryApps(apps, category).size
+  }
+
+/** Home discovery shelves in their fixed order; empty shelves drop out. */
+fun storeSections(apps: List<AppUi>, today: LocalDate): List<StoreSection> =
+  listOf(
+      StoreSection(StoreShelf.Recent, recentApps(apps, today)),
+      StoreSection(StoreShelf.Picks, categoryApps(apps, StoreCategory.Own)),
+      StoreSection(StoreShelf.Tv, categoryApps(apps, StoreCategory.Tv)),
+      StoreSection(StoreShelf.Entertainment, categoryApps(apps, StoreCategory.Entertainment)),
+      StoreSection(StoreShelf.Tools, categoryApps(apps, StoreCategory.Tools)),
+    )
+    .filter { it.apps.isNotEmpty() }
+
+/** Search results grouped by catalog section, as before — one row-card form everywhere. */
+fun searchSections(apps: List<AppUi>): List<StoreSection> =
+  listOf(
+      StoreSection(StoreShelf.Own, categoryApps(apps, StoreCategory.Own)),
+      StoreSection(StoreShelf.Entertainment, categoryApps(apps, StoreCategory.Entertainment)),
+      StoreSection(StoreShelf.Tools, categoryApps(apps, StoreCategory.Tools)),
+      StoreSection(StoreShelf.Tv, categoryApps(apps, StoreCategory.Tv)),
+    )
+    .filter { it.apps.isNotEmpty() }
 
 @Composable
 fun storeShelfTitle(shelf: StoreShelf): String =
@@ -90,7 +149,6 @@ fun storeShelfTitle(shelf: StoreShelf): String =
     when (shelf) {
       StoreShelf.Recent -> R.string.store_recent
       StoreShelf.Picks -> R.string.store_picks
-      StoreShelf.Favorites -> R.string.filter_favorites
       StoreShelf.Own -> R.string.section_own
       StoreShelf.Entertainment -> R.string.section_entertainment
       StoreShelf.Tools -> R.string.section_tools
@@ -102,25 +160,23 @@ fun storeShelfTitle(shelf: StoreShelf): String =
 internal fun storeCategoryTitle(category: StoreCategory): String =
   stringResource(
     when (category) {
-      StoreCategory.All -> R.string.filter_all
       StoreCategory.Own -> R.string.section_own
       StoreCategory.Entertainment -> R.string.section_entertainment
       StoreCategory.Tools -> R.string.section_tools
-      StoreCategory.Favorites -> R.string.filter_favorites
+      StoreCategory.Tv -> R.string.store_shelf_tv
       StoreCategory.Recent -> R.string.store_recent
+      StoreCategory.Computer -> R.string.computer_section_title
     }
   )
 
-/** Oasis-identity hero: deep teal into blue, no copied Play artwork or wording. */
+/** Oasis hero: a two-stop gradient inside the primary family only. Store destination only. */
 @Composable
 fun StoreHero(appCount: Int) {
-  Surface(shape = RoundedCornerShape(20.dp), modifier = Modifier.fillMaxWidth()) {
+  Surface(shape = Oasis.shapeLg, modifier = Modifier.fillMaxWidth()) {
     Column(
-      Modifier.background(
-          Brush.horizontalGradient(listOf(Color(0xFF0E7C86), Color(0xFF14506E), Color(0xFF1B2A4A)))
-        )
-        .padding(horizontal = 18.dp, vertical = 16.dp),
-      verticalArrangement = Arrangement.spacedBy(4.dp),
+      Modifier.background(Brush.horizontalGradient(listOf(OasisPrimary, Color(0xFF0A5A63))))
+        .padding(horizontal = Oasis.gapLg, vertical = Oasis.gapLg),
+      verticalArrangement = Arrangement.spacedBy(Oasis.gapXs),
     ) {
       Text(
         stringResource(R.string.store_hero_title),
@@ -137,49 +193,24 @@ fun StoreHero(appCount: Int) {
   }
 }
 
+/** One designed empty state for every destination, in the Oasis identity. */
 @Composable
-fun StoreCategoryChips(selected: StoreCategory, onSelect: (StoreCategory) -> Unit) {
-  Row(
-    Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-    horizontalArrangement = Arrangement.spacedBy(8.dp),
-  ) {
-    StoreCategory.entries.forEach { category ->
-      val active = category == selected
-      Surface(
-        shape = RoundedCornerShape(999.dp),
-        color = if (active) Color(0xFF0E7C86) else MaterialTheme.colorScheme.surfaceVariant,
-        modifier = Modifier.clickable { onSelect(category) },
-      ) {
-        Text(
-          storeCategoryTitle(category),
-          Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
-          style = MaterialTheme.typography.labelLarge,
-          fontWeight = if (active) FontWeight.Bold else FontWeight.Normal,
-          color = if (active) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-      }
-    }
-  }
-}
-
-@Composable
-fun StoreEmptyState() {
+fun StoreEmptyState(
+  title: String = stringResource(R.string.store_empty_title),
+  subtitle: String = stringResource(R.string.store_empty_subtitle),
+) {
   Surface(
-    shape = RoundedCornerShape(16.dp),
+    shape = Oasis.shapeMd,
     color = MaterialTheme.colorScheme.surfaceVariant,
     modifier = Modifier.fillMaxWidth(),
   ) {
     Column(
-      Modifier.padding(horizontal = 18.dp, vertical = 22.dp),
-      verticalArrangement = Arrangement.spacedBy(4.dp),
+      Modifier.padding(horizontal = Oasis.gapLg, vertical = Oasis.gapXl),
+      verticalArrangement = Arrangement.spacedBy(Oasis.gapXs),
     ) {
+      Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
       Text(
-        stringResource(R.string.store_empty_title),
-        style = MaterialTheme.typography.titleMedium,
-        fontWeight = FontWeight.Bold,
-      )
-      Text(
-        stringResource(R.string.store_empty_subtitle),
+        subtitle,
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
       )
@@ -187,98 +218,44 @@ fun StoreEmptyState() {
   }
 }
 
-/** Aurora-style top tabs from the owner's screenshots: For you / Top charts / Categories. */
-enum class StoreTab {
-  ForYou,
-  Top,
-  Categories,
-}
-
-/** Aurora-style bottom destinations; Entertainment stands in for Games (no games in catalog). */
-enum class StoreDest {
-  Apps,
-  Entertainment,
-  Updates,
-}
-
 /**
- * Pure hide-on-scroll logic for the moving bottom bar: scrolling down past a
- * small threshold hides it, scrolling up brings it back, tiny jitter keeps state.
- * [deltaY] follows NestedScrollConnection: negative when content moves up (scroll down).
+ * The single navigation model: a fixed Material 3 bottom bar with the four
+ * destinations. The Updates badge is the only place the update count appears.
  */
-fun bottomBarTargetVisible(current: Boolean, deltaY: Float): Boolean =
-  when {
-    deltaY < -12f -> false
-    deltaY > 12f -> true
-    else -> current
-  }
-
 @Composable
-fun StoreTopTabs(selected: StoreTab, onSelect: (StoreTab) -> Unit) {
-  Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-    StoreTab.entries.forEach { tab ->
-      val active = tab == selected
-      Column(
-        Modifier.clickable { onSelect(tab) }.padding(horizontal = 12.dp, vertical = 8.dp),
-        horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally,
-      ) {
-        Text(
-          stringResource(
-            when (tab) {
-              StoreTab.ForYou -> R.string.store_tab_for_you
-              StoreTab.Top -> R.string.store_tab_top
-              StoreTab.Categories -> R.string.store_tab_categories
+fun HubBottomBar(selected: HubDest, updateCount: Int, onSelect: (HubDest) -> Unit) {
+  NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
+    HubDest.entries.forEach { dest ->
+      val label =
+        stringResource(
+          when (dest) {
+            HubDest.Store -> R.string.store_dest_store
+            HubDest.Categories -> R.string.store_tab_categories
+            HubDest.Updates -> R.string.filter_updates
+            HubDest.Favorites -> R.string.filter_favorites
+          }
+        )
+      NavigationBarItem(
+        selected = selected == dest,
+        onClick = { onSelect(dest) },
+        icon = {
+          val icon =
+            when (dest) {
+              HubDest.Store -> Icons.Default.Home
+              HubDest.Categories -> Icons.AutoMirrored.Filled.List
+              HubDest.Updates -> Icons.Default.Refresh
+              HubDest.Favorites -> Icons.Default.Star
             }
-          ),
-          style = MaterialTheme.typography.titleSmall,
-          fontWeight = if (active) FontWeight.Bold else FontWeight.Normal,
-          color =
-            if (active) MaterialTheme.colorScheme.onSurface
-            else MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Box(
-          Modifier.padding(top = 6.dp)
-            .size(width = 36.dp, height = 3.dp)
-            .background(
-              if (active) Color(0xFF0E7C86) else Color.Transparent,
-              RoundedCornerShape(999.dp),
-            )
-        )
-      }
-    }
-  }
-}
-
-/** Pill-highlight bottom bar like the screenshots; text destinations, no new icon dependency. */
-@Composable
-fun StoreBottomBar(selected: StoreDest, updateCount: Int, onSelect: (StoreDest) -> Unit) {
-  Surface(color = MaterialTheme.colorScheme.surface, shadowElevation = 8.dp) {
-    Row(
-      Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 12.dp, vertical = 8.dp),
-      horizontalArrangement = Arrangement.SpaceEvenly,
-    ) {
-      StoreDest.entries.forEach { dest ->
-        val active = dest == selected
-        Surface(
-          shape = RoundedCornerShape(999.dp),
-          color = if (active) Color(0xFF0E7C86) else Color.Transparent,
-          modifier = Modifier.clickable { onSelect(dest) },
-        ) {
-          Text(
-            stringResource(
-              when (dest) {
-                StoreDest.Apps -> R.string.store_dest_apps
-                StoreDest.Entertainment -> R.string.section_entertainment
-                StoreDest.Updates -> R.string.filter_updates
-              }
-            ) + if (dest == StoreDest.Updates && updateCount > 0) " ($updateCount)" else "",
-            Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
-            style = MaterialTheme.typography.labelLarge,
-            fontWeight = if (active) FontWeight.Bold else FontWeight.Normal,
-            color = if (active) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
-          )
-        }
-      }
+          if (dest == HubDest.Updates && updateCount > 0) {
+            BadgedBox(badge = { Badge { Text(updateCount.toString()) } }) {
+              Icon(icon, contentDescription = label)
+            }
+          } else {
+            Icon(icon, contentDescription = label)
+          }
+        },
+        label = { Text(label) },
+      )
     }
   }
 }

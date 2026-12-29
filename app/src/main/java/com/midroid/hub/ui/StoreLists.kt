@@ -191,12 +191,12 @@ fun StoreCategoryList(
 
 fun storeCategoryIcon(category: StoreCategory): ImageVector =
   when (category) {
-    StoreCategory.All -> Icons.Default.Home
     StoreCategory.Own -> Icons.AutoMirrored.Filled.List
     StoreCategory.Entertainment -> Icons.Default.PlayArrow
     StoreCategory.Tools -> Icons.Default.Build
-    StoreCategory.Favorites -> Icons.Default.Star
+    StoreCategory.Tv -> Icons.Default.Home
     StoreCategory.Recent -> Icons.Default.DateRange
+    StoreCategory.Computer -> Icons.Default.Settings
   }
 
 enum class StoreMenuItem {
