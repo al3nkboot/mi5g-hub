@@ -84,15 +84,8 @@ private fun tallOptions() = RoborazziComposeOptions.Builder()
 
 @androidx.compose.runtime.Composable
 private fun preview(state: HubUiState) {
-  MaterialTheme(
-    colorScheme =
-      darkColorScheme(
-        primary = Color(0xFF70D7B4),
-        background = Color(0xFF121417),
-        surface = Color(0xFF1C1F24),
-      )
-  ) {
-    Surface(color = Color(0xFF121417)) {
+  HubTheme(darkTheme = true) {
+    Surface(color = MaterialTheme.colorScheme.background) {
       HubScreen(
         state,
         onRefresh = {},
@@ -111,15 +104,8 @@ private fun preview(state: HubUiState) {
 
 @androidx.compose.runtime.Composable
 private fun storeCategoryPreview(state: HubUiState, category: StoreCategory) {
-  MaterialTheme(
-    colorScheme =
-      darkColorScheme(
-        primary = Color(0xFF70D7B4),
-        background = Color(0xFF121417),
-        surface = Color(0xFF1C1F24),
-      )
-  ) {
-    Surface(color = Color(0xFF121417)) {
+  HubTheme(darkTheme = true) {
+    Surface(color = MaterialTheme.colorScheme.background) {
       HomeScreen(
         state,
         onAction = { _, _ -> },
@@ -219,15 +205,8 @@ private fun detailsPreview(app: AppUi, rtl: Boolean, fontScale: Float) {
     androidx.compose.ui.platform.LocalDensity provides
       androidx.compose.ui.unit.Density(density.density, fontScale),
   ) {
-    MaterialTheme(
-      colorScheme =
-        darkColorScheme(
-          primary = Color(0xFF70D7B4),
-          background = Color(0xFF121417),
-          surface = Color(0xFF1C1F24),
-        )
-    ) {
-      Surface(color = Color(0xFF121417)) { AppDetailsScreen(app, { _, _ -> }) }
+    HubTheme(darkTheme = true) {
+      Surface(color = MaterialTheme.colorScheme.background) { AppDetailsScreen(app, { _, _ -> }) }
     }
   }
 }
@@ -275,15 +254,8 @@ private fun listsPreview(rtl: Boolean, fontScale: Float) {
     androidx.compose.ui.platform.LocalDensity provides
       androidx.compose.ui.unit.Density(density.density, fontScale),
   ) {
-    MaterialTheme(
-      colorScheme =
-        darkColorScheme(
-          primary = Color(0xFF70D7B4),
-          background = Color(0xFF121417),
-          surface = Color(0xFF1C1F24),
-        )
-    ) {
-      Surface(color = Color(0xFF121417)) {
+    HubTheme(darkTheme = true) {
+      Surface(color = MaterialTheme.colorScheme.background) {
         androidx.compose.foundation.layout.Column(
           Modifier.padding(12.dp)
             .verticalScroll(rememberScrollState())
@@ -367,6 +339,27 @@ class StoreDisplayFixShots {
   }
 }
 
+@androidx.compose.runtime.Composable
+private fun lightPreview(state: HubUiState) {
+  HubTheme(darkTheme = false) {
+    Surface(color = MaterialTheme.colorScheme.background) {
+      HomeScreen(state, onAction = { _, _ -> })
+    }
+  }
+}
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [35], qualifiers = "ar-w411dp-h3500dp-xxhdpi")
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+class HomeLightShot {
+  @Test
+  fun homeLight() {
+    captureRoboImage("build/screens/ar_manager_home_light.png", roborazziComposeOptions = tallOptions()) {
+      lightPreview(fixture())
+    }
+  }
+}
+
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], qualifiers = "ar-w411dp-h1400dp-night-xxhdpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -377,15 +370,8 @@ class ComputerCardsShot {
       androidx.compose.runtime.CompositionLocalProvider(
         androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Rtl
       ) {
-        MaterialTheme(
-          colorScheme =
-            darkColorScheme(
-              primary = Color(0xFF70D7B4),
-              background = Color(0xFF121417),
-              surface = Color(0xFF1C1F24),
-            )
-        ) {
-          Surface(color = Color(0xFF121417)) {
+        HubTheme(darkTheme = true) {
+          Surface(color = MaterialTheme.colorScheme.background) {
             androidx.compose.foundation.layout.Column(Modifier.padding(12.dp)) { ComputerAppsSection() }
           }
         }
