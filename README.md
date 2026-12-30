@@ -33,6 +33,8 @@
 - **بطاقات موحّدة:** شكل واحد واضح لكل تطبيق في كل مكان، يعرض الإصدار المثبت والأحدث وزر الإجراء المناسب.
 - **«وصل حديثًا» بمعنى دقيق:** لا يعرض إلا التطبيقات الصادرة خلال آخر أربعة عشر يومًا، بعدّاد يطابق المعروض فعلًا.
 - **بحث أسرع:** صفحة بحث مخصصة بملء الشاشة ونتائج مجمعة بالأقسام، وصفحة «الحاسوب» ضمن التصنيفات.
+- **عرض كامل بلا قصّ:** عنوان المتجر وزر «للرئيسية» يظهران كاملين دون اقتطاع.
+- **أيقونات لكل بطاقة:** ثمانية تطبيقات مختارة حصلت على أيقوناتها الخاصة بدل الأيقونة العامة.
 
 ## الجديد في v1.4.5
 
@@ -151,6 +153,8 @@ Get the latest APK from the [releases page](https://github.com/al3nkboot/mi5g-hu
 - **One card family:** a single clear card shape for every app everywhere, showing the installed and latest versions and the right action.
 - **An honest "New arrivals":** only apps released within the last fourteen days, with a counter that always matches what is shown.
 - **Faster search:** a dedicated full-screen search page with results grouped by section, and a Computer page inside Categories.
+- **No more truncation:** the store title and the home button now show in full.
+- **Icons for every card:** eight curated apps now have their own icons instead of the generic placeholder.
 
 ### What's new in v1.4.5
 
