@@ -993,6 +993,14 @@ internal fun appPlaceholderIcon(id: String): Int =
     "openshelf" -> R.drawable.ic_app_openshelf
     "maglev" -> R.drawable.ic_app_maglev
     "artcraft-launcher" -> R.drawable.ic_app_artcraft_launcher
+    "meetube" -> R.drawable.ic_app_meetube
+    "jellyfin-androidtv" -> R.drawable.ic_app_jellyfin_androidtv
+    "moonlight" -> R.drawable.ic_app_moonlight
+    "voice" -> R.drawable.ic_app_voice
+    "k9mail" -> R.drawable.ic_app_k9mail
+    "gentv" -> R.drawable.ic_app_gentv
+    "oneplay" -> R.drawable.ic_app_oneplay
+    "oneplay-tv" -> R.drawable.ic_app_oneplay_tv
     else -> R.drawable.ic_app_generic
   }
 
