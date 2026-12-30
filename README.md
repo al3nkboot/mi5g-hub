@@ -6,8 +6,10 @@
 
 [![Latest release](https://img.shields.io/github/v/release/al3nkboot/mi5g-hub?label=release&color=2ea44f)](https://github.com/al3nkboot/mi5g-hub/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/al3nkboot/mi5g-hub/total?label=downloads&color=blue)](https://github.com/al3nkboot/mi5g-hub/releases)
-[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 [![Platform](https://img.shields.io/badge/Android-8.0%2B%20%7C%20Android%20TV-brightgreen.svg)](#التحميل)
+[![Kotlin](https://img.shields.io/badge/Kotlin-Jetpack%20Compose-7F52FF?logo=kotlin&logoColor=white)](#)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+[![PayPal Support](https://img.shields.io/badge/PayPal-Midroid5G-00457C?logo=paypal&logoColor=white)](https://paypal.me/Midroid5G)
 [![X](https://img.shields.io/badge/X-%40midroid5G-black.svg)](https://x.com/midroid5G)
 
 [التحميل](#التحميل) · [الميزات](#الميزات) · [لقطات الشاشة](#لقطات-الشاشة) · [التطبيقات](#تطبيقات-midroid5g) · [تطبيقات مختارة](#تطبيقات-مختارة) · [البناء](#البناء-من-المصدر) · [الدعم](#الدعم) · [English](#english)
