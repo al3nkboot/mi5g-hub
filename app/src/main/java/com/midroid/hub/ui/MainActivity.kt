@@ -486,7 +486,7 @@ fun HubScreen(
                     fontWeight = FontWeight.Bold,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
-                    style = MaterialTheme.typography.titleLarge,
+                    style = MaterialTheme.typography.titleMedium,
                   )
                   Text(
                     stringResource(R.string.app_subtitle),
